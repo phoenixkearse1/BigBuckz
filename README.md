@@ -21,7 +21,7 @@ The project is designed around the five required course sprints and focuses on c
 - Hosting / Deployment: Render
 - Source Control: GitHub
 - IDE: Visual Studio Code
-- Task Tracking: Trello
+- Task Tracking: [Trello — SWE 4713 Accounting System Sprint 1 📚](https://trello.com/b/bTP0hVdA/swe-4713-accounting-system-sprint-1-%F0%9F%93%9A)
 - Team Communication: GroupMe
 
 ## Project Architecture
@@ -127,4 +127,4 @@ The current project plan places Sprint 1 through early October, followed by the 
 
 ## Project References
 
-The team's formal proposal and presentation define the current scope, roles, architecture, sprint plan, quality approach, and technology decisions. GitHub should be treated as the implementation and version-control workspace, while Trello remains the primary task-tracking board.
+The team's formal proposal and presentation define the current scope, roles, architecture, sprint plan, quality approach, and technology decisions. GitHub should be treated as the implementation and version-control workspace, while [Trello](https://trello.com/b/bTP0hVdA/swe-4713-accounting-system-sprint-1-%F0%9F%93%9A) remains the primary task-tracking board.
