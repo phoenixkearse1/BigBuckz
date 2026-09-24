@@ -7,22 +7,25 @@
 .env
 .env.*
 !.env.example
+*.pem
+*.key
+application-local.properties
+application-prod.properties
 
 # Java / Spring Boot build output
-/target/
+target/
 *.class
 *.jar
 *.war
 *.ear
 
-# Gradle
+# Gradle (only if introduced later)
 .gradle/
 build/
 !gradle/wrapper/gradle-wrapper.jar
 
 # Maven
 .mvn/timing.properties
-.mvn/wrapper/maven-wrapper.jar
 
 # Logs
 *.log
