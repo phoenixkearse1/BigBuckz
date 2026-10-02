@@ -19,19 +19,22 @@ public class UserService {
     private final PasswordService passwordService;
     private final PasswordHistoryService passwordHistoryService;
     private final UsernameService usernameService;
+    private final PasswordExpirationService passwordExpirationService;
 
     public UserService(
         UserRepository userRepository,
         RoleRepository roleRepository,
         PasswordService passwordService,
         PasswordHistoryService passwordHistoryService,
-        UsernameService usernameService
+        UsernameService usernameService,
+        PasswordExpirationService passwordExpirationService
     ) {
         this.userRepository = userRepository;
         this.roleRepository = roleRepository;
         this.passwordService = passwordService;
         this.passwordHistoryService = passwordHistoryService;
         this.usernameService = usernameService;
+        this.passwordExpirationService = passwordExpirationService;
     }
 
     public List<User> getAllUsers() {
@@ -109,6 +112,9 @@ public class UserService {
         user.setAccountStatus("ACTIVE");
         user.setFailedLoginAttempts((short) 0);
         user.setPasswordCreatedAt(now);
+        user.setPasswordExpiresAt(
+            passwordExpirationService.calculateExpirationDate(now)
+        );
 
         User savedUser = userRepository.save(user);
 
@@ -241,7 +247,12 @@ public class UserService {
             passwordService.hashPassword(newPassword);
 
         user.setPasswordHash(newPasswordHash);
-        user.setPasswordCreatedAt(OffsetDateTime.now());
+        OffsetDateTime now = OffsetDateTime.now();
+
+        user.setPasswordCreatedAt(now);
+        user.setPasswordExpiresAt(
+            passwordExpirationService.calculateExpirationDate(now)
+        );
 
         User savedUser = userRepository.save(user);
 
@@ -253,3 +264,5 @@ public class UserService {
         return savedUser;
     }
 }
+
+
