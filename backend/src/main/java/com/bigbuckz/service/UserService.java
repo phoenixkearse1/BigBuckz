@@ -263,6 +263,18 @@ public class UserService {
 
         return savedUser;
     }
+
+    @Transactional
+    public User updateProfileImage(
+        Long userId,
+        String profileImageUrl
+    ) {
+        User user = getUserById(userId);
+
+        user.setProfileImageUrl(
+            profileImageUrl
+        );
+
+        return userRepository.save(user);
+    }
 }
-
-
