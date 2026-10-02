@@ -14,13 +14,16 @@ public class UserRequestService {
 
     private final UserRequestRepository userRequestRepository;
     private final UserService userService;
+    private final EmailService emailService;
 
     public UserRequestService(
         UserRequestRepository userRequestRepository,
-        UserService userService
+        UserService userService,
+        EmailService emailService
     ) {
         this.userRequestRepository = userRequestRepository;
         this.userService = userService;
+        this.emailService = emailService;
     }
 
     public UserRequest submitRequest(
@@ -114,3 +117,4 @@ public class UserRequestService {
         return userRequestRepository.save(request);
     }
 }
+

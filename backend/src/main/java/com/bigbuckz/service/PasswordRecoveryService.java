@@ -22,6 +22,7 @@ public class PasswordRecoveryService {
     private final UserSecurityAnswerRepository
         userSecurityAnswerRepository;
     private final PasswordService passwordService;
+    private final EmailService emailService;
 
     private final Map<String, ResetTokenData>
         resetTokens = new HashMap<>();
@@ -30,12 +31,14 @@ public class PasswordRecoveryService {
         UserService userService,
         UserSecurityAnswerRepository
             userSecurityAnswerRepository,
-        PasswordService passwordService
+        PasswordService passwordService,
+        EmailService emailService
     ) {
         this.userService = userService;
         this.userSecurityAnswerRepository =
             userSecurityAnswerRepository;
         this.passwordService = passwordService;
+        this.emailService = emailService;
     }
 
     public List<SecurityQuestionResponse>
@@ -210,3 +213,4 @@ public class PasswordRecoveryService {
         OffsetDateTime expiresAt
     ) {}
 }
+
