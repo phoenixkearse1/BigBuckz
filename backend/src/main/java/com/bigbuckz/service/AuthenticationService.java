@@ -1,9 +1,11 @@
 package com.bigbuckz.service;
 
+import com.bigbuckz.exception.AuthenticationFailureException;
 import com.bigbuckz.model.LoginAttempt;
 import com.bigbuckz.model.User;
 import com.bigbuckz.repository.LoginAttemptRepository;
 import com.bigbuckz.repository.UserRepository;
+import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -28,35 +30,49 @@ public class AuthenticationService {
         this.passwordService = passwordService;
     }
 
-    @Transactional
-    public User authenticate(String username, String rawPassword) {
+    @Transactional(
+        noRollbackFor = AuthenticationFailureException.class
+    )
+    public User authenticate(
+        String username,
+        String rawPassword
+    ) {
 
         User user = userRepository.findByUsername(username)
             .orElseThrow(() -> {
+
                 saveFailedAttempt(
                     null,
                     "Username not found"
                 );
 
-                return new IllegalArgumentException(
+                return new AuthenticationFailureException(
+                    HttpStatus.UNAUTHORIZED,
                     "Invalid username or password."
                 );
             });
 
-        if ("INACTIVE".equalsIgnoreCase(user.getAccountStatus())) {
+        if ("INACTIVE".equalsIgnoreCase(
+            user.getAccountStatus()
+        )) {
+
             saveFailedAttempt(
                 user,
                 "Account is inactive"
             );
 
-            throw new IllegalStateException(
+            throw new AuthenticationFailureException(
+                HttpStatus.FORBIDDEN,
                 "This account is inactive."
             );
         }
 
-        if ("SUSPENDED".equalsIgnoreCase(user.getAccountStatus())) {
+        if ("SUSPENDED".equalsIgnoreCase(
+            user.getAccountStatus()
+        )) {
 
-            OffsetDateTime now = OffsetDateTime.now();
+            OffsetDateTime now =
+                OffsetDateTime.now();
 
             if (
                 user.getSuspensionEnd() != null &&
@@ -68,13 +84,16 @@ public class AuthenticationService {
                 user.setFailedLoginAttempts((short) 0);
 
                 userRepository.save(user);
+
             } else {
+
                 saveFailedAttempt(
                     user,
                     "Account is suspended"
                 );
 
-                throw new IllegalStateException(
+                throw new AuthenticationFailureException(
+                    HttpStatus.FORBIDDEN,
                     "This account is suspended."
                 );
             }
@@ -86,12 +105,14 @@ public class AuthenticationService {
                 user.getPasswordExpiresAt()
             )
         ) {
+
             saveFailedAttempt(
                 user,
                 "Password expired"
             );
 
-            throw new IllegalStateException(
+            throw new AuthenticationFailureException(
+                HttpStatus.FORBIDDEN,
                 "Password has expired."
             );
         }
@@ -112,10 +133,17 @@ public class AuthenticationService {
             short newAttempts =
                 (short) (currentAttempts + 1);
 
-            user.setFailedLoginAttempts(newAttempts);
+            user.setFailedLoginAttempts(
+                newAttempts
+            );
 
-            if (newAttempts >= MAX_FAILED_ATTEMPTS) {
-                user.setAccountStatus("SUSPENDED");
+            if (
+                newAttempts >= MAX_FAILED_ATTEMPTS
+            ) {
+                user.setAccountStatus(
+                    "SUSPENDED"
+                );
+
                 user.setSuspensionStart(
                     OffsetDateTime.now()
                 );
@@ -130,18 +158,24 @@ public class AuthenticationService {
                     : "Invalid password"
             );
 
-            if (newAttempts >= MAX_FAILED_ATTEMPTS) {
-                throw new IllegalStateException(
+            if (
+                newAttempts >= MAX_FAILED_ATTEMPTS
+            ) {
+                throw new AuthenticationFailureException(
+                    HttpStatus.FORBIDDEN,
                     "Account suspended after 3 failed login attempts."
                 );
             }
 
-            throw new IllegalArgumentException(
+            throw new AuthenticationFailureException(
+                HttpStatus.UNAUTHORIZED,
                 "Invalid username or password."
             );
         }
 
-        user.setFailedLoginAttempts((short) 0);
+        user.setFailedLoginAttempts(
+            (short) 0
+        );
 
         userRepository.save(user);
 
@@ -150,8 +184,9 @@ public class AuthenticationService {
         return user;
     }
 
-    private void saveSuccessfulAttempt(User user) {
-
+    private void saveSuccessfulAttempt(
+        User user
+    ) {
         LoginAttempt loginAttempt =
             new LoginAttempt();
 
@@ -159,7 +194,9 @@ public class AuthenticationService {
         loginAttempt.setSuccessful(true);
         loginAttempt.setFailureReason(null);
 
-        loginAttemptRepository.save(loginAttempt);
+        loginAttemptRepository.save(
+            loginAttempt
+        );
     }
 
     private void saveFailedAttempt(
@@ -173,6 +210,8 @@ public class AuthenticationService {
         loginAttempt.setSuccessful(false);
         loginAttempt.setFailureReason(reason);
 
-        loginAttemptRepository.save(loginAttempt);
+        loginAttemptRepository.save(
+            loginAttempt
+        );
     }
 }
