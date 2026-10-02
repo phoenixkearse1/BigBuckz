@@ -1,11 +1,14 @@
 package com.bigbuckz.controller;
 
+import com.bigbuckz.dto.AdminEmailRequest;
+
 import com.bigbuckz.dto.CreateUserRequest;
 import com.bigbuckz.dto.SuspensionRequest;
 import com.bigbuckz.dto.UpdateUserRequest;
 import com.bigbuckz.dto.UserResponse;
 import com.bigbuckz.model.User;
 import com.bigbuckz.service.UserService;
+import com.bigbuckz.service.EmailService;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
@@ -17,11 +20,14 @@ import java.util.List;
 public class AdminUserController {
 
     private final UserService userService;
+private final EmailService emailService;
 
     public AdminUserController(
-        UserService userService
+        UserService userService,
+        EmailService emailService
     ) {
         this.userService = userService;
+        this.emailService = emailService;
     }
 
     @GetMapping
@@ -123,4 +129,30 @@ public class AdminUserController {
             )
         );
     }
+    @PostMapping("/{id}/email")
+    public ResponseEntity<?> emailUser(
+        @PathVariable Long id,
+        @RequestBody AdminEmailRequest request
+    ) {
+        User user = userService.getUserById(id);
+
+        emailService.sendEmail(
+            user,
+            "ADMIN_MESSAGE",
+            user.getEmail(),
+            request.getSubject(),
+            request.getMessage()
+        );
+
+        return ResponseEntity.ok(
+            java.util.Map.of(
+                "message",
+                "Email sent successfully."
+            )
+        );
+    }
 }
+
+
+
+
