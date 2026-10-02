@@ -7,6 +7,9 @@ import com.bigbuckz.service.PasswordRecoveryService;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
+import jakarta.servlet.http.HttpServletRequest;
+import jakarta.servlet.http.HttpSession;
+
 import java.util.List;
 import java.util.Map;
 
@@ -28,11 +31,27 @@ public class AuthController {
 
     @PostMapping("/login")
     public ResponseEntity<LoginResponse> login(
-        @RequestBody LoginRequest request
+        @RequestBody LoginRequest request,
+        HttpSession session
     ) {
         User user = authenticationService.authenticate(
             request.getUsername(),
             request.getPassword()
+        );
+
+        session.setAttribute(
+            "userId",
+            user.getId()
+        );
+
+        session.setAttribute(
+            "username",
+            user.getUsername()
+        );
+
+        session.setAttribute(
+            "role",
+            user.getRole().getName()
         );
 
         LoginResponse response = new LoginResponse(
@@ -97,6 +116,26 @@ public class AuthController {
             Map.of(
                 "message",
                 "Password reset successfully."
+            )
+        );
+    }
+
+    @PostMapping("/logout")
+    public ResponseEntity<Map<String, String>> logout(
+        HttpServletRequest request
+    ) {
+
+        HttpSession session =
+            request.getSession(false);
+
+        if (session != null) {
+            session.invalidate();
+        }
+
+        return ResponseEntity.ok(
+            Map.of(
+                "message",
+                "Logged out successfully."
             )
         );
     }
