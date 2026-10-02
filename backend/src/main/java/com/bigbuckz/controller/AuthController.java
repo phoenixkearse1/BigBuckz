@@ -1,11 +1,14 @@
 package com.bigbuckz.controller;
 
-import com.bigbuckz.dto.LoginRequest;
-import com.bigbuckz.dto.LoginResponse;
+import com.bigbuckz.dto.*;
 import com.bigbuckz.model.User;
 import com.bigbuckz.service.AuthenticationService;
+import com.bigbuckz.service.PasswordRecoveryService;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
+
+import java.util.List;
+import java.util.Map;
 
 @RestController
 @RequestMapping("/api/auth")
@@ -13,11 +16,14 @@ import org.springframework.web.bind.annotation.*;
 public class AuthController {
 
     private final AuthenticationService authenticationService;
+    private final PasswordRecoveryService passwordRecoveryService;
 
     public AuthController(
-        AuthenticationService authenticationService
+        AuthenticationService authenticationService,
+        PasswordRecoveryService passwordRecoveryService
     ) {
         this.authenticationService = authenticationService;
+        this.passwordRecoveryService = passwordRecoveryService;
     }
 
     @PostMapping("/login")
@@ -40,5 +46,58 @@ public class AuthController {
         );
 
         return ResponseEntity.ok(response);
+    }
+
+    @PostMapping("/forgot-password")
+    public ResponseEntity<List<SecurityQuestionResponse>>
+        forgotPassword(
+            @RequestBody ForgotPasswordRequest request
+        ) {
+
+        return ResponseEntity.ok(
+            passwordRecoveryService.getSecurityQuestions(
+                request.getUsername()
+            )
+        );
+    }
+
+    @PostMapping("/verify-security-answers")
+    public ResponseEntity<SecurityVerificationResponse>
+        verifySecurityAnswers(
+            @RequestBody VerifySecurityAnswersRequest request
+        ) {
+
+        String token =
+            passwordRecoveryService.verifySecurityAnswers(
+                request.getUsername(),
+                request.getAnswers()
+            );
+
+        return ResponseEntity.ok(
+            new SecurityVerificationResponse(
+                "Security answers verified.",
+                token
+            )
+        );
+    }
+
+    @PostMapping("/reset-password")
+    public ResponseEntity<Map<String, String>>
+        resetPassword(
+            @RequestBody ResetPasswordRequest request
+        ) {
+
+        passwordRecoveryService.resetPassword(
+            request.getUsername(),
+            request.getResetToken(),
+            request.getNewPassword()
+        );
+
+        return ResponseEntity.ok(
+            Map.of(
+                "message",
+                "Password reset successfully."
+            )
+        );
     }
 }
