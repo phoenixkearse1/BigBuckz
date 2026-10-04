@@ -4,7 +4,7 @@ The project is in "mock mode" so you can inspect and click through the UI before
 Username: `test`
 Password: literally anything
 
-It will also accept any non-empty username/password pair unless you intentionally enter `locked` as the username.
+It will also accept any non-empty username/password pair unless you intentionally enter `locked` as the username
 
 `js/api.js` contains:
 
@@ -19,5 +19,5 @@ When the Spring Boot REST controllers are ready, change it to `false`, and `API_
 Supposed to look exactly like the figma
 Login uses username, not email
 Request Account includes address
-Forgot Password uses email + user ID, then security questions.
+Forgot Password uses email + user ID, then security questions
 
