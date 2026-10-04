@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Sign In | Big Buckz</title>
+  <link rel="stylesheet" href="css/variables.css">
+  <link rel="stylesheet" href="css/base.css">
+  <link rel="stylesheet" href="css/components.css">
+  <link rel="stylesheet" href="css/auth.css">
+</head>
+<body>
+  <main class="auth-shell">
+    <section class="card auth-card">
+      <div class="brand"><span class="brand-mark">↗</span><span>Big Buckz</span></div>
+      <h1>Sign in to Big Buckz</h1>
+      <p class="auth-subtitle">Sign in to access your accounting dashboard.</p>
+
+      <div id="alert" class="alert hidden"></div>
+
+      <form id="loginForm" class="auth-form">
+        <div class="field">
+          <label for="username">Username</label>
+          <input class="input" id="username" name="username" placeholder="e.g. jdoe1026" autocomplete="username" required>
+        </div>
+        <div class="field">
+          <label for="password">Password</label>
+          <input class="input" id="password" name="password" type="password" placeholder="••••••••" autocomplete="current-password" required>
+        </div>
+        <button class="btn btn-primary btn-block" type="submit">Sign In</button>
+      </form>
+
+      <div class="auth-links">
+        <a href="pages/forgot-password.html">Forgot Password?</a>
+        <a href="pages/request-account.html">Request Account</a>
+      </div>
+
+      <p class="small muted mt-2 mb-0">Mock demo: <strong>jdoe1026</strong> / <strong>Password1!</strong></p>
+    </section>
+  </main>
+
+  <script type="module" src="js/pages/login.js"></script>
+</body>
+</html>

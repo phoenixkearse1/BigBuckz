@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Dashboard | Big Buckz</title>
+  <link rel="stylesheet" href="../css/variables.css">
+  <link rel="stylesheet" href="../css/base.css">
+  <link rel="stylesheet" href="../css/components.css">
+  <link rel="stylesheet" href="../css/layout.css">
+  <link rel="stylesheet" href="../css/pages.css">
+</head>
+<body>
+<div class="app-shell">
+  <aside class="sidebar">
+    <div class="brand"><span class="brand-mark">↗</span><span>Big Buckz</span></div>
+    <nav class="nav">
+      <a href="dashboard.html" data-page="dashboard">▦ Dashboard</a>
+      <a href="users.html" data-page="users">♙ User Management</a>
+      <a href="pending-requests.html" data-page="requests">◫ Pending Requests</a>
+      <a href="report-users.html" data-page="reports">▤ Reports</a>
+    </nav>
+    <div class="sidebar-bottom nav">
+      <a href="javascript:void(0)" data-logout>↪ Sign Out</a>
+    </div>
+  </aside>
+
+  <div class="main-shell">
+    <header class="topbar">
+      <button class="mobile-menu-btn" data-mobile-menu>☰</button>
+      <input class="input top-search" placeholder="Search users, requests...">
+      <div class="user-menu">
+        <div class="avatar" data-user-avatar>JD</div>
+        <div class="user-meta">
+          <strong data-user-name>John Doe</strong>
+          <span data-user-role>Administrator</span>
+        </div>
+      </div>
+    </header>
+
+    <main class="content">
+      <div class="welcome-banner">
+  <strong id="greeting">Welcome back!</strong>
+  <p class="mb-0 small">Your Sprint 1 user-management workspace is ready. Review pending requests, manage account status, and inspect reports.</p>
+</div>
+
+<div class="stat-grid">
+  <div class="card stat-card">
+    <div class="stat-label">Active Users</div>
+    <div class="stat-value">2</div>
+    <div class="small muted">Mock Sprint 1 data</div>
+  </div>
+  <div class="card stat-card">
+    <div class="stat-label">Pending Requests</div>
+    <div class="stat-value">2</div>
+    <div class="small muted">Require admin review</div>
+  </div>
+  <div class="card stat-card">
+    <div class="stat-label">Suspended Users</div>
+    <div class="stat-value">1</div>
+    <div class="small muted">Review suspension dates</div>
+  </div>
+  <div class="card stat-card">
+    <div class="stat-label">Expired Passwords</div>
+    <div class="stat-value">1</div>
+    <div class="small muted">Administrator report available</div>
+  </div>
+</div>
+
+<div class="admin-grid">
+  <section class="card card-pad">
+    <div class="page-heading">
+      <div>
+        <h2>Recent Administrative Activity</h2>
+        <p class="muted small">Prototype content for Sprint 1.</p>
+      </div>
+    </div>
+    <div class="table-wrap">
+      <table class="table">
+        <thead><tr><th>Action</th><th>User</th><th>Status</th></tr></thead>
+        <tbody>
+          <tr><td>Account request submitted</td><td>Emily Rogers</td><td><span class="badge badge-pending">Pending</span></td></tr>
+          <tr><td>User suspended</td><td>Michael Vance</td><td><span class="badge badge-suspended">Suspended</span></td></tr>
+          <tr><td>Password expired</td><td>Sarah Connor</td><td><span class="badge badge-inactive">Expired</span></td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="card card-pad">
+    <h2>Quick Actions</h2>
+    <div class="quick-actions">
+      <a class="btn btn-primary" href="user-form.html">Add User</a>
+      <a class="btn btn-secondary" href="pending-requests.html">Review Requests</a>
+      <a class="btn btn-secondary" href="report-users.html">All Users Report</a>
+      <a class="btn btn-secondary" href="report-expired-passwords.html">Expired Passwords</a>
+    </div>
+  </section>
+</div>
+<script type="module" src="../js/pages/dashboard.js"></script>
+    </main>
+  </div>
+</div>
+</body>
+</html>

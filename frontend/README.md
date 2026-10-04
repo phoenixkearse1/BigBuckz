@@ -1,9 +1,23 @@
-# Frontend
+The project is in "mock mode" so you can inspect and click through the UI before backend controllers are ready
 
-HTML, CSS, JavaScript, and shared UI assets for BigBuckz.
 
-This folder will contain the login experience, authenticated layouts, Sprint 1 account-management screens, shared styles, client-side validation, and API integration code.
+Username: `test`
+Password: literally anything
 
-Primary owner: Jay Jalla
+It will also accept any non-empty username/password pair unless you intentionally enter `locked` as the username.
 
-Starter frontend files will be added during the project setup phase.
+`js/api.js` contains:
+
+```js
+export const USE_MOCK_API = true;
+```
+
+Leave this `true` till backend is ready
+
+When the Spring Boot REST controllers are ready, change it to `false`, and `API_BASE_URL`
+
+Supposed to look exactly like the figma
+Login uses username, not email
+Request Account includes address
+Forgot Password uses email + user ID, then security questions.
+

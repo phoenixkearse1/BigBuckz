@@ -1,0 +1,312 @@
+import { mockUsers, mockRequests, mockSecurityQuestions } from "./mock-data.js";
+
+export const USE_MOCK_API = true;
+export const API_BASE_URL = "http://localhost:8080";
+
+const delay = (ms = 250) => new Promise(resolve => setTimeout(resolve, ms));
+
+function jsonHeaders() {
+  return { "Content-Type": "application/json" };
+}
+
+async function request(path, options = {}) {
+  const response = await fetch(`${API_BASE_URL}${path}`, {
+    headers: jsonHeaders(),
+    ...options
+  });
+
+  if (!response.ok) {
+    let message = "Request failed.";
+    try {
+      const body = await response.json();
+      message = body.message || message;
+    } catch {}
+    throw new Error(message);
+  }
+
+  if (response.status === 204) return null;
+  return response.json();
+}
+
+function nextId(items) {
+  return Math.max(0, ...items.map(item => Number(item.id))) + 1;
+}
+
+function loadUsers() {
+  const saved = localStorage.getItem("bb_mock_users");
+  if (saved) return JSON.parse(saved);
+  localStorage.setItem("bb_mock_users", JSON.stringify(mockUsers));
+  return structuredClone(mockUsers);
+}
+
+function saveUsers(users) {
+  localStorage.setItem("bb_mock_users", JSON.stringify(users));
+}
+
+function loadRequests() {
+  const saved = localStorage.getItem("bb_mock_requests");
+  if (saved) return JSON.parse(saved);
+  localStorage.setItem("bb_mock_requests", JSON.stringify(mockRequests));
+  return structuredClone(mockRequests);
+}
+
+function saveRequests(items) {
+  localStorage.setItem("bb_mock_requests", JSON.stringify(items));
+}
+
+export const api = {
+  async login(username, password) {
+    if (!USE_MOCK_API) {
+      return request("/api/auth/login", {
+        method: "POST",
+        body: JSON.stringify({ username, password })
+      });
+    }
+
+    await delay();
+
+    if (username.toLowerCase() === "locked") {
+      throw new Error("This account is suspended.");
+    }
+    if (!username || !password) {
+      throw new Error("Username and password are required.");
+    }
+
+    const users = loadUsers();
+    const user = users.find(u => u.username.toLowerCase() === username.toLowerCase()) || users[0];
+
+    if (user.accountStatus === "SUSPENDED") {
+      throw new Error("This account is suspended.");
+    }
+    if (user.accountStatus === "INACTIVE") {
+      throw new Error("This account is inactive.");
+    }
+
+    return {
+      userId: user.id,
+      username: user.username,
+      firstName: user.firstName,
+      lastName: user.lastName,
+      role: user.role,
+      profileImageUrl: user.profileImageUrl,
+      accountStatus: user.accountStatus
+    };
+  },
+
+  async requestAccount(data) {
+    if (!USE_MOCK_API) {
+      return request("/api/user-requests", {
+        method: "POST",
+        body: JSON.stringify(data)
+      });
+    }
+
+    await delay();
+    const requests = loadRequests();
+    requests.push({
+      id: nextId(requests),
+      ...data,
+      requestStatus: "PENDING",
+      createdAt: new Date().toISOString().slice(0, 10)
+    });
+    saveRequests(requests);
+    return { success: true };
+  },
+
+  async forgotPassword(email, userId) {
+    if (!USE_MOCK_API) {
+      return request("/api/auth/forgot-password", {
+        method: "POST",
+        body: JSON.stringify({ email, userId })
+      });
+    }
+
+    await delay();
+    return {
+      userId: Number(userId) || 1,
+      securityQuestions: mockSecurityQuestions
+    };
+  },
+
+  async verifySecurityAnswers(userId, securityAnswers) {
+    if (!USE_MOCK_API) {
+      return request("/api/auth/forgot-password/verify", {
+        method: "POST",
+        body: JSON.stringify({ userId, securityAnswers })
+      });
+    }
+
+    await delay();
+    return { verificationStatus: "VERIFIED" };
+  },
+
+  async resetPassword(userId, newPassword) {
+    if (!USE_MOCK_API) {
+      return request("/api/auth/reset-password", {
+        method: "POST",
+        body: JSON.stringify({ userId, newPassword })
+      });
+    }
+
+    await delay();
+    return { success: true };
+  },
+
+  async getUsers() {
+    if (!USE_MOCK_API) return request("/api/admin/users");
+    await delay(100);
+    return loadUsers();
+  },
+
+  async createUser(data) {
+    if (!USE_MOCK_API) {
+      return request("/api/admin/users", {
+        method: "POST",
+        body: JSON.stringify(data)
+      });
+    }
+
+    await delay();
+    const users = loadUsers();
+    const createdAt = new Date().toISOString().slice(0, 10);
+    const dt = new Date();
+    const mm = String(dt.getMonth() + 1).padStart(2, "0");
+    const yy = String(dt.getFullYear()).slice(-2);
+    const username = `${data.firstName[0]}${data.lastName}${mm}${yy}`.toLowerCase().replace(/[^a-z0-9]/g, "");
+
+    const newUser = {
+      id: nextId(users),
+      username,
+      profileImageUrl: "",
+      failedLoginAttempts: 0,
+      passwordExpiresAt: null,
+      suspensionStart: null,
+      suspensionEnd: null,
+      accountStatus: "ACTIVE",
+      createdAt,
+      ...data
+    };
+    users.push(newUser);
+    saveUsers(users);
+    return newUser;
+  },
+
+  async updateUser(id, data) {
+    if (!USE_MOCK_API) {
+      return request(`/api/admin/users/${id}`, {
+        method: "PUT",
+        body: JSON.stringify(data)
+      });
+    }
+
+    await delay();
+    const users = loadUsers();
+    const index = users.findIndex(u => String(u.id) === String(id));
+    if (index === -1) throw new Error("User not found.");
+    users[index] = { ...users[index], ...data };
+    saveUsers(users);
+    return users[index];
+  },
+
+  async activateUser(id) {
+    if (!USE_MOCK_API) {
+      return request(`/api/admin/users/${id}/activate`, { method: "POST" });
+    }
+    return this.updateUser(id, { accountStatus: "ACTIVE", suspensionStart: null, suspensionEnd: null });
+  },
+
+  async deactivateUser(id) {
+    if (!USE_MOCK_API) {
+      return request(`/api/admin/users/${id}/deactivate`, { method: "POST" });
+    }
+    return this.updateUser(id, { accountStatus: "INACTIVE" });
+  },
+
+  async suspendUser(id, suspensionStart, suspensionEnd) {
+    if (!USE_MOCK_API) {
+      return request(`/api/admin/users/${id}/suspend`, {
+        method: "POST",
+        body: JSON.stringify({ suspensionStart, suspensionEnd })
+      });
+    }
+    return this.updateUser(id, {
+      accountStatus: "SUSPENDED",
+      suspensionStart,
+      suspensionEnd
+    });
+  },
+
+  async getRequests() {
+    if (!USE_MOCK_API) {
+      // Contract defines approve/reject endpoints, but not a specific "list requests" endpoint.
+      // This placeholder can be updated when backend exposes one.
+      throw new Error("Pending-request listing endpoint has not been defined in the Sprint 1 API contract.");
+    }
+    await delay(100);
+    return loadRequests();
+  },
+
+  async approveRequest(id, role = "ACCOUNTANT") {
+    if (!USE_MOCK_API) {
+      return request(`/api/admin/user-requests/${id}/approve`, {
+        method: "POST",
+        body: JSON.stringify({ role })
+      });
+    }
+
+    await delay();
+    const requests = loadRequests();
+    const requestItem = requests.find(r => String(r.id) === String(id));
+    if (!requestItem) throw new Error("Request not found.");
+
+    requestItem.requestStatus = "APPROVED";
+    saveRequests(requests);
+
+    return this.createUser({
+      firstName: requestItem.firstName,
+      lastName: requestItem.lastName,
+      email: requestItem.email,
+      address: requestItem.address,
+      dateOfBirth: requestItem.dateOfBirth,
+      role
+    });
+  },
+
+  async rejectRequest(id) {
+    if (!USE_MOCK_API) {
+      return request(`/api/admin/user-requests/${id}/reject`, { method: "POST" });
+    }
+
+    await delay();
+    const requests = loadRequests();
+    const requestItem = requests.find(r => String(r.id) === String(id));
+    if (!requestItem) throw new Error("Request not found.");
+    requestItem.requestStatus = "REJECTED";
+    saveRequests(requests);
+    return { success: true };
+  },
+
+  async getUsersReport() {
+    if (!USE_MOCK_API) return request("/api/admin/reports/users");
+    return this.getUsers();
+  },
+
+  async getExpiredPasswordsReport() {
+    if (!USE_MOCK_API) return request("/api/admin/reports/expired-passwords");
+    const users = await this.getUsers();
+    const today = new Date().toISOString().slice(0, 10);
+    return users.filter(u => u.passwordExpiresAt && u.passwordExpiresAt < today);
+  },
+
+  async sendEmailToUser(id, subject, message) {
+    if (!USE_MOCK_API) {
+      return request(`/api/admin/users/${id}/email`, {
+        method: "POST",
+        body: JSON.stringify({ subject, message })
+      });
+    }
+
+    await delay();
+    return { success: true };
+  }
+};

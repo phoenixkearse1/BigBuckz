@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Security Questions | Big Buckz</title>
+  <link rel="stylesheet" href="../css/variables.css">
+  <link rel="stylesheet" href="../css/base.css">
+  <link rel="stylesheet" href="../css/components.css">
+  <link rel="stylesheet" href="../css/auth.css">
+  <link rel="stylesheet" href="../css/pages.css">
+</head>
+<body>
+  <main class="auth-shell">
+    <section class="card auth-card">
+      <div class="brand"><span class="brand-mark">↗</span><span>Big Buckz</span></div>
+      <h1>Security Questions</h1>
+      <p class="auth-subtitle">Answer the security questions below to continue with password reset.</p>
+      <div id="alert" class="alert hidden"></div>
+      <form id="securityForm" class="auth-form">
+      <div id="questions" class="auth-form"></div>
+      <button class="btn btn-primary btn-block" type="submit">Verify Answers</button>
+    </form>
+      <div class="auth-links">
+        <a href="../index.html">Back to Login</a>
+      </div>
+    </section>
+  </main>
+  <script type="module" src="../js/pages/security-questions.js"></script>
+</body>
+</html>
