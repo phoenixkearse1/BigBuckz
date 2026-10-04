@@ -16,8 +16,8 @@ Leave this `true` till backend is ready
 
 When the Spring Boot REST controllers are ready, change it to `false`, and `API_BASE_URL`
 
-Supposed to look exactly like the figma
-Login uses username, not email
-Request Account includes address
-Forgot Password uses email + user ID, then security questions
+Supposed to look exactly like the figma  
+Login uses username, not email  
+Request Account includes address  
+Forgot Password uses email + user ID, then security questions  
 
