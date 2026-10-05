@@ -12,7 +12,6 @@ import java.util.List;
 
 @RestController
 @RequestMapping("/api/admin/user-requests")
-@CrossOrigin(origins = "*")
 public class AdminUserRequestController {
 
     private final UserRequestService userRequestService;
