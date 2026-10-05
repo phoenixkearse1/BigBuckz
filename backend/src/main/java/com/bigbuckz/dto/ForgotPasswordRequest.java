@@ -2,13 +2,22 @@ package com.bigbuckz.dto;
 
 public class ForgotPasswordRequest {
 
-    private String username;
+    private Long userId;
+    private String email;
 
-    public String getUsername() {
-        return username;
+    public Long getUserId() {
+        return userId;
     }
 
-    public void setUsername(String username) {
-        this.username = username;
+    public void setUserId(Long userId) {
+        this.userId = userId;
+    }
+
+    public String getEmail() {
+        return email;
+    }
+
+    public void setEmail(String email) {
+        this.email = email;
     }
 }
