@@ -12,7 +12,9 @@ import java.util.List;
 
 @RestController
 @RequestMapping("/api/admin/user-requests")
-@CrossOrigin(origins = "*")
+@CrossOrigin(
+    origins = "http://localhost:5500",
+    allowCredentials = "true")
 public class AdminUserRequestController {
 
     private final UserRequestService userRequestService;

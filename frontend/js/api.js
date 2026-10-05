@@ -1,6 +1,6 @@
 import { mockUsers, mockRequests, mockSecurityQuestions } from "./mock-data.js";
 
-export const USE_MOCK_API = true;
+export const USE_MOCK_API = false;
 export const API_BASE_URL = "http://localhost:8080";
 
 const delay = (ms = 250) => new Promise(resolve => setTimeout(resolve, ms));
@@ -12,7 +12,8 @@ function jsonHeaders() {
 async function request(path, options = {}) {
   const response = await fetch(`${API_BASE_URL}${path}`, {
     headers: jsonHeaders(),
-    ...options
+    ...options,
+    credentials: "include"
   });
 
   if (!response.ok) {

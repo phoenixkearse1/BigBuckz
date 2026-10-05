@@ -12,7 +12,9 @@ import java.util.Map;
 
 @RestController
 @RequestMapping("/api/profile")
-@CrossOrigin(origins = "*")
+@CrossOrigin(
+    origins = "http://localhost:5500",
+    allowCredentials = "true")
 public class ProfileController {
 
     private final ProfileImageStorageService profileImageStorageService;

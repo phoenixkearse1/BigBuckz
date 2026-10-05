@@ -9,7 +9,9 @@ import java.util.List;
 
 @RestController
 @RequestMapping("/api/admin/reports")
-@CrossOrigin(origins = "*")
+@CrossOrigin(
+    origins = "http://localhost:5500",
+    allowCredentials = "true")
 public class AdminReportController {
 
     private final PasswordExpirationService passwordExpirationService;
