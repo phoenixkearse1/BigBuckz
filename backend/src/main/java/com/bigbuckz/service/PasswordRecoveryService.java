@@ -42,10 +42,9 @@ public class PasswordRecoveryService {
     }
 
     public List<SecurityQuestionResponse>
-        getSecurityQuestions(String username) {
+        getSecurityQuestions(Long userId, String email) {
 
-        User user =
-            userService.getUserByUsername(username);
+        User user = validateUserIdentity(userId, email);
 
         List<UserSecurityAnswer> answers =
             userSecurityAnswerRepository
@@ -69,11 +68,10 @@ public class PasswordRecoveryService {
     }
 
     public String verifySecurityAnswers(
-        String username,
+        Long userId,
         List<SecurityAnswerRequest> submittedAnswers
     ) {
-        User user =
-            userService.getUserByUsername(username);
+        User user = userService.getUserById(userId);
 
         List<UserSecurityAnswer> storedAnswers =
             userSecurityAnswerRepository
@@ -135,8 +133,7 @@ public class PasswordRecoveryService {
             }
         }
 
-        String token =
-            UUID.randomUUID().toString();
+        String token = UUID.randomUUID().toString();
 
         resetTokens.put(
             token,
@@ -153,7 +150,7 @@ public class PasswordRecoveryService {
     }
 
     public void resetPassword(
-        String username,
+        Long userId,
         String resetToken,
         String newPassword
     ) {
@@ -177,8 +174,7 @@ public class PasswordRecoveryService {
             );
         }
 
-        User user =
-            userService.getUserByUsername(username);
+        User user = userService.getUserById(userId);
 
         if (
             !user.getId()
@@ -198,6 +194,30 @@ public class PasswordRecoveryService {
         resetTokens.remove(resetToken);
     }
 
+    private User validateUserIdentity(
+        Long userId,
+        String email
+    ) {
+        if (userId == null || email == null || email.isBlank()) {
+            throw new IllegalArgumentException(
+                "User ID and email are required."
+            );
+        }
+
+        User user = userService.getUserById(userId);
+
+        if (
+            user.getEmail() == null ||
+            !user.getEmail().equalsIgnoreCase(email.trim())
+        ) {
+            throw new IllegalArgumentException(
+                "The provided user ID and email do not match."
+            );
+        }
+
+        return user;
+    }
+
     private String normalizeAnswer(String answer) {
         if (answer == null) {
             return "";
@@ -213,4 +233,3 @@ public class PasswordRecoveryService {
         OffsetDateTime expiresAt
     ) {}
 }
-
