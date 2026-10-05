@@ -2,16 +2,16 @@ package com.bigbuckz.dto;
 
 public class ResetPasswordRequest {
 
-    private String username;
+    private Long userId;
     private String resetToken;
     private String newPassword;
 
-    public String getUsername() {
-        return username;
+    public Long getUserId() {
+        return userId;
     }
 
-    public void setUsername(String username) {
-        this.username = username;
+    public void setUserId(Long userId) {
+        this.userId = userId;
     }
 
     public String getResetToken() {

@@ -42,10 +42,22 @@ public class PasswordRecoveryService {
     }
 
     public List<SecurityQuestionResponse>
-        getSecurityQuestions(String username) {
+        getSecurityQuestions(String email, Long userId) {
+
+            if (email == null || email.isBlank() || userId == null) {
+                throw new IllegalArgumentException(
+                    "Email and user ID are required."
+                );
+            }
 
         User user =
-            userService.getUserByUsername(username);
+            userService.getUserById(userId);
+
+        if (!user.getEmail().equalsIgnoreCase(email.trim())) {
+            throw new IllegalArgumentException(
+                "Invalid account inforamtion."
+            );
+        }
 
         List<UserSecurityAnswer> answers =
             userSecurityAnswerRepository
@@ -69,11 +81,11 @@ public class PasswordRecoveryService {
     }
 
     public String verifySecurityAnswers(
-        String username,
+        Long userId,
         List<SecurityAnswerRequest> submittedAnswers
     ) {
         User user =
-            userService.getUserByUsername(username);
+            userService.getUserById(userId);
 
         List<UserSecurityAnswer> storedAnswers =
             userSecurityAnswerRepository
@@ -117,10 +129,7 @@ public class PasswordRecoveryService {
                         )
                     );
 
-            String normalizedAnswer =
-                normalizeAnswer(
-                    submitted.getAnswer()
-                );
+            String normalizedAnswer = submitted.getAnswer().trim();
 
             if (
                 !passwordService.matches(
@@ -153,7 +162,7 @@ public class PasswordRecoveryService {
     }
 
     public void resetPassword(
-        String username,
+        Long userId,
         String resetToken,
         String newPassword
     ) {
@@ -178,7 +187,7 @@ public class PasswordRecoveryService {
         }
 
         User user =
-            userService.getUserByUsername(username);
+            userService.getUserById(userId);
 
         if (
             !user.getId()

@@ -77,7 +77,8 @@ public class AuthController {
 
         return ResponseEntity.ok(
             passwordRecoveryService.getSecurityQuestions(
-                request.getUsername()
+                request.getEmail(),
+                request.getUserId()
             )
         );
     }
@@ -90,7 +91,7 @@ public class AuthController {
 
         String token =
             passwordRecoveryService.verifySecurityAnswers(
-                request.getUsername(),
+                request.getUserId(),
                 request.getAnswers()
             );
 
@@ -109,7 +110,7 @@ public class AuthController {
         ) {
 
         passwordRecoveryService.resetPassword(
-            request.getUsername(),
+            request.getUserId(),
             request.getResetToken(),
             request.getNewPassword()
         );

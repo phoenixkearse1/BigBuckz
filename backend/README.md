@@ -22,7 +22,7 @@ On macOS/Linux:
 
 
 
-Local Backend Setup(Buttons Working in FrontEnd - 'Login', )
+Local Backend Setup(Buttons Working in FrontEnd - 'Login', 'Request Account', 'Forgot Password' )
 
 Prerequisites
 

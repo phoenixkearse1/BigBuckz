@@ -34,11 +34,17 @@ form?.addEventListener("submit", async (event) => {
   }
 
   try {
-    const result = await api.verifySecurityAnswers(Number(userId), securityAnswers);
-    if (result.verificationStatus !== "VERIFIED") {
+    const result = await api.verifySecurityAnswers(
+      Number(userId), 
+      securityAnswers
+    );
+
+    if (!result.resetToken) {
       throw new Error("Security answers could not be verified.");
     }
-    sessionStorage.setItem("bb_security_verified", "true");
+
+    sessionStorage.setItem("bb_reset_token", result.resetToken);
+    
     window.location.href = "reset-password.html";
   } catch (error) {
     setAlert(alertBox, error.message || "Unable to verify answers.");

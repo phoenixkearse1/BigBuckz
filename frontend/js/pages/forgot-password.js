@@ -17,9 +17,9 @@ form?.addEventListener("submit", async (event) => {
   }
 
   try {
-    const result = await api.forgotPassword(email, userId);
-    sessionStorage.setItem("bb_reset_user_id", String(result.userId));
-    sessionStorage.setItem("bb_security_questions", JSON.stringify(result.securityQuestions));
+    const questions = await api.forgotPassword(email, userId);
+    sessionStorage.setItem("bb_reset_user_id", String(userId));
+    sessionStorage.setItem("bb_security_questions", JSON.stringify(questions));
     window.location.href = "security-questions.html";
   } catch (error) {
     setAlert(alertBox, error.message || "Unable to verify user.");

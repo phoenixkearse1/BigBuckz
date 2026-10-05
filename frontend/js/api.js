@@ -131,9 +131,11 @@ export const api = {
 
   async verifySecurityAnswers(userId, securityAnswers) {
     if (!USE_MOCK_API) {
-      return request("/api/auth/forgot-password/verify", {
+      return request("/api/auth/verify-security-answers", {
         method: "POST",
-        body: JSON.stringify({ userId, securityAnswers })
+        body: JSON.stringify({ userId, 
+          answers: securityAnswers 
+        })
       });
     }
 
@@ -141,11 +143,11 @@ export const api = {
     return { verificationStatus: "VERIFIED" };
   },
 
-  async resetPassword(userId, newPassword) {
+  async resetPassword(userId, resetToken,newPassword) {
     if (!USE_MOCK_API) {
       return request("/api/auth/reset-password", {
         method: "POST",
-        body: JSON.stringify({ userId, newPassword })
+        body: JSON.stringify({ userId, resetToken, newPassword })
       });
     }
 
