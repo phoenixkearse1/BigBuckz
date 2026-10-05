@@ -1,3 +1,4 @@
+import { api } from "./api.js";
 import { clearSession, getSession, roleLabel } from "./auth.js";
 
 export function initializeLayout(activePage = "") {
@@ -11,8 +12,16 @@ export function initializeLayout(activePage = "") {
     const fullName = `${user.firstName || ""} ${user.lastName || ""}`.trim() || user.username;
     if (nameEl) nameEl.textContent = fullName;
     if (roleEl) roleEl.textContent = roleLabel(user.role);
+
     if (avatarEl) {
-      avatarEl.textContent = `${user.firstName?.[0] || ""}${user.lastName?.[0] || ""}`.toUpperCase() || "U";
+      if (user.profileImageUrl) {
+        avatarEl.textContent = "";
+        avatarEl.style.backgroundImage = `url("${user.profileImageUrl}")`;
+        avatarEl.style.backgroundSize = "cover";
+        avatarEl.style.backgroundPosition = "center";
+      } else {
+        avatarEl.textContent = `${user.firstName?.[0] || ""}${user.lastName?.[0] || ""}`.toUpperCase() || "U";
+      }
     }
   }
 
@@ -21,9 +30,15 @@ export function initializeLayout(activePage = "") {
   });
 
   document.querySelectorAll("[data-logout]").forEach(btn => {
-    btn.addEventListener("click", () => {
-      clearSession();
-      window.location.href = "../index.html";
+    btn.addEventListener("click", async () => {
+      try {
+        await api.logout();
+      } catch (error) {
+        console.warn("Backend logout failed; clearing local session anyway.", error);
+      } finally {
+        clearSession();
+        window.location.href = "../index.html";
+      }
     });
   });
 
