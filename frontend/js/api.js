@@ -241,10 +241,8 @@ export const api = {
 
   async getRequests() {
     if (!USE_MOCK_API) {
-      // Contract defines approve/reject endpoints, but not a specific "list requests" endpoint.
-      // This placeholder can be updated when backend exposes one.
-      throw new Error("Pending-request listing endpoint has not been defined in the Sprint 1 API contract.");
-    }
+    return request("/api/admin/user-requests");
+  }
     await delay(100);
     return loadRequests();
   },
@@ -252,8 +250,8 @@ export const api = {
   async approveRequest(id, role = "ACCOUNTANT") {
     if (!USE_MOCK_API) {
       return request(`/api/admin/user-requests/${id}/approve`, {
-        method: "POST",
-        body: JSON.stringify({ role })
+        method: "PUT",
+        body: JSON.stringify({ roleName: role })
       });
     }
 
@@ -277,7 +275,7 @@ export const api = {
 
   async rejectRequest(id) {
     if (!USE_MOCK_API) {
-      return request(`/api/admin/user-requests/${id}/reject`, { method: "POST" });
+      return request(`/api/admin/user-requests/${id}/reject`, { method: "PUT" });
     }
 
     await delay();

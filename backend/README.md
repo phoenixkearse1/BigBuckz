@@ -81,5 +81,10 @@ For local testing, frontend/js/api.js should have USE_MOCK_API = false to connec
 
 
 
+when admin approves user, random password is generated, and account set to 'ACTIVE' ***implement email feature***
+
+
+
+
 
 Database and environment-specific configuration will be added during the Supabase setup phase.

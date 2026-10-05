@@ -8,6 +8,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.time.OffsetDateTime;
 import java.util.List;
+import java.security.SecureRandom;
 
 @Service
 public class UserRequestService {
@@ -15,6 +16,7 @@ public class UserRequestService {
     private final UserRequestRepository userRequestRepository;
     private final UserService userService;
     private final EmailService emailService;
+    private static final SecureRandom RANDOM = new SecureRandom();
 
     public UserRequestService(
         UserRequestRepository userRequestRepository,
@@ -62,11 +64,46 @@ public class UserRequestService {
             );
     }
 
+    private String generateTemporaryPassword() {
+    String letters =
+        "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz";
+    String numbers = "0123456789";
+    String specials = "!@#$%&*";
+
+    String all = letters + numbers + specials;
+
+    StringBuilder password = new StringBuilder();
+
+    // Password must start with a letter.
+    password.append(
+        letters.charAt(RANDOM.nextInt(letters.length()))
+    );
+
+    // Guarantee a number and special character.
+    password.append(
+        numbers.charAt(RANDOM.nextInt(numbers.length()))
+    );
+
+    password.append(
+        specials.charAt(RANDOM.nextInt(specials.length()))
+    );
+
+    // Fill the remaining characters.
+    for (int i = 3; i < 16; i++) {
+        password.append(
+            all.charAt(RANDOM.nextInt(all.length()))
+        );
+    }
+
+    return password.toString();
+    
+    }
+
+
     @Transactional
     public User approveRequest(
         Long id,
-        String roleName,
-        String password
+        String roleName
     ) {
         UserRequest request = getRequestById(id);
 
@@ -78,13 +115,15 @@ public class UserRequestService {
             );
         }
 
+        String temporaryPassword = generateTemporaryPassword();
+
         User user = userService.createUser(
             request.getFirstName(),
             request.getLastName(),
             request.getEmail(),
             request.getAddress(),
             request.getDateOfBirth(),
-            password,
+            temporaryPassword,
             roleName
         );
 
