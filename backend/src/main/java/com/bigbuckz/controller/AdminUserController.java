@@ -1,7 +1,6 @@
 package com.bigbuckz.controller;
 
 import com.bigbuckz.dto.AdminEmailRequest;
-
 import com.bigbuckz.dto.CreateUserRequest;
 import com.bigbuckz.dto.SuspensionRequest;
 import com.bigbuckz.dto.UpdateUserRequest;
@@ -16,11 +15,10 @@ import java.util.List;
 
 @RestController
 @RequestMapping("/api/admin/users")
-@CrossOrigin(origins = "*")
 public class AdminUserController {
 
     private final UserService userService;
-private final EmailService emailService;
+    private final EmailService emailService;
 
     public AdminUserController(
         UserService userService,
@@ -129,6 +127,7 @@ private final EmailService emailService;
             )
         );
     }
+
     @PostMapping("/{id}/email")
     public ResponseEntity<?> emailUser(
         @PathVariable Long id,
@@ -152,7 +151,3 @@ private final EmailService emailService;
         );
     }
 }
-
-
-
-
