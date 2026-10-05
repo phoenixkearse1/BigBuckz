@@ -1,7 +1,6 @@
 import { mockUsers, mockRequests, mockSecurityQuestions } from "./mock-data.js";
 
-// Keep mock mode enabled until the remaining password-recovery contract is aligned.
-// The real API calls below are now wired to the current Spring Boot controllers.
+// Keep mock mode enabled until the integration branch is smoke-tested locally.
 export const USE_MOCK_API = true;
 export const API_BASE_URL = "http://localhost:8080";
 
@@ -25,7 +24,7 @@ async function request(path, options = {}) {
     let message = "Request failed.";
     try {
       const body = await response.json();
-      message = body.message || message;
+      message = body.message || body.error || message;
     } catch {}
     throw new Error(message);
   }
@@ -135,10 +134,14 @@ export const api = {
 
   async forgotPassword(email, userId) {
     if (!USE_MOCK_API) {
-      return request("/api/auth/forgot-password", {
+      const securityQuestions = await request("/api/auth/forgot-password", {
         method: "POST",
-        body: JSON.stringify({ email, userId })
+        body: JSON.stringify({ email, userId: Number(userId) })
       });
+      return {
+        userId: Number(userId),
+        securityQuestions
+      };
     }
 
     await delay();
@@ -148,28 +151,31 @@ export const api = {
     };
   },
 
-  async verifySecurityAnswers(userId, securityAnswers) {
+  async verifySecurityAnswers(userId, answers) {
     if (!USE_MOCK_API) {
       return request("/api/auth/verify-security-answers", {
         method: "POST",
-        body: JSON.stringify({ userId, securityAnswers })
+        body: JSON.stringify({ userId: Number(userId), answers })
       });
     }
 
     await delay();
-    return { verificationStatus: "VERIFIED" };
+    return {
+      message: "Security answers verified.",
+      resetToken: "mock-reset-token"
+    };
   },
 
   async resetPassword(userId, resetToken, newPassword) {
     if (!USE_MOCK_API) {
       return request("/api/auth/reset-password", {
         method: "POST",
-        body: JSON.stringify({ userId, resetToken, newPassword })
+        body: JSON.stringify({ userId: Number(userId), resetToken, newPassword })
       });
     }
 
     await delay();
-    return { success: true };
+    return { message: "Password reset successfully." };
   },
 
   async getUsers() {
@@ -230,14 +236,14 @@ export const api = {
 
   async activateUser(id) {
     if (!USE_MOCK_API) {
-      return request(`/api/admin/users/${id}/activate`, { method: "POST" });
+      return request(`/api/admin/users/${id}/activate`, { method: "PUT" });
     }
     return this.updateUser(id, { accountStatus: "ACTIVE", suspensionStart: null, suspensionEnd: null });
   },
 
   async deactivateUser(id) {
     if (!USE_MOCK_API) {
-      return request(`/api/admin/users/${id}/deactivate`, { method: "POST" });
+      return request(`/api/admin/users/${id}/deactivate`, { method: "PUT" });
     }
     return this.updateUser(id, { accountStatus: "INACTIVE" });
   },
@@ -245,7 +251,7 @@ export const api = {
   async suspendUser(id, suspensionStart, suspensionEnd) {
     if (!USE_MOCK_API) {
       return request(`/api/admin/users/${id}/suspend`, {
-        method: "POST",
+        method: "PUT",
         body: JSON.stringify({ suspensionStart, suspensionEnd })
       });
     }
@@ -289,7 +295,8 @@ export const api = {
       email: requestItem.email,
       address: requestItem.address,
       dateOfBirth: requestItem.dateOfBirth,
-      role: roleName
+      roleName,
+      password: password || "MockPass1!"
     });
   },
 
