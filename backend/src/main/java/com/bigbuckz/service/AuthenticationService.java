@@ -74,7 +74,15 @@ public class AuthenticationService {
             OffsetDateTime now =
                 OffsetDateTime.now();
 
+            // A dated suspension may be scheduled for the future. In that case,
+            // allow login until the suspension start is reached.
             if (
+                user.getSuspensionStart() != null &&
+                now.isBefore(user.getSuspensionStart())
+            ) {
+                // Suspension has not started yet; continue authentication.
+
+            } else if (
                 user.getSuspensionEnd() != null &&
                 now.isAfter(user.getSuspensionEnd())
             ) {
