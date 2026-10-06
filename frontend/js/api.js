@@ -1,7 +1,7 @@
 import { mockUsers, mockRequests, mockSecurityQuestions } from "./mock-data.js";
 
-// Keep mock mode enabled until the integration branch is smoke-tested locally.
-export const USE_MOCK_API = true;
+// Real Spring Boot API mode for Sprint 1 integration testing.
+export const USE_MOCK_API = false;
 export const API_BASE_URL = "http://localhost:8080";
 
 const delay = (ms = 250) => new Promise(resolve => setTimeout(resolve, ms));
