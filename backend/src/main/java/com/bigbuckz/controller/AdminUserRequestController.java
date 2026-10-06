@@ -51,6 +51,19 @@ public class AdminUserRequestController {
         return ResponseEntity.ok(requests);
     }
 
+    @GetMapping("/recent")
+    public ResponseEntity<List<UserRequestResponse>>
+        getRecentRequests() {
+
+            List<UserRequestResponse> requests =
+                userRequestService.getRecentRequests()
+                    .stream()
+                    .map(UserRequestResponse::new)
+                    .toList();
+
+            return ResponseEntity.ok(requests);
+        }
+
     @PutMapping("/{id}/approve")
     public ResponseEntity<UserResponse>
         approveRequest(

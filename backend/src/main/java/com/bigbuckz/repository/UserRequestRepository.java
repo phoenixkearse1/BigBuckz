@@ -8,4 +8,5 @@ import java.util.List;
 public interface UserRequestRepository extends JpaRepository<UserRequest, Long> {
 
     List<UserRequest> findByRequestStatus(String requestStatus);
+    List<UserRequest> findTop10ByOrderByCreatedAtDesc();
 }

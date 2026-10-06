@@ -55,6 +55,28 @@ public class UserRequestService {
         return userRequestRepository.findByRequestStatus("PENDING");
     }
 
+
+public List<UserRequest> getRecentRequests() {
+    return userRequestRepository.findAll()
+        .stream()
+        .sorted((a, b) -> {
+            OffsetDateTime timeA =
+                a.getReviewedAt() != null
+                    ? a.getReviewedAt()
+                    : a.getCreatedAt();
+
+            OffsetDateTime timeB =
+                b.getReviewedAt() != null
+                    ? b.getReviewedAt()
+                    : b.getCreatedAt();
+
+            return timeB.compareTo(timeA);
+        })
+        .limit(10)
+        .toList();
+}
+
+
     public UserRequest getRequestById(Long id) {
         return userRequestRepository.findById(id)
             .orElseThrow(() ->

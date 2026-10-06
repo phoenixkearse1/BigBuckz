@@ -44,44 +44,49 @@
   <p class="mb-0 small">Your Sprint 1 user-management workspace is ready. Review pending requests, manage account status, and inspect reports.</p>
 </div>
 
+
 <div class="stat-grid">
   <div class="card stat-card">
     <div class="stat-label">Active Users</div>
-    <div class="stat-value">2</div>
-    <div class="small muted">Mock Sprint 1 data</div>
+    <div class="stat-value" id="activeUsers">—</div>
+    <div class="small muted">Active accounts</div>
   </div>
+
   <div class="card stat-card">
     <div class="stat-label">Pending Requests</div>
-    <div class="stat-value">2</div>
+    <div class="stat-value" id="pendingRequests">—</div>
     <div class="small muted">Require admin review</div>
   </div>
+
   <div class="card stat-card">
     <div class="stat-label">Suspended Users</div>
-    <div class="stat-value">1</div>
-    <div class="small muted">Review suspension dates</div>
+    <div class="stat-value" id="suspendedUsers">—</div>
+    <div class="small muted">Suspended accounts</div>
   </div>
+
   <div class="card stat-card">
     <div class="stat-label">Expired Passwords</div>
-    <div class="stat-value">1</div>
+    <div class="stat-value" id="expiredPasswords">—</div>
     <div class="small muted">Administrator report available</div>
   </div>
 </div>
+
 
 <div class="admin-grid">
   <section class="card card-pad">
     <div class="page-heading">
       <div>
         <h2>Recent Administrative Activity</h2>
-        <p class="muted small">Prototype content for Sprint 1.</p>
+        <p class="muted small">Latest account request activity</p>
       </div>
     </div>
     <div class="table-wrap">
       <table class="table">
         <thead><tr><th>Action</th><th>User</th><th>Status</th></tr></thead>
-        <tbody>
-          <tr><td>Account request submitted</td><td>Emily Rogers</td><td><span class="badge badge-pending">Pending</span></td></tr>
-          <tr><td>User suspended</td><td>Michael Vance</td><td><span class="badge badge-suspended">Suspended</span></td></tr>
-          <tr><td>Password expired</td><td>Sarah Connor</td><td><span class="badge badge-inactive">Expired</span></td></tr>
+        <tbody id="recentActivity">
+          <tr>
+            <td colspan="3">Loading recent activity...</td>
+          </tr>
         </tbody>
       </table>
     </div>
