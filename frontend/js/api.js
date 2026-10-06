@@ -2,7 +2,16 @@ import { mockUsers, mockRequests, mockSecurityQuestions } from "./mock-data.js";
 
 // Real Spring Boot API mode for Sprint 1 integration testing.
 export const USE_MOCK_API = false;
-export const API_BASE_URL = "http://localhost:8080";
+
+const isLocalhost =
+  window.location.hostname === "localhost" ||
+  window.location.hostname === "127.0.0.1";
+
+// Local development keeps using localhost. Hosted builds use the Render API
+// service URL. If the Render service gets a different name, update this URL.
+export const API_BASE_URL = isLocalhost
+  ? "http://localhost:8080"
+  : "https://bigbuckz-api.onrender.com";
 
 const delay = (ms = 250) => new Promise(resolve => setTimeout(resolve, ms));
 
