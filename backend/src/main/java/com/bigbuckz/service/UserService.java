@@ -75,6 +75,28 @@ public class UserService {
         String address,
         LocalDate dateOfBirth,
         String rawPassword,
+        String roleName
+    ) {
+        return createUser(
+            firstName,
+            lastName,
+            email,
+            address,
+            dateOfBirth,
+            rawPassword,
+            roleName,
+            null
+        );
+    }
+
+    @Transactional
+    public User createUser(
+        String firstName,
+        String lastName,
+        String email,
+        String address,
+        LocalDate dateOfBirth,
+        String rawPassword,
         String roleName,
         List<SecurityAnswerRequest> securityAnswers
     ) {
@@ -82,12 +104,6 @@ public class UserService {
             throw new IllegalArgumentException(
                 "Password must be at least 8 characters, start with a letter, " +
                 "and contain a letter, number, and special character."
-            );
-        }
-
-        if (securityAnswers == null || securityAnswers.isEmpty()) {
-            throw new IllegalArgumentException(
-                "Security question answers are required."
             );
         }
 
@@ -142,7 +158,9 @@ public class UserService {
             passwordHash
         );
 
-        saveSecurityAnswers(savedUser, securityAnswers);
+        if (securityAnswers != null && !securityAnswers.isEmpty()) {
+            saveSecurityAnswers(savedUser, securityAnswers);
+        }
 
         return savedUser;
     }
