@@ -184,6 +184,12 @@ export const api = {
     return loadUsers();
   },
 
+  async getSecurityQuestions() {
+    if (!USE_MOCK_API) return request("/api/admin/users/security-questions");
+    await delay(100);
+    return mockSecurityQuestions;
+  },
+
   async createUser(data) {
     if (!USE_MOCK_API) {
       return request("/api/admin/users", {
