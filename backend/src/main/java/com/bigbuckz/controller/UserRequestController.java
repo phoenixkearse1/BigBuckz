@@ -9,7 +9,6 @@ import org.springframework.web.bind.annotation.*;
 
 @RestController
 @RequestMapping("/api/user-requests")
-@CrossOrigin(origins = "*")
 public class UserRequestController {
 
     private final UserRequestService userRequestService;

@@ -5,6 +5,7 @@ import com.bigbuckz.repository.UserRepository;
 import org.springframework.stereotype.Service;
 
 import java.time.OffsetDateTime;
+import java.time.temporal.ChronoUnit;
 import java.util.List;
 
 @Service
@@ -40,17 +41,21 @@ public class PasswordExpirationService {
             return false;
         }
 
+        OffsetDateTime expiration =
+            user.getPasswordExpiresAt();
+
         OffsetDateTime now =
-            OffsetDateTime.now();
-
-        OffsetDateTime warningStart =
-            user.getPasswordExpiresAt()
-                .minusDays(WARNING_DAYS);
-
-        return !now.isBefore(warningStart)
-            && now.isBefore(
-                user.getPasswordExpiresAt()
+            OffsetDateTime.now(
+                expiration.getOffset()
             );
+
+        long daysUntilExpiration =
+            ChronoUnit.DAYS.between(
+                now.toLocalDate(),
+                expiration.toLocalDate()
+            );
+
+        return daysUntilExpiration == WARNING_DAYS;
     }
 
     public List<User> getExpiredPasswordUsers() {

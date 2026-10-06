@@ -1,6 +1,7 @@
 import { mockUsers, mockRequests, mockSecurityQuestions } from "./mock-data.js";
 
-export const USE_MOCK_API = true;
+// Real Spring Boot API mode for Sprint 1 integration testing.
+export const USE_MOCK_API = false;
 export const API_BASE_URL = "http://localhost:8080";
 
 const delay = (ms = 250) => new Promise(resolve => setTimeout(resolve, ms));
@@ -11,20 +12,30 @@ function jsonHeaders() {
 
 async function request(path, options = {}) {
   const response = await fetch(`${API_BASE_URL}${path}`, {
-    headers: jsonHeaders(),
-    ...options
+    ...options,
+    credentials: "include",
+    headers: {
+      ...jsonHeaders(),
+      ...(options.headers || {})
+    }
   });
 
   if (!response.ok) {
     let message = "Request failed.";
     try {
       const body = await response.json();
-      message = body.message || message;
+      message = body.message || body.error || message;
     } catch {}
     throw new Error(message);
   }
 
   if (response.status === 204) return null;
+
+  const contentType = response.headers.get("content-type") || "";
+  if (!contentType.includes("application/json")) {
+    return response.text();
+  }
+
   return response.json();
 }
 
@@ -93,6 +104,14 @@ export const api = {
     };
   },
 
+  async logout() {
+    if (!USE_MOCK_API) {
+      return request("/api/auth/logout", { method: "POST" });
+    }
+    await delay(100);
+    return { message: "Logged out successfully." };
+  },
+
   async requestAccount(data) {
     if (!USE_MOCK_API) {
       return request("/api/user-requests", {
@@ -115,10 +134,14 @@ export const api = {
 
   async forgotPassword(email, userId) {
     if (!USE_MOCK_API) {
-      return request("/api/auth/forgot-password", {
+      const securityQuestions = await request("/api/auth/forgot-password", {
         method: "POST",
-        body: JSON.stringify({ email, userId })
+        body: JSON.stringify({ email, userId: Number(userId) })
       });
+      return {
+        userId: Number(userId),
+        securityQuestions
+      };
     }
 
     await delay();
@@ -128,34 +151,43 @@ export const api = {
     };
   },
 
-  async verifySecurityAnswers(userId, securityAnswers) {
+  async verifySecurityAnswers(userId, answers) {
     if (!USE_MOCK_API) {
-      return request("/api/auth/forgot-password/verify", {
+      return request("/api/auth/verify-security-answers", {
         method: "POST",
-        body: JSON.stringify({ userId, securityAnswers })
+        body: JSON.stringify({ userId: Number(userId), answers })
       });
     }
 
     await delay();
-    return { verificationStatus: "VERIFIED" };
+    return {
+      message: "Security answers verified.",
+      resetToken: "mock-reset-token"
+    };
   },
 
-  async resetPassword(userId, newPassword) {
+  async resetPassword(userId, resetToken, newPassword) {
     if (!USE_MOCK_API) {
       return request("/api/auth/reset-password", {
         method: "POST",
-        body: JSON.stringify({ userId, newPassword })
+        body: JSON.stringify({ userId: Number(userId), resetToken, newPassword })
       });
     }
 
     await delay();
-    return { success: true };
+    return { message: "Password reset successfully." };
   },
 
   async getUsers() {
     if (!USE_MOCK_API) return request("/api/admin/users");
     await delay(100);
     return loadUsers();
+  },
+
+  async getSecurityQuestions() {
+    if (!USE_MOCK_API) return request("/api/admin/users/security-questions");
+    await delay(100);
+    return mockSecurityQuestions;
   },
 
   async createUser(data) {
@@ -210,14 +242,14 @@ export const api = {
 
   async activateUser(id) {
     if (!USE_MOCK_API) {
-      return request(`/api/admin/users/${id}/activate`, { method: "POST" });
+      return request(`/api/admin/users/${id}/activate`, { method: "PUT" });
     }
     return this.updateUser(id, { accountStatus: "ACTIVE", suspensionStart: null, suspensionEnd: null });
   },
 
   async deactivateUser(id) {
     if (!USE_MOCK_API) {
-      return request(`/api/admin/users/${id}/deactivate`, { method: "POST" });
+      return request(`/api/admin/users/${id}/deactivate`, { method: "PUT" });
     }
     return this.updateUser(id, { accountStatus: "INACTIVE" });
   },
@@ -225,7 +257,7 @@ export const api = {
   async suspendUser(id, suspensionStart, suspensionEnd) {
     if (!USE_MOCK_API) {
       return request(`/api/admin/users/${id}/suspend`, {
-        method: "POST",
+        method: "PUT",
         body: JSON.stringify({ suspensionStart, suspensionEnd })
       });
     }
@@ -238,19 +270,20 @@ export const api = {
 
   async getRequests() {
     if (!USE_MOCK_API) {
-      // Contract defines approve/reject endpoints, but not a specific "list requests" endpoint.
-      // This placeholder can be updated when backend exposes one.
-      throw new Error("Pending-request listing endpoint has not been defined in the Sprint 1 API contract.");
+      return request("/api/admin/user-requests/pending");
     }
     await delay(100);
     return loadRequests();
   },
 
-  async approveRequest(id, role = "ACCOUNTANT") {
+  async approveRequest(id, roleName = "ACCOUNTANT", password = null, securityAnswers = []) {
     if (!USE_MOCK_API) {
+      if (!password) {
+        throw new Error("A temporary password is required to approve a user request.");
+      }
       return request(`/api/admin/user-requests/${id}/approve`, {
-        method: "POST",
-        body: JSON.stringify({ role })
+        method: "PUT",
+        body: JSON.stringify({ roleName, password, securityAnswers })
       });
     }
 
@@ -268,13 +301,14 @@ export const api = {
       email: requestItem.email,
       address: requestItem.address,
       dateOfBirth: requestItem.dateOfBirth,
-      role
+      roleName,
+      password: password || "MockPass1!"
     });
   },
 
   async rejectRequest(id) {
     if (!USE_MOCK_API) {
-      return request(`/api/admin/user-requests/${id}/reject`, { method: "POST" });
+      return request(`/api/admin/user-requests/${id}/reject`, { method: "PUT" });
     }
 
     await delay();

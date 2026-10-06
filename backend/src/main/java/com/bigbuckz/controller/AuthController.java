@@ -15,7 +15,6 @@ import java.util.Map;
 
 @RestController
 @RequestMapping("/api/auth")
-@CrossOrigin(origins = "*")
 public class AuthController {
 
     private final AuthenticationService authenticationService;
@@ -32,12 +31,15 @@ public class AuthController {
     @PostMapping("/login")
     public ResponseEntity<LoginResponse> login(
         @RequestBody LoginRequest request,
+        HttpServletRequest httpRequest,
         HttpSession session
     ) {
         User user = authenticationService.authenticate(
             request.getUsername(),
             request.getPassword()
         );
+
+        httpRequest.changeSessionId();
 
         session.setAttribute(
             "userId",
@@ -75,7 +77,8 @@ public class AuthController {
 
         return ResponseEntity.ok(
             passwordRecoveryService.getSecurityQuestions(
-                request.getUsername()
+                request.getUserId(),
+                request.getEmail()
             )
         );
     }
@@ -88,7 +91,7 @@ public class AuthController {
 
         String token =
             passwordRecoveryService.verifySecurityAnswers(
-                request.getUsername(),
+                request.getUserId(),
                 request.getAnswers()
             );
 
@@ -107,7 +110,7 @@ public class AuthController {
         ) {
 
         passwordRecoveryService.resetPassword(
-            request.getUsername(),
+            request.getUserId(),
             request.getResetToken(),
             request.getNewPassword()
         );

@@ -81,19 +81,20 @@
           <option value="ACCOUNTANT">Accountant</option>
         </select>
       </div>
-      <div class="field">
-        <label>Account Status</label>
-        <select class="select" name="accountStatus">
-          <option value="ACTIVE">Active</option>
-          <option value="INACTIVE">Inactive</option>
-          <option value="SUSPENDED">Suspended</option>
-          <option value="PENDING">Pending</option>
-        </select>
+      <div class="field" id="temporaryPasswordField">
+        <label>Temporary Password</label>
+        <input class="input" name="password" type="password" autocomplete="new-password" placeholder="Example: TempPass1!">
       </div>
       <div class="field">
         <label>Generated Username</label>
         <div class="input" id="usernamePreview" style="background:#f7f8f9">Generated when saved</div>
       </div>
+    </div>
+
+    <div id="securityQuestionsSection" style="margin-top:24px">
+      <h2 style="font-size:1.05rem;margin-bottom:6px">Security Questions</h2>
+      <p class="muted" style="margin-bottom:16px">Required for password recovery.</p>
+      <div id="securityQuestionsFields" class="form-grid"></div>
     </div>
 
     <div class="toolbar">

@@ -1,5 +1,6 @@
 package com.bigbuckz.controller;
 
+import com.bigbuckz.dto.UserResponse;
 import com.bigbuckz.model.User;
 import com.bigbuckz.service.ProfileImageStorageService;
 import com.bigbuckz.service.UserService;
@@ -12,7 +13,6 @@ import java.util.Map;
 
 @RestController
 @RequestMapping("/api/profile")
-@CrossOrigin(origins = "*")
 public class ProfileController {
 
     private final ProfileImageStorageService profileImageStorageService;
@@ -28,20 +28,23 @@ public class ProfileController {
             userService;
     }
 
+    @GetMapping("/me")
+    public ResponseEntity<UserResponse> getCurrentUser(
+        HttpSession session
+    ) {
+        Long userId = getSessionUserId(session);
+        return ResponseEntity.ok(
+            new UserResponse(userService.getUserById(userId))
+        );
+    }
+
     @PostMapping("/image")
     public ResponseEntity<Map<String, Object>> uploadProfileImage(
         @RequestParam("file") MultipartFile file,
         HttpSession session
     ) throws Exception {
 
-        Long userId =
-            (Long) session.getAttribute("userId");
-
-        if (userId == null) {
-            throw new IllegalStateException(
-                "Authenticated user session not found."
-            );
-        }
+        Long userId = getSessionUserId(session);
 
         String imageUrl =
             profileImageStorageService
@@ -64,5 +67,17 @@ public class ProfileController {
                 user.getProfileImageUrl()
             )
         );
+    }
+
+    private Long getSessionUserId(HttpSession session) {
+        Long userId = (Long) session.getAttribute("userId");
+
+        if (userId == null) {
+            throw new IllegalStateException(
+                "Authenticated user session not found."
+            );
+        }
+
+        return userId;
     }
 }

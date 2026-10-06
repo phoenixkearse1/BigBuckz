@@ -39,7 +39,13 @@ form?.addEventListener("submit", async (event) => {
   }
 
   try {
-    await api.suspendUser(id, start, end);
+    // HTML date inputs return YYYY-MM-DD, while the backend expects OffsetDateTime.
+    // Treat the selected dates as local calendar days: start at 12:00 AM and
+    // expire at 11:59:59.999 PM, then send ISO-8601 timestamps with an offset.
+    const startDateTime = new Date(`${start}T00:00:00`).toISOString();
+    const endDateTime = new Date(`${end}T23:59:59.999`).toISOString();
+
+    await api.suspendUser(id, startDateTime, endDateTime);
     setAlert(alertBox, "User suspension saved.", "success");
   } catch (error) {
     setAlert(alertBox, error.message);

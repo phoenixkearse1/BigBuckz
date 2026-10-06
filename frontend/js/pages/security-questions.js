@@ -23,21 +23,23 @@ form?.addEventListener("submit", async (event) => {
   event.preventDefault();
   setAlert(alertBox, "");
 
-  const securityAnswers = questions.map(q => ({
+  const answers = questions.map(q => ({
     securityQuestionId: q.id,
     answer: form.elements[`answer-${q.id}`].value.trim()
   }));
 
-  if (securityAnswers.some(a => !a.answer)) {
+  if (answers.some(a => !a.answer)) {
     setAlert(alertBox, "Answer all security questions.");
     return;
   }
 
   try {
-    const result = await api.verifySecurityAnswers(Number(userId), securityAnswers);
-    if (result.verificationStatus !== "VERIFIED") {
+    const result = await api.verifySecurityAnswers(Number(userId), answers);
+    if (!result.resetToken) {
       throw new Error("Security answers could not be verified.");
     }
+
+    sessionStorage.setItem("bb_reset_token", result.resetToken);
     sessionStorage.setItem("bb_security_verified", "true");
     window.location.href = "reset-password.html";
   } catch (error) {

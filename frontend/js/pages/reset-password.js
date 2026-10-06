@@ -7,9 +7,10 @@ const confirmInput = form?.confirmPassword;
 const alertBox = document.querySelector("#alert");
 
 const userId = sessionStorage.getItem("bb_reset_user_id");
+const resetToken = sessionStorage.getItem("bb_reset_token");
 const verified = sessionStorage.getItem("bb_security_verified");
 
-if (!userId || verified !== "true") {
+if (!userId || !resetToken || verified !== "true") {
   window.location.href = "forgot-password.html";
 }
 
@@ -47,10 +48,11 @@ form?.addEventListener("submit", async (event) => {
   }
 
   try {
-    await api.resetPassword(Number(userId), password);
+    await api.resetPassword(Number(userId), resetToken, password);
     sessionStorage.removeItem("bb_reset_user_id");
     sessionStorage.removeItem("bb_security_questions");
     sessionStorage.removeItem("bb_security_verified");
+    sessionStorage.removeItem("bb_reset_token");
     setAlert(alertBox, "Password reset successfully. You can return to login.", "success");
     form.reset();
     updateRules();

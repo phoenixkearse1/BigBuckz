@@ -12,7 +12,6 @@ import java.util.List;
 
 @RestController
 @RequestMapping("/api/admin/user-requests")
-@CrossOrigin(origins = "*")
 public class AdminUserRequestController {
 
     private final UserRequestService userRequestService;
@@ -60,7 +59,8 @@ public class AdminUserRequestController {
             userRequestService.approveRequest(
                 id,
                 request.getRoleName(),
-                request.getPassword()
+                request.getPassword(),
+                request.getSecurityAnswers()
             );
 
         return ResponseEntity.ok(

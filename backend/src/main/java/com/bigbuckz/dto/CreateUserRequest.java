@@ -1,6 +1,7 @@
 package com.bigbuckz.dto;
 
 import java.time.LocalDate;
+import java.util.List;
 
 public class CreateUserRequest {
 
@@ -11,6 +12,7 @@ public class CreateUserRequest {
     private LocalDate dateOfBirth;
     private String password;
     private String roleName;
+    private List<SecurityAnswerRequest> securityAnswers;
 
     public CreateUserRequest() {
     }
@@ -69,5 +71,13 @@ public class CreateUserRequest {
 
     public void setRoleName(String roleName) {
         this.roleName = roleName;
+    }
+
+    public List<SecurityAnswerRequest> getSecurityAnswers() {
+        return securityAnswers;
+    }
+
+    public void setSecurityAnswers(List<SecurityAnswerRequest> securityAnswers) {
+        this.securityAnswers = securityAnswers;
     }
 }
