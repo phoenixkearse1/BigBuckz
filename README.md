@@ -128,3 +128,218 @@ The current project plan places Sprint 1 through early October, followed by the 
 ## Project References
 
 The team's formal proposal and presentation define the current scope, roles, architecture, sprint plan, quality approach, and technology decisions. GitHub should be treated as the implementation and version-control workspace, while [Trello](https://trello.com/b/bTP0hVdA/swe-4713-accounting-system-sprint-1-%F0%9F%93%9A) remains the primary task-tracking board.
+
+
+## Sprint 1 Demo / Local Run Guide
+
+Sprint 1 is fully integrated on `main`. The flow below is the recommended way to run the application locally for a class demo and cross-check the application against Supabase.
+
+### 1. Pull the latest code
+
+```powershell
+cd C:\Users\<your-user>\BigBuckz
+git checkout main
+git pull origin main
+```
+
+### 2. Configure local environment variables
+
+Set these variables in the **same PowerShell terminal that will run the backend**. Replace placeholders with your own local Supabase/Gmail values. Do not commit real credentials.
+
+```powershell
+$env:BIGBUCKZ_DB_URL="jdbc:postgresql://<supabase-db-host>:5432/postgres"
+$env:BIGBUCKZ_DB_USERNAME="<database-username>"
+$env:BIGBUCKZ_DB_PASSWORD="<database-password>"
+
+$env:SUPABASE_URL="https://<project-ref>.supabase.co"
+$env:SUPABASE_SERVICE_ROLE_KEY="<server-side-supabase-secret>"
+$env:SUPABASE_PROFILE_BUCKET="profile-images"
+
+$env:MAIL_HOST="smtp.gmail.com"
+$env:MAIL_PORT="587"
+$env:MAIL_USERNAME="<demo-email-address>"
+$env:MAIL_PASSWORD="<gmail-app-password>"
+```
+
+For Gmail testing, use a Google **App Password**, not the normal account password.
+
+### 3. Run the backend
+
+```powershell
+cd C:\Users\<your-user>\BigBuckz\backend
+.\mvnw.cmd spring-boot:run
+```
+
+Expected backend URL:
+
+```text
+http://localhost:8080
+```
+
+For a final build/test check:
+
+```powershell
+.\mvnw.cmd clean test
+```
+
+A successful regression build should end with `BUILD SUCCESS`.
+
+### 4. Run the frontend
+
+Open a second PowerShell terminal:
+
+```powershell
+cd C:\Users\<your-user>\BigBuckz\frontend
+python -m http.server 5500
+```
+
+Then open:
+
+```text
+http://localhost:5500
+```
+
+Keep both terminals open during the demo:
+
+- Spring Boot backend: port `8080`
+- Frontend static server: port `5500`
+
+### 5. Recommended Sprint 1 demo flow
+
+1. Sign in as an Administrator.
+2. Show the live dashboard counts.
+3. Open User Management and demonstrate:
+   - create user
+   - assign/change role
+   - deactivate/reactivate
+   - scheduled suspension
+   - email user
+4. Sign out and submit a new account request.
+5. Sign back in as Administrator and approve/reject requests.
+6. Show that Manager/Accountant users receive `Forbidden` for administrator-only functionality.
+7. Demonstrate three failed logins causing suspension.
+8. Demonstrate Forgot Password:
+   - email + user ID verification
+   - security questions
+   - password-rule validation
+   - password-history/reuse prevention
+   - successful password reset
+9. Open the All Users and Expired Password reports.
+10. Show successful email delivery and the 3-day password-expiration notification.
+11. Cross-check important results directly in Supabase.
+
+### 6. Supabase database cross-checks
+
+Open the Supabase project and use **SQL Editor**.
+
+#### Users, roles, and statuses
+
+```sql
+SELECT
+    u.id,
+    u.username,
+    u.first_name,
+    u.last_name,
+    u.email,
+    r.name AS role,
+    u.account_status,
+    u.failed_login_attempts,
+    u.suspension_start,
+    u.suspension_end,
+    u.password_expires_at,
+    u.created_at
+FROM users u
+JOIN roles r ON u.role_id = r.id
+ORDER BY u.created_at DESC;
+```
+
+Use this query to verify that create/edit/role/status changes made in the UI are actually persisted in PostgreSQL.
+
+#### Password storage
+
+```sql
+SELECT
+    id,
+    username,
+    password_hash
+FROM users
+ORDER BY id;
+```
+
+Expected: passwords are stored as BCrypt hashes, not plaintext.
+
+#### Security-question answers
+
+```sql
+SELECT
+    u.username,
+    sq.question,
+    usa.answer_hash
+FROM user_security_answers usa
+JOIN users u ON usa.user_id = u.id
+JOIN security_questions sq
+    ON usa.security_question_id = sq.id
+ORDER BY u.id, sq.id;
+```
+
+Expected: each configured answer is stored as a hash rather than plaintext.
+
+#### Login-attempt audit
+
+```sql
+SELECT *
+FROM login_attempts
+ORDER BY attempted_at DESC;
+```
+
+Use this to verify successful/failed login activity and the three-failed-attempt suspension test.
+
+#### Access requests
+
+```sql
+SELECT *
+FROM user_requests
+ORDER BY created_at DESC;
+```
+
+Use this to verify pending, approved, and rejected account requests.
+
+#### Email audit
+
+```sql
+SELECT
+    id,
+    user_id,
+    email_type,
+    recipient_email,
+    subject,
+    sent_at,
+    delivery_status
+FROM email_log
+ORDER BY sent_at DESC;
+```
+
+Expected: successfully delivered messages show `SENT`; failed delivery attempts are also retained for troubleshooting.
+
+#### Expired passwords
+
+```sql
+SELECT
+    id,
+    username,
+    first_name,
+    last_name,
+    email,
+    password_expires_at
+FROM users
+WHERE password_expires_at < NOW()
+ORDER BY password_expires_at;
+```
+
+The result should match the application's Expired Password Report.
+
+### 7. Sprint 1 validation status
+
+Sprint 1 was regression-tested after frontend/backend integration. The team confirmed the required authentication, user-management, access-request, password-recovery, security, reporting, email, suspension, and password-expiration flows. The Maven test suite also completed successfully before the Sprint 1 integration pull request was merged into `main`.
+
+For QA evidence, use the team's Sprint 1 test matrix and screenshots alongside Supabase query results.
