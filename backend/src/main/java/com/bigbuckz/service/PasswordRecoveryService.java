@@ -188,6 +188,13 @@ public class PasswordRecoveryService {
 
         User user =
             userService.getUserById(userId);
+        
+        // Pending accounts must complete initial setup first.
+        if ("PENDING".equalsIgnoreCase(user.getAccountStatus())) {
+            throw new IllegalArgumentException(
+             "Account setup must be completed before password recovery."
+            );
+        }
 
         if (
             !user.getId()

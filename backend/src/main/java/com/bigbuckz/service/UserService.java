@@ -20,6 +20,7 @@ public class UserService {
     private final PasswordHistoryService passwordHistoryService;
     private final UsernameService usernameService;
     private final PasswordExpirationService passwordExpirationService;
+    private final AccountSetupService accountSetupService;
 
     public UserService(
         UserRepository userRepository,
@@ -27,7 +28,8 @@ public class UserService {
         PasswordService passwordService,
         PasswordHistoryService passwordHistoryService,
         UsernameService usernameService,
-        PasswordExpirationService passwordExpirationService
+        PasswordExpirationService passwordExpirationService,
+        AccountSetupService accountSetupService
     ) {
         this.userRepository = userRepository;
         this.roleRepository = roleRepository;
@@ -35,6 +37,7 @@ public class UserService {
         this.passwordHistoryService = passwordHistoryService;
         this.usernameService = usernameService;
         this.passwordExpirationService = passwordExpirationService;
+        this.accountSetupService = accountSetupService;
     }
 
     public List<User> getAllUsers() {
@@ -127,6 +130,66 @@ public class UserService {
     }
 
     @Transactional
+    public User createUserPendingSetup(
+        String firstName,
+        String lastName,
+        String email,
+        String address,
+        LocalDate dateOfBirth,
+        String rawPassword,
+        String roleName
+    ) {
+        if (userRepository.existsByEmail(email)) {
+           throw new IllegalArgumentException(
+            "A user with this email already exists."
+        );
+        }
+
+        String username = usernameService.generateUsername(
+            firstName,
+            lastName,
+            LocalDate.now()
+        );
+
+        if (userRepository.existsByUsername(username)) {
+            throw new IllegalArgumentException(
+            "Generated username already exists."
+            );
+        }
+
+        Role role = roleRepository.findByName(roleName.toUpperCase())
+            .orElseThrow(() ->
+                 new IllegalArgumentException("Invalid role.")
+            );
+
+        if (!passwordService.isValidPassword(rawPassword)) {
+            throw new IllegalArgumentException(
+              "Generated password does not meet the required rules."
+            );
+        }
+
+        OffsetDateTime now = OffsetDateTime.now();
+
+        User user = new User();
+        user.setUsername(username);
+        user.setFirstName(firstName);
+        user.setLastName(lastName);
+        user.setEmail(email);
+        user.setAddress(address);
+        user.setDateOfBirth(dateOfBirth);
+        user.setPasswordHash(
+            passwordService.hashPassword(rawPassword)
+        );
+        user.setRole(role);
+        user.setAccountStatus("PENDING");
+        user.setFailedLoginAttempts((short) 0);
+        user.setPasswordCreatedAt(now);
+        user.setPasswordExpiresAt(null);
+
+        return userRepository.save(user);
+    }
+
+    @Transactional
     public User updateUser(
         Long userId,
         String firstName,
@@ -165,6 +228,13 @@ public class UserService {
     @Transactional
     public User activateUser(Long userId) {
         User user = getUserById(userId);
+
+        // Pending users must complete account setup first.
+        if ("PENDING".equalsIgnoreCase(user.getAccountStatus())) {
+            throw new IllegalArgumentException(
+             "This user must complete account setup before activation."
+            );
+        }
 
         user.setAccountStatus("ACTIVE");
         user.setSuspensionStart(null);

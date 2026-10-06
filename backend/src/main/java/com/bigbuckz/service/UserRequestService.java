@@ -139,7 +139,7 @@ public List<UserRequest> getRecentRequests() {
 
         String temporaryPassword = generateTemporaryPassword();
 
-        User user = userService.createUser(
+        User user = userService.createUserPendingSetup(
             request.getFirstName(),
             request.getLastName(),
             request.getEmail(),

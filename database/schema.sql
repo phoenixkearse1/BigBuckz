@@ -35,7 +35,7 @@ CREATE TABLE IF NOT EXISTS users (
     CONSTRAINT chk_users_failed_attempts CHECK (failed_login_attempts BETWEEN 0 AND 3),
     CONSTRAINT chk_users_suspension_dates CHECK (
         suspension_end IS NULL OR suspension_start IS NULL OR suspension_end >= suspension_start
-    )
+    ),
     CONSTRAINT chk_users_suspension_reason CHECK (
     suspension_reason IS NULL
     OR suspension_reason IN ('ADMIN', 'FAILED_LOGIN')
@@ -95,6 +95,18 @@ CREATE TABLE IF NOT EXISTS email_log (
     sent_at TIMESTAMPTZ NOT NULL DEFAULT CURRENT_TIMESTAMP,
     delivery_status VARCHAR(30) NOT NULL DEFAULT 'PENDING'
 );
+
+CREATE TABLE IF NOT EXISTS account_setup_tokens (
+    id BIGSERIAL PRIMARY KEY,
+    user_id BIGINT NOT NULL
+        REFERENCES users(id) ON DELETE CASCADE,
+    token_hash VARCHAR(64) NOT NULL UNIQUE,
+    expires_at TIMESTAMPTZ NOT NULL,
+    used_at TIMESTAMPTZ,
+    created_at TIMESTAMPTZ NOT NULL
+        DEFAULT CURRENT_TIMESTAMP
+);
+
 
 CREATE INDEX IF NOT EXISTS idx_users_role_id ON users(role_id);
 CREATE INDEX IF NOT EXISTS idx_users_account_status ON users(account_status);

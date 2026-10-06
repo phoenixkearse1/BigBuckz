@@ -64,7 +64,7 @@ public class AdminUserController {
     public ResponseEntity<UserResponse> createUser(
         @RequestBody CreateUserRequest request
     ) {
-        User user = userService.createUser(
+        User user = userService.createUserPendingSetup(
             request.getFirstName(),
             request.getLastName(),
             request.getEmail(),
