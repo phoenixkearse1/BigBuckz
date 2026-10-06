@@ -1,9 +1,15 @@
 package com.bigbuckz.service;
 
+import com.bigbuckz.dto.SecurityAnswerRequest;
+import com.bigbuckz.dto.SecurityQuestionResponse;
 import com.bigbuckz.model.Role;
+import com.bigbuckz.model.SecurityQuestion;
 import com.bigbuckz.model.User;
+import com.bigbuckz.model.UserSecurityAnswer;
 import com.bigbuckz.repository.RoleRepository;
+import com.bigbuckz.repository.SecurityQuestionRepository;
 import com.bigbuckz.repository.UserRepository;
+import com.bigbuckz.repository.UserSecurityAnswerRepository;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -20,6 +26,8 @@ public class UserService {
     private final PasswordHistoryService passwordHistoryService;
     private final UsernameService usernameService;
     private final PasswordExpirationService passwordExpirationService;
+    private final SecurityQuestionRepository securityQuestionRepository;
+    private final UserSecurityAnswerRepository userSecurityAnswerRepository;
 
     public UserService(
         UserRepository userRepository,
@@ -27,7 +35,9 @@ public class UserService {
         PasswordService passwordService,
         PasswordHistoryService passwordHistoryService,
         UsernameService usernameService,
-        PasswordExpirationService passwordExpirationService
+        PasswordExpirationService passwordExpirationService,
+        SecurityQuestionRepository securityQuestionRepository,
+        UserSecurityAnswerRepository userSecurityAnswerRepository
     ) {
         this.userRepository = userRepository;
         this.roleRepository = roleRepository;
@@ -35,6 +45,8 @@ public class UserService {
         this.passwordHistoryService = passwordHistoryService;
         this.usernameService = usernameService;
         this.passwordExpirationService = passwordExpirationService;
+        this.securityQuestionRepository = securityQuestionRepository;
+        this.userSecurityAnswerRepository = userSecurityAnswerRepository;
     }
 
     public List<User> getAllUsers() {
@@ -63,12 +75,19 @@ public class UserService {
         String address,
         LocalDate dateOfBirth,
         String rawPassword,
-        String roleName
+        String roleName,
+        List<SecurityAnswerRequest> securityAnswers
     ) {
         if (!passwordService.isValidPassword(rawPassword)) {
             throw new IllegalArgumentException(
                 "Password must be at least 8 characters, start with a letter, " +
                 "and contain a letter, number, and special character."
+            );
+        }
+
+        if (securityAnswers == null || securityAnswers.isEmpty()) {
+            throw new IllegalArgumentException(
+                "Security question answers are required."
             );
         }
 
@@ -123,7 +142,69 @@ public class UserService {
             passwordHash
         );
 
+        saveSecurityAnswers(savedUser, securityAnswers);
+
         return savedUser;
+    }
+
+    public List<SecurityQuestionResponse> getAllSecurityQuestions() {
+        return securityQuestionRepository.findAll()
+            .stream()
+            .map(question -> new SecurityQuestionResponse(
+                question.getId(),
+                question.getQuestion()
+            ))
+            .toList();
+    }
+
+    private void saveSecurityAnswers(
+        User user,
+        List<SecurityAnswerRequest> securityAnswers
+    ) {
+        List<SecurityQuestion> questions =
+            securityQuestionRepository.findAll();
+
+        if (securityAnswers.size() != questions.size()) {
+            throw new IllegalArgumentException(
+                "All security questions must be answered."
+            );
+        }
+
+        for (SecurityQuestion question : questions) {
+            SecurityAnswerRequest submitted =
+                securityAnswers.stream()
+                    .filter(answer ->
+                        answer.getSecurityQuestionId() != null &&
+                        answer.getSecurityQuestionId().equals(question.getId())
+                    )
+                    .findFirst()
+                    .orElseThrow(() ->
+                        new IllegalArgumentException(
+                            "All security questions must be answered."
+                        )
+                    );
+
+            String normalizedAnswer =
+                submitted.getAnswer() == null
+                    ? ""
+                    : submitted.getAnswer().trim().toLowerCase();
+
+            if (normalizedAnswer.isBlank()) {
+                throw new IllegalArgumentException(
+                    "Security answers cannot be blank."
+                );
+            }
+
+            UserSecurityAnswer answer =
+                new UserSecurityAnswer();
+            answer.setUser(user);
+            answer.setSecurityQuestion(question);
+            answer.setAnswerHash(
+                passwordService.hashPassword(normalizedAnswer)
+            );
+
+            userSecurityAnswerRepository.save(answer);
+        }
     }
 
     @Transactional
