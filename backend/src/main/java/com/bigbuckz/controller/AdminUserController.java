@@ -62,6 +62,15 @@ public class AdminUserController {
     public ResponseEntity<UserResponse> createUser(
         @RequestBody CreateUserRequest request
     ) {
+        if (
+            request.getSecurityAnswers() == null ||
+            request.getSecurityAnswers().isEmpty()
+        ) {
+            throw new IllegalArgumentException(
+                "Security question answers are required."
+            );
+        }
+
         User user = userService.createUser(
             request.getFirstName(),
             request.getLastName(),
