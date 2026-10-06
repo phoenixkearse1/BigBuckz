@@ -40,6 +40,13 @@ public class AdminUserController {
         return ResponseEntity.ok(users);
     }
 
+    @GetMapping("/security-questions")
+    public ResponseEntity<?> getSecurityQuestions() {
+        return ResponseEntity.ok(
+            userService.getAllSecurityQuestions()
+        );
+    }
+
     @GetMapping("/{id}")
     public ResponseEntity<UserResponse> getUserById(
         @PathVariable Long id
@@ -62,7 +69,8 @@ public class AdminUserController {
             request.getAddress(),
             request.getDateOfBirth(),
             request.getPassword(),
-            request.getRoleName()
+            request.getRoleName(),
+            request.getSecurityAnswers()
         );
 
         return ResponseEntity.ok(
