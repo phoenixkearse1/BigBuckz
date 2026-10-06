@@ -28,12 +28,17 @@ CREATE TABLE IF NOT EXISTS users (
     password_expires_at TIMESTAMPTZ,
     suspension_start TIMESTAMPTZ,
     suspension_end TIMESTAMPTZ,
+    suspension_reason VARCHAR(20),
     created_at TIMESTAMPTZ NOT NULL DEFAULT CURRENT_TIMESTAMP,
     updated_at TIMESTAMPTZ NOT NULL DEFAULT CURRENT_TIMESTAMP,
     CONSTRAINT chk_users_status CHECK (account_status IN ('PENDING', 'ACTIVE', 'INACTIVE', 'SUSPENDED')),
     CONSTRAINT chk_users_failed_attempts CHECK (failed_login_attempts BETWEEN 0 AND 3),
     CONSTRAINT chk_users_suspension_dates CHECK (
         suspension_end IS NULL OR suspension_start IS NULL OR suspension_end >= suspension_start
+    )
+    CONSTRAINT chk_users_suspension_reason CHECK (
+    suspension_reason IS NULL
+    OR suspension_reason IN ('ADMIN', 'FAILED_LOGIN')
     )
 );
 

@@ -142,4 +142,26 @@ public class AuthController {
             )
         );
     }
+
+    @GetMapping("/me")
+    public ResponseEntity<Map<String, String>> me(
+        HttpServletRequest request
+    ) {
+        HttpSession session = request.getSession(false);
+
+        if (session == null
+            || org.springframework.security.core.context
+                .SecurityContextHolder.getContext()
+                .getAuthentication() == null) {
+
+            return ResponseEntity.status(401).build();
+        }
+
+        return ResponseEntity.ok(
+            Map.of(
+            "username",
+                session.getAttribute("username").toString()
+            )
+        );
+    }
 }

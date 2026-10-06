@@ -22,6 +22,30 @@ async function load() {
   userName.textContent = `${user.firstName} ${user.lastName} (${user.username})`;
 }
 
+
+function toOffsetDateTime(date, endOfDay = false) {
+  const [year, month, day] = date.split("-").map(Number);
+
+  const localDate = new Date(
+    year, month - 1, day,
+    endOfDay ? 23 : 0,
+    endOfDay ? 59 : 0,
+    endOfDay ? 59 : 0
+  );
+
+  const offsetMinutes = -localDate.getTimezoneOffset();
+  const sign = offsetMinutes >= 0 ? "+" : "-";
+  const hours = String(
+    Math.floor(Math.abs(offsetMinutes) / 60)
+  ).padStart(2, "0");
+  const minutes = String(
+    Math.abs(offsetMinutes) % 60
+  ).padStart(2, "0");
+
+  return `${date}T${endOfDay ? "23:59:59" : "00:00:00"}${sign}${hours}:${minutes}`;
+}
+
+
 form?.addEventListener("submit", async (event) => {
   event.preventDefault();
   setAlert(alertBox, "");
@@ -39,7 +63,11 @@ form?.addEventListener("submit", async (event) => {
   }
 
   try {
-    await api.suspendUser(id, start, end);
+    await api.suspendUser(
+      id, 
+      toOffsetDateTime(start),
+      toOffsetDateTime(end, true)
+    );
     setAlert(alertBox, "User suspension saved.", "success");
   } catch (error) {
     setAlert(alertBox, error.message);

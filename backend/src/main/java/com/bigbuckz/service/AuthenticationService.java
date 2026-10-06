@@ -51,6 +51,15 @@ public class AuthenticationService {
                     "Invalid username or password."
                 );
             });
+            
+        if ("PENDING".equalsIgnoreCase(user.getAccountStatus())) {
+           saveFailedAttempt(user, "Account is pending");
+
+           throw new AuthenticationFailureException(
+               HttpStatus.FORBIDDEN,
+      "This account is pending approval."
+        );
+        }
 
         if ("INACTIVE".equalsIgnoreCase(
             user.getAccountStatus()
@@ -67,37 +76,61 @@ public class AuthenticationService {
             );
         }
 
-        if ("SUSPENDED".equalsIgnoreCase(
-            user.getAccountStatus()
-        )) {
+        OffsetDateTime now = OffsetDateTime.now();
 
-            OffsetDateTime now =
-                OffsetDateTime.now();
+        String status = user.getAccountStatus();
+        String reason = user.getSuspensionReason();
 
-            if (
-                user.getSuspensionEnd() != null &&
-                now.isAfter(user.getSuspensionEnd())
-            ) {
-                user.setAccountStatus("ACTIVE");
-                user.setSuspensionStart(null);
-                user.setSuspensionEnd(null);
-                user.setFailedLoginAttempts((short) 0);
+        // Never automatically unlock security or unknown suspensions.
+        if ("SUSPENDED".equalsIgnoreCase(status)
+           && !"ADMIN".equals(reason)) {
 
-                userRepository.save(user);
+           saveFailedAttempt(user, "Account is suspended");
 
-            } else {
-
-                saveFailedAttempt(
-                    user,
-                    "Account is suspended"
-                );
-
-                throw new AuthenticationFailureException(
-                    HttpStatus.FORBIDDEN,
-                    "This account is suspended."
-                );
-            }
+           throw new AuthenticationFailureException(
+           HttpStatus.FORBIDDEN,
+           "This account is suspended."
+           );
         }
+
+        // Handle administrator-scheduled suspensions.
+        if ("ADMIN".equals(reason)) {
+
+        OffsetDateTime start = user.getSuspensionStart();
+        OffsetDateTime end = user.getSuspensionEnd();
+
+        if (start == null || end == null) {
+           saveFailedAttempt(user, "Invalid suspension schedule");
+
+           throw new AuthenticationFailureException(
+               HttpStatus.FORBIDDEN,
+      "Account suspension requires administrator review."
+            );
+        }
+
+        if (now.isAfter(end)) {
+            // The scheduled suspension has expired.
+            user.setAccountStatus("ACTIVE");
+            user.setSuspensionStart(null);
+            user.setSuspensionEnd(null);
+            user.setSuspensionReason(null);
+            userRepository.save(user);
+
+        } else if (!now.isBefore(start)) {
+            // The scheduled suspension is currently active.
+            user.setAccountStatus("SUSPENDED");
+            userRepository.save(user);
+
+            saveFailedAttempt(user, "Scheduled suspension active");
+
+            throw new AuthenticationFailureException(
+                HttpStatus.FORBIDDEN,
+                "This account is suspended."
+            );
+        }
+    }
+
+
 
         if (
             user.getPasswordExpiresAt() != null &&
@@ -140,13 +173,13 @@ public class AuthenticationService {
             if (
                 newAttempts >= MAX_FAILED_ATTEMPTS
             ) {
-                user.setAccountStatus(
-                    "SUSPENDED"
-                );
+                user.setAccountStatus("SUSPENDED");
 
-                user.setSuspensionStart(
-                    OffsetDateTime.now()
-                );
+                user.setSuspensionReason("FAILED_LOGIN");
+
+                user.setSuspensionStart(OffsetDateTime.now());
+
+                user.setSuspensionEnd(null);
             }
 
             userRepository.save(user);

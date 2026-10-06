@@ -213,14 +213,14 @@ export const api = {
 
   async activateUser(id) {
     if (!USE_MOCK_API) {
-      return request(`/api/admin/users/${id}/activate`, { method: "POST" });
+      return request(`/api/admin/users/${id}/activate`, { method: "PUT" });
     }
     return this.updateUser(id, { accountStatus: "ACTIVE", suspensionStart: null, suspensionEnd: null });
   },
 
   async deactivateUser(id) {
     if (!USE_MOCK_API) {
-      return request(`/api/admin/users/${id}/deactivate`, { method: "POST" });
+      return request(`/api/admin/users/${id}/deactivate`, { method: "PUT" });
     }
     return this.updateUser(id, { accountStatus: "INACTIVE" });
   },
@@ -228,7 +228,7 @@ export const api = {
   async suspendUser(id, suspensionStart, suspensionEnd) {
     if (!USE_MOCK_API) {
       return request(`/api/admin/users/${id}/suspend`, {
-        method: "POST",
+        method: "PUT",
         body: JSON.stringify({ suspensionStart, suspensionEnd })
       });
     }

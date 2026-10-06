@@ -61,6 +61,9 @@ public class User {
     @Column(name = "suspension_end")
     private OffsetDateTime suspensionEnd;
 
+    @Column(name = "suspension_reason", length = 20)
+    private String suspensionReason;
+
     @CreationTimestamp
     @Column(name = "created_at", nullable = false, updatable = false)
     private OffsetDateTime createdAt;
@@ -199,6 +202,14 @@ public class User {
     public void setSuspensionEnd(OffsetDateTime suspensionEnd) {
         this.suspensionEnd = suspensionEnd;
     }
+
+    public String getSuspensionReason() {
+        return suspensionReason;
+    }
+
+    public void setSuspensionReason(String suspensionReason) {
+        this.suspensionReason = suspensionReason;
+     }
 
     public OffsetDateTime getCreatedAt() {
         return createdAt;

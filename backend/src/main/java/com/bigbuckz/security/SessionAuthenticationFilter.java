@@ -1,5 +1,7 @@
 package com.bigbuckz.security;
 
+import com.bigbuckz.model.User;
+import com.bigbuckz.repository.UserRepository;
 import jakarta.servlet.FilterChain;
 import jakarta.servlet.ServletException;
 import jakarta.servlet.http.HttpServletRequest;
@@ -12,11 +14,21 @@ import org.springframework.stereotype.Component;
 import org.springframework.web.filter.OncePerRequestFilter;
 
 import java.io.IOException;
+import java.time.OffsetDateTime;
 import java.util.List;
+import java.util.Optional;
 
 @Component
 public class SessionAuthenticationFilter
     extends OncePerRequestFilter {
+
+    private final UserRepository userRepository;
+
+    public SessionAuthenticationFilter(
+        UserRepository userRepository
+    ) {
+        this.userRepository = userRepository;
+    }
 
     @Override
     protected void doFilterInternal(
@@ -25,44 +37,71 @@ public class SessionAuthenticationFilter
         FilterChain filterChain
     ) throws ServletException, IOException {
 
-        HttpSession session =
-            request.getSession(false);
+        SecurityContextHolder.clearContext();
 
-        if (
-            session != null &&
-            SecurityContextHolder
-                .getContext()
-                .getAuthentication() == null
-        ) {
+        HttpSession session = request.getSession(false);
+
+        if (session != null) {
 
             String username =
                 (String) session.getAttribute("username");
 
-            String role =
-                (String) session.getAttribute("role");
+            if (username != null) {
 
-            if (username != null && role != null) {
+                Optional<User> result =
+                    userRepository.findByUsername(username);
 
-                UsernamePasswordAuthenticationToken auth =
-                    new UsernamePasswordAuthenticationToken(
-                        username,
-                        null,
-                        List.of(
-                            new SimpleGrantedAuthority(
-                                "ROLE_" + role
-                            )
-                        )
-                    );
+                if (result.isPresent()) {
 
-                SecurityContextHolder
-                    .getContext()
-                    .setAuthentication(auth);
+                    User user = result.get();
+
+                    OffsetDateTime now = OffsetDateTime.now();
+
+                    boolean active =
+                        "ACTIVE".equals(user.getAccountStatus());
+
+                    boolean scheduledSuspension =
+                        "ADMIN".equals(user.getSuspensionReason())
+                        && user.getSuspensionStart() != null
+                        && user.getSuspensionEnd() != null
+                        && !now.isBefore(user.getSuspensionStart())
+                        && !now.isAfter(user.getSuspensionEnd());
+
+                    boolean passwordExpired =
+                        user.getPasswordExpiresAt() != null
+                        && now.isAfter(user.getPasswordExpiresAt());
+
+                    if (active
+                        && !scheduledSuspension
+                        && !passwordExpired) {
+
+                        String role = user.getRole().getName();
+
+                        UsernamePasswordAuthenticationToken auth =
+                            new UsernamePasswordAuthenticationToken(
+                                username,
+                                null,
+                                List.of(
+                                    new SimpleGrantedAuthority(
+                                        "ROLE_" + role
+                                    )
+                                )
+                            );
+
+                        SecurityContextHolder
+                            .getContext()
+                            .setAuthentication(auth);
+
+                    } else {
+                        session.invalidate();
+                    }
+
+                } else {
+                    session.invalidate();
+                }
             }
         }
 
-        filterChain.doFilter(
-            request,
-            response
-        );
+        filterChain.doFilter(request, response);
     }
 }

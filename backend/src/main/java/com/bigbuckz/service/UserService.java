@@ -169,6 +169,7 @@ public class UserService {
         user.setAccountStatus("ACTIVE");
         user.setSuspensionStart(null);
         user.setSuspensionEnd(null);
+        user.setSuspensionReason(null);
         user.setFailedLoginAttempts((short) 0);
 
         return userRepository.save(user);
@@ -183,30 +184,58 @@ public class UserService {
         return userRepository.save(user);
     }
 
+
     @Transactional
     public User suspendUser(
         Long userId,
         OffsetDateTime suspensionStart,
         OffsetDateTime suspensionEnd
     ) {
-        if (
-            suspensionStart != null &&
-            suspensionEnd != null &&
-            suspensionEnd.isBefore(suspensionStart)
-        ) {
-            throw new IllegalArgumentException(
-                "Suspension end date cannot be before the start date."
-            );
-        }
-
-        User user = getUserById(userId);
-
-        user.setAccountStatus("SUSPENDED");
-        user.setSuspensionStart(suspensionStart);
-        user.setSuspensionEnd(suspensionEnd);
-
-        return userRepository.save(user);
+        if (suspensionStart == null || suspensionEnd == null) {
+        throw new IllegalArgumentException(
+            "Both suspension dates are required."
+        );
     }
+
+    OffsetDateTime now = OffsetDateTime.now();
+
+    if (suspensionEnd.isBefore(suspensionStart)) {
+        throw new IllegalArgumentException(
+            "Suspension end date cannot be before the start date."
+        );
+    }
+
+    if (suspensionEnd.isBefore(now)) {
+        throw new IllegalArgumentException(
+            "Suspension end date cannot be in the past."
+        );
+    }
+
+    User user = getUserById(userId);
+
+    // Don't override security lockouts or inactive accounts.
+    if ("INACTIVE".equalsIgnoreCase(user.getAccountStatus())
+        || "PENDING".equalsIgnoreCase(user.getAccountStatus())
+        || ("SUSPENDED".equalsIgnoreCase(user.getAccountStatus())
+            && !"ADMIN".equals(user.getSuspensionReason()))) {
+        throw new IllegalArgumentException(
+            "This account cannot be scheduled for suspension."
+        );
+    }
+
+    user.setSuspensionStart(suspensionStart);
+    user.setSuspensionEnd(suspensionEnd);
+    user.setSuspensionReason("ADMIN");
+
+    if (!suspensionStart.isAfter(now)) {
+        user.setAccountStatus("SUSPENDED");
+    } else {
+        user.setAccountStatus("ACTIVE");
+    }
+
+    return userRepository.save(user);
+    }
+
 
     @Transactional
     public User changePassword(
