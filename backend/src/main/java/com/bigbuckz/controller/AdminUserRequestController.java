@@ -59,7 +59,8 @@ public class AdminUserRequestController {
             userRequestService.approveRequest(
                 id,
                 request.getRoleName(),
-                request.getPassword()
+                request.getPassword(),
+                request.getSecurityAnswers()
             );
 
         return ResponseEntity.ok(
