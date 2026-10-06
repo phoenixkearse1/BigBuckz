@@ -11,7 +11,7 @@ const isLocalhost =
 // service URL. If the Render service gets a different name, update this URL.
 export const API_BASE_URL = isLocalhost
   ? "http://localhost:8080"
-  : "https://bigbuckz-api.onrender.com";
+  : "https://bigbuckz.onrender.com";
 
 const delay = (ms = 250) => new Promise(resolve => setTimeout(resolve, ms));
 
