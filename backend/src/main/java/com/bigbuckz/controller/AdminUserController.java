@@ -9,6 +9,8 @@ import com.bigbuckz.dto.UserResponse;
 import com.bigbuckz.model.User;
 import com.bigbuckz.service.UserService;
 import com.bigbuckz.service.EmailService;
+import com.bigbuckz.service.UserRequestService;
+
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
@@ -22,14 +24,17 @@ import java.util.List;
 public class AdminUserController {
 
     private final UserService userService;
-private final EmailService emailService;
+    private final EmailService emailService;
+    private final UserRequestService userRequestService;
 
     public AdminUserController(
         UserService userService,
-        EmailService emailService
+        EmailService emailService,
+        UserRequestService userRequestService
     ) {
         this.userService = userService;
         this.emailService = emailService;
+        this.userRequestService = userRequestService;
     }
 
     @GetMapping
@@ -65,7 +70,7 @@ private final EmailService emailService;
             request.getEmail(),
             request.getAddress(),
             request.getDateOfBirth(),
-            request.getPassword(),
+            userRequestService.generateTemporaryPassword(),
             request.getRoleName()
         );
 

@@ -86,7 +86,7 @@ public List<UserRequest> getRecentRequests() {
             );
     }
 
-    private String generateTemporaryPassword() {
+    public String generateTemporaryPassword() {
     String letters =
         "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz";
     String numbers = "0123456789";

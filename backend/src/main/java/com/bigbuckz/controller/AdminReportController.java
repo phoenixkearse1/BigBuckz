@@ -4,6 +4,8 @@ import com.bigbuckz.dto.PasswordExpirationResponse;
 import com.bigbuckz.service.PasswordExpirationService;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
+import com.bigbuckz.dto.UserResponse;
+import com.bigbuckz.service.UserService;
 
 import java.util.List;
 
@@ -15,12 +17,16 @@ import java.util.List;
 public class AdminReportController {
 
     private final PasswordExpirationService passwordExpirationService;
+    private final UserService userService;
 
     public AdminReportController(
-        PasswordExpirationService passwordExpirationService
+        PasswordExpirationService passwordExpirationService,
+        UserService userService
+
     ) {
         this.passwordExpirationService =
             passwordExpirationService;
+        this.userService = userService;
     }
 
     @GetMapping("/expired-passwords")
@@ -46,6 +52,18 @@ public class AdminReportController {
                 .getUsersWithPasswordsExpiringSoon()
                 .stream()
                 .map(PasswordExpirationResponse::new)
+                .toList();
+
+        return ResponseEntity.ok(response);
+    }
+
+    @GetMapping("/users")
+    public ResponseEntity<List<UserResponse>> getUsersReport() {
+
+        List<UserResponse> response =
+            userService.getAllUsers()
+                .stream()
+                .map(UserResponse::new)
                 .toList();
 
         return ResponseEntity.ok(response);
