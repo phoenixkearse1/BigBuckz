@@ -276,14 +276,14 @@ export const api = {
     return loadRequests();
   },
 
-  async approveRequest(id, roleName = "ACCOUNTANT", password = null) {
+  async approveRequest(id, roleName = "ACCOUNTANT", password = null, securityAnswers = []) {
     if (!USE_MOCK_API) {
       if (!password) {
         throw new Error("A temporary password is required to approve a user request.");
       }
       return request(`/api/admin/user-requests/${id}/approve`, {
         method: "PUT",
-        body: JSON.stringify({ roleName, password })
+        body: JSON.stringify({ roleName, password, securityAnswers })
       });
     }
 
