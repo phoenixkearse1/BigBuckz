@@ -1,5 +1,6 @@
 package com.bigbuckz.service;
 
+import com.bigbuckz.dto.SecurityAnswerRequest;
 import com.bigbuckz.model.User;
 import com.bigbuckz.model.UserRequest;
 import com.bigbuckz.repository.UserRequestRepository;
@@ -66,7 +67,8 @@ public class UserRequestService {
     public User approveRequest(
         Long id,
         String roleName,
-        String password
+        String password,
+        List<SecurityAnswerRequest> securityAnswers
     ) {
         UserRequest request = getRequestById(id);
 
@@ -85,7 +87,8 @@ public class UserRequestService {
             request.getAddress(),
             request.getDateOfBirth(),
             password,
-            roleName
+            roleName,
+            securityAnswers
         );
 
         request.setRequestStatus("APPROVED");
