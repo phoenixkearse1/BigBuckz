@@ -10,14 +10,37 @@ const form = document.querySelector("#userForm");
 const alertBox = document.querySelector("#alert");
 const heading = document.querySelector("#formHeading");
 const temporaryPasswordField = document.querySelector("#temporaryPasswordField");
+const securityQuestionsSection = document.querySelector("#securityQuestionsSection");
+const securityQuestionsFields = document.querySelector("#securityQuestionsFields");
+let securityQuestions = [];
 const query = new URLSearchParams(window.location.search);
 const id = query.get("id");
 let existingUser = null;
 
 async function load() {
-  if (!id) return;
+  if (!id) {
+    try {
+      securityQuestions = await api.getSecurityQuestions();
+      securityQuestionsFields.innerHTML = securityQuestions.map(question => `
+        <div class="field span-2">
+          <label>${question.question}</label>
+          <input
+            class="input"
+            type="text"
+            name="securityAnswer_${question.id}"
+            autocomplete="off"
+            data-security-question-id="${question.id}"
+          >
+        </div>
+      `).join("");
+    } catch (error) {
+      setAlert(alertBox, error.message || "Unable to load security questions.");
+    }
+    return;
+  }
 
   temporaryPasswordField?.classList.add("hidden");
+  securityQuestionsSection?.classList.add("hidden");
 
   const users = await api.getUsers();
   existingUser = users.find(u => String(u.id) === String(id));
@@ -63,6 +86,26 @@ form?.addEventListener("submit", async (event) => {
 
   if (!id) {
     payload.password = form.password.value;
+
+    const securityAnswers = securityQuestions.map(question => {
+      const input = form.querySelector(
+        `[data-security-question-id="${question.id}"]`
+      );
+      return {
+        securityQuestionId: question.id,
+        answer: input?.value.trim() || ""
+      };
+    });
+
+    if (
+      securityAnswers.length === 0 ||
+      securityAnswers.some(item => !item.answer)
+    ) {
+      setAlert(alertBox, "Answer all security questions before creating the user.");
+      return;
+    }
+
+    payload.securityAnswers = securityAnswers;
   }
 
   try {
