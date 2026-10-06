@@ -1,8 +1,8 @@
 # BigBuckz
 
-Big Buckz is a secure, role-based accounting web application being developed for SWE 4713 Application Domain, Section 01, Fall 2026.
+BigBuckz is a secure, role-based accounting web application being developed for SWE 4713 Application Domain, Section 01, Fall 2026.
 
-The project is designed around the five required course sprints and focuses on core accounting workflows including user access management, chart of accounts maintenance, journal entry processing, ledger posting, financial reporting, and financial ratio dashboards.
+Sprint 1 covers authentication, user administration, account requests, password recovery, account status/suspension, reporting, email workflows, and role-based access for Administrators, Managers, and Accountants.
 
 ## Team
 
@@ -11,130 +11,98 @@ The project is designed around the five required course sprints and focuses on c
 - Jay Jalla — Frontend Development
 - Ananya Jha — Documentation, Research & Testing
 
+Although the team has primary role areas, Sprint 1 was completed collaboratively. Implementation, integration, testing, review, and troubleshooting were shared across the team.
+
 ## Technology Stack
 
 - Frontend: HTML, CSS, JavaScript
-- Backend: Java + Spring Boot
+- Backend: Java 21 + Spring Boot
 - Database: PostgreSQL
 - Database Hosting: Supabase
 - File Storage: Supabase Storage
 - Hosting / Deployment: Render
 - Source Control: GitHub
-- IDE: Visual Studio Code
-- Task Tracking: [Trello — SWE 4713 Accounting System Sprint 1 📚](https://trello.com/b/bTP0hVdA/swe-4713-accounting-system-sprint-1-%F0%9F%93%9A)
+- Task Tracking: Trello
 - Team Communication: GroupMe
 
 ## Project Architecture
 
 ```text
 BigBuckz/
-├── backend/                 # Spring Boot backend application
-├── frontend/                # HTML/CSS/JavaScript frontend
-├── database/                # SQL scripts, schema notes, migrations, seed data
-├── tests/                   # Shared test plans, test data, and automated tests
-├── docs/                    # Project documentation and development notes
-├── .env.example             # Environment-variable template only
-├── .gitignore
+├── backend/                 # Spring Boot REST API
+├── frontend/                # Static HTML/CSS/JavaScript frontend
+├── database/                # PostgreSQL schema and supporting SQL
+├── tests/                   # Shared test assets
+├── docs/                    # Project documentation
+├── .env.example             # Environment-variable names only
 ├── CONTRIBUTING.md
 └── README.md
 ```
 
-The folders are intentionally lightweight for now. Application code will be added after Sprint 1 work is divided among team members.
-
-## Development Roles
-
-The team will collaborate across the project, but the current primary ownership areas are:
-
-- **Database / Coordination:** Phoenix
-- **Backend:** Jaymin
-- **Frontend:** Jay
-- **Documentation / Research / Testing:** Ananya
-
-No one is limited to only their primary area. Cross-team support and review are expected throughout each sprint.
-
-## Team Workflow
-
-1. Pull the latest `main` branch before starting work.
-2. Do not develop directly on `main`.
-3. Create a feature branch for the assigned task.
-4. Commit working checkpoints with clear messages.
-5. Push the branch to GitHub.
-6. Open a pull request into `main`.
-7. Have another team member review the pull request when possible.
-8. Resolve conflicts and retest before merging.
-
-Example branch names:
+Runtime architecture:
 
 ```text
-feature/login-ui
-feature/user-authentication
-feature/user-database
-feature/admin-user-management
-feature/password-reset
-fix/login-validation
+Browser
+   ↓
+BigBuckz Frontend
+   ↓
+Spring Boot API
+   ↓
+Supabase PostgreSQL
+   └── Supabase Storage
 ```
 
-See `CONTRIBUTING.md` for the full workflow.
+## Hosted Application
 
-## Environment & Secrets
+### Frontend
 
-Local secrets and configuration values must be stored outside source control. Never commit passwords, Supabase credentials, API keys, database connection strings containing credentials, email credentials, or other sensitive values.
+https://bigbuckz-frontend.onrender.com/index.html
 
-Use `.env.example` as a reference for the configuration names that may be needed locally or in deployment environments.
+### Backend API
 
-## Sprint Roadmap
+https://bigbuckz.onrender.com
 
-### Sprint 1 — User Interface & Login Management
-Secure user access for administrators, managers, and accountants, including login, account requests, password management, user administration, and role-based access.
+The backend root URL does not have a page mapped to `/`, so opening the backend URL directly may display a Spring Boot 404/Whitelabel page. That is expected. The frontend communicates with the backend through `/api/...` endpoints.
 
-### Sprint 2 — Chart of Accounts
-View, add, edit, search, and deactivate financial accounts with event logging and appropriate permissions.
+### Hosted behavior
 
-### Sprint 3 — Journalizing & Ledger
-Create journal entries, support multiple debits and credits, route entries for manager approval or rejection, and post approved entries to ledgers.
+The hosted application uses:
 
-### Sprint 4 — Adjusting Entries & Financial Reports
-Support adjusting entries and generate trial balance, income statement, balance sheet, retained earnings statement, and related financial reporting.
+```text
+Render Static Site
+https://bigbuckz-frontend.onrender.com
+        ↓
+Render Spring Boot Web Service
+https://bigbuckz.onrender.com
+        ↓
+Supabase PostgreSQL / Storage
+```
 
-### Sprint 5 — Ratios & Dashboard
-Calculate and display financial ratios with color-coded indicators and complete integration of the application.
+The Render backend is currently on a free service. It can spin down after inactivity, so the first request after a period of no use can take longer while the backend wakes up. Before a class demo, open the site and log in a few minutes early.
 
-## Planned Schedule
+### Hosted email limitation
 
-The current project plan places Sprint 1 through early October, followed by the remaining sprints through December. Sprint boundaries may overlap as needed when integration, testing, or unfinished work carries into the following sprint.
+Email works in the local environment with Gmail SMTP. The current free Render environment blocks outbound SMTP ports used by Gmail, so hosted email delivery should not be relied on for the demo until the application is moved to an HTTPS-based email provider/API or a hosting plan that supports the required outbound connection.
 
-## Quality & Project Expectations
+Other hosted functionality, including authentication, user management, reports, account status changes, password flows, and Supabase database persistence, can still be tested normally.
 
-- Test functionality during every sprint rather than only at the end.
-- Validate role permissions and authentication behavior.
-- Verify database relationships and accounting data integrity.
-- Prevent duplicate accounts where required.
-- Require balanced debits and credits before applicable journal entries are saved or posted.
-- Confirm only approved entries post to the ledger.
-- Test across common browsers and different screen sizes.
-- Perform usability testing.
-- Keep GitHub history and pull requests traceable.
-- Include a **Clear All** control on applicable data-entry pages.
-- Research and use appropriate PostgreSQL data types and field sizes rather than arbitrary values.
+## Local vs Hosted Runs
 
-## Security & Confidentiality
+| Area | Local | Hosted |
+| --- | --- | --- |
+| Frontend | `http://localhost:5500` | `https://bigbuckz-frontend.onrender.com` |
+| Backend | `http://localhost:8080` | `https://bigbuckz.onrender.com` |
+| Database | Supabase PostgreSQL | Supabase PostgreSQL |
+| Storage | Supabase Storage | Supabase Storage |
+| Email | Gmail SMTP supported | SMTP currently limited on Render free |
+| Startup | Manually start backend + frontend | Open the hosted frontend |
+| First request | Immediate if running | May have a cold-start delay |
 
-- Passwords must be securely hashed and salted.
-- Role-based access will separate administrator, manager, and accountant permissions.
-- Development and testing will use sample data, not real client financial records.
-- API keys, credentials, and environment variables must not be committed.
-- Uploaded source documents will use controlled storage and authorized access.
+The frontend automatically detects localhost. When opened on localhost it calls `http://localhost:8080`; when hosted it calls the Render backend.
 
-## Project References
+## Local Setup
 
-The team's formal proposal and presentation define the current scope, roles, architecture, sprint plan, quality approach, and technology decisions. GitHub should be treated as the implementation and version-control workspace, while [Trello](https://trello.com/b/bTP0hVdA/swe-4713-accounting-system-sprint-1-%F0%9F%93%9A) remains the primary task-tracking board.
-
-
-## Sprint 1 Demo / Local Run Guide
-
-Sprint 1 is fully integrated on `main`. The flow below is the recommended way to run the application locally for a class demo and cross-check the application against Supabase.
-
-### 1. Pull the latest code
+### 1. Pull the latest main branch
 
 ```powershell
 cd C:\Users\<your-user>\BigBuckz
@@ -142,97 +110,175 @@ git checkout main
 git pull origin main
 ```
 
-### 2. Configure local environment variables
+### 2. Configure backend environment variables
 
-Set these variables in the **same PowerShell terminal that will run the backend**. Replace placeholders with your own local Supabase/Gmail values. Do not commit real credentials.
+Set these in the **same PowerShell window used to start the backend**.
 
 ```powershell
-$env:BIGBUCKZ_DB_URL="jdbc:postgresql://<supabase-db-host>:5432/postgres"
+$env:BIGBUCKZ_DB_URL="jdbc:postgresql://<database-host>:5432/postgres"
 $env:BIGBUCKZ_DB_USERNAME="<database-username>"
 $env:BIGBUCKZ_DB_PASSWORD="<database-password>"
 
 $env:SUPABASE_URL="https://<project-ref>.supabase.co"
-$env:SUPABASE_SERVICE_ROLE_KEY="<server-side-supabase-secret>"
+$env:SUPABASE_SERVICE_ROLE_KEY="<server-side-service-role-key>"
 $env:SUPABASE_PROFILE_BUCKET="profile-images"
 
 $env:MAIL_HOST="smtp.gmail.com"
 $env:MAIL_PORT="587"
-$env:MAIL_USERNAME="<demo-email-address>"
+$env:MAIL_USERNAME="<gmail-address>"
 $env:MAIL_PASSWORD="<gmail-app-password>"
+
+$env:BIGBUCKZ_CORS_ORIGINS="http://localhost:5500,http://127.0.0.1:5500"
+$env:SESSION_COOKIE_SAME_SITE="lax"
+$env:SESSION_COOKIE_SECURE="false"
 ```
 
-For Gmail testing, use a Google **App Password**, not the normal account password.
+Never commit real passwords, service-role keys, database credentials, or Gmail App Passwords.
 
-### 3. Run the backend
+For a local machine that cannot reach the Supabase direct IPv6 endpoint, use the project's **Supabase Session Pooler** host and pooler username instead.
+
+### 3. Start the backend
 
 ```powershell
 cd C:\Users\<your-user>\BigBuckz\backend
 .\mvnw.cmd spring-boot:run
 ```
 
-Expected backend URL:
+Expected API base:
 
 ```text
 http://localhost:8080
 ```
 
-For a final build/test check:
+To run the test suite:
 
 ```powershell
 .\mvnw.cmd clean test
 ```
 
-A successful regression build should end with `BUILD SUCCESS`.
+A successful build ends with:
 
-### 4. Run the frontend
+```text
+BUILD SUCCESS
+```
 
-Open a second PowerShell terminal:
+### 4. Start the frontend
+
+Open a second PowerShell window:
 
 ```powershell
 cd C:\Users\<your-user>\BigBuckz\frontend
 python -m http.server 5500
 ```
 
-Then open:
+Open:
 
 ```text
 http://localhost:5500
 ```
 
-Keep both terminals open during the demo:
+Keep both terminals running while using the local application.
 
-- Spring Boot backend: port `8080`
-- Frontend static server: port `5500`
+## Render Deployment Configuration
 
-### 5. Recommended Sprint 1 demo flow
+The repository is configured so both Render services can deploy from `main`.
 
-1. Sign in as an Administrator.
-2. Show the live dashboard counts.
-3. Open User Management and demonstrate:
-   - create user
-   - assign/change role
-   - deactivate/reactivate
-   - scheduled suspension
-   - email user
-4. Sign out and submit a new account request.
-5. Sign back in as Administrator and approve/reject requests.
-6. Show that Manager/Accountant users receive `Forbidden` for administrator-only functionality.
-7. Demonstrate three failed logins causing suspension.
-8. Demonstrate Forgot Password:
-   - email + user ID verification
-   - security questions
-   - password-rule validation
-   - password-history/reuse prevention
-   - successful password reset
-9. Open the All Users and Expired Password reports.
-10. Show successful email delivery and the 3-day password-expiration notification.
-11. Cross-check important results directly in Supabase.
+### Backend Web Service
 
-### 6. Supabase database cross-checks
+- Type: Web Service
+- Runtime: Docker
+- Root directory: `backend`
+- Dockerfile: `backend/Dockerfile`
+- Backend URL: `https://bigbuckz.onrender.com`
 
-Open the Supabase project and use **SQL Editor**.
+Required backend environment-variable names:
 
-#### Users, roles, and statuses
+```text
+BIGBUCKZ_DB_URL
+BIGBUCKZ_DB_USERNAME
+BIGBUCKZ_DB_PASSWORD
+SUPABASE_URL
+SUPABASE_SERVICE_ROLE_KEY
+SUPABASE_PROFILE_BUCKET
+MAIL_HOST
+MAIL_PORT
+MAIL_USERNAME
+MAIL_PASSWORD
+BIGBUCKZ_CORS_ORIGINS
+SESSION_COOKIE_SAME_SITE
+SESSION_COOKIE_SECURE
+```
+
+Hosted authentication uses cross-origin session cookies. Render should use:
+
+```text
+SESSION_COOKIE_SAME_SITE=none
+SESSION_COOKIE_SECURE=true
+```
+
+`BIGBUCKZ_CORS_ORIGINS` should include the hosted frontend URL. Localhost origins can also be included if desired.
+
+For Render, use the Supabase **Session Pooler** JDBC host rather than the direct database host when IPv4 compatibility is required.
+
+### Frontend Static Site
+
+- Type: Static Site
+- Root directory: `frontend`
+- Build command: none
+- Publish directory: `.`
+- Frontend URL: `https://bigbuckz-frontend.onrender.com`
+
+The frontend does not require secret environment variables.
+
+## Sprint 1 Functionality
+
+Sprint 1 currently includes:
+
+- Administrator, Manager, and Accountant login
+- Role-based authorization
+- Live dashboard counts
+- Administrator Create User
+- User editing and role changes
+- Activate/deactivate users
+- Scheduled suspension
+- Automatic suspension after three failed logins
+- Account request submission
+- Administrator approval/rejection
+- Security questions
+- Forgot-password flow
+- Password validation
+- Password-history/reuse prevention
+- BCrypt password hashing
+- Profile-image support through Supabase Storage
+- All Users report
+- Expired Password report
+- Administrator-to-user email workflow
+- 3-day password-expiration notification logic
+- Database-backed audit/persistence tables
+
+## Recommended Sprint 1 Demo Flow
+
+1. Open the hosted frontend or start the local environment.
+2. Log in as an Administrator.
+3. Show the live dashboard.
+4. Open User Management.
+5. Create a user and assign a role.
+6. Edit a user.
+7. Deactivate/reactivate a user.
+8. Demonstrate suspension.
+9. Submit a new account request.
+10. Approve/reject the request as Administrator.
+11. Log in as Manager/Accountant and show administrator restrictions.
+12. Demonstrate failed-login suspension.
+13. Demonstrate Forgot Password and security questions.
+14. Show password rules/history.
+15. Open All Users and Expired Password reports.
+16. For local demo only, demonstrate Gmail email delivery.
+17. Cross-check changes directly in Supabase.
+
+## Supabase Verification Queries
+
+### Users / roles / status
 
 ```sql
 SELECT
@@ -253,22 +299,17 @@ JOIN roles r ON u.role_id = r.id
 ORDER BY u.created_at DESC;
 ```
 
-Use this query to verify that create/edit/role/status changes made in the UI are actually persisted in PostgreSQL.
-
-#### Password storage
+### Password hashing
 
 ```sql
-SELECT
-    id,
-    username,
-    password_hash
+SELECT id, username, password_hash
 FROM users
 ORDER BY id;
 ```
 
-Expected: passwords are stored as BCrypt hashes, not plaintext.
+Passwords should appear as BCrypt hashes rather than plaintext.
 
-#### Security-question answers
+### Security-question answers
 
 ```sql
 SELECT
@@ -282,9 +323,7 @@ JOIN security_questions sq
 ORDER BY u.id, sq.id;
 ```
 
-Expected: each configured answer is stored as a hash rather than plaintext.
-
-#### Login-attempt audit
+### Login attempts
 
 ```sql
 SELECT *
@@ -292,9 +331,7 @@ FROM login_attempts
 ORDER BY attempted_at DESC;
 ```
 
-Use this to verify successful/failed login activity and the three-failed-attempt suspension test.
-
-#### Access requests
+### Account requests
 
 ```sql
 SELECT *
@@ -302,9 +339,7 @@ FROM user_requests
 ORDER BY created_at DESC;
 ```
 
-Use this to verify pending, approved, and rejected account requests.
-
-#### Email audit
+### Email audit
 
 ```sql
 SELECT
@@ -319,9 +354,7 @@ FROM email_log
 ORDER BY sent_at DESC;
 ```
 
-Expected: successfully delivered messages show `SENT`; failed delivery attempts are also retained for troubleshooting.
-
-#### Expired passwords
+### Expired passwords
 
 ```sql
 SELECT
@@ -336,10 +369,27 @@ WHERE password_expires_at < NOW()
 ORDER BY password_expires_at;
 ```
 
-The result should match the application's Expired Password Report.
+## Sprint 1 Validation Status
 
-### 7. Sprint 1 validation status
+Sprint 1 was regression-tested after frontend/backend integration. The final QA matrix reached 75/75 passing test cases, the Maven clean test completed with `BUILD SUCCESS`, and the hosted frontend/backend/database flow was manually verified against Supabase.
 
-Sprint 1 was regression-tested after frontend/backend integration. The team confirmed the required authentication, user-management, access-request, password-recovery, security, reporting, email, suspension, and password-expiration flows. The Maven test suite also completed successfully before the Sprint 1 integration pull request was merged into `main`.
+## Team Workflow
 
-For QA evidence, use the team's Sprint 1 test matrix and screenshots alongside Supabase query results.
+1. Pull the latest `main`.
+2. Do not develop directly on `main`.
+3. Create a feature branch.
+4. Commit working checkpoints.
+5. Push the branch.
+6. Open a pull request into `main`.
+7. Review and retest.
+8. Merge only tested changes.
+9. Render can then redeploy the updated `main` branch.
+
+See `CONTRIBUTING.md` for the full source-control workflow.
+
+## Security Notes
+
+- Never commit passwords or secret keys.
+- Passwords are stored as BCrypt hashes.
+- Server-side Supabase service-role keys belong only in backend environment variables.
+- Render/Supabase/Gmail secrets should remain in service configuration, not source control.
