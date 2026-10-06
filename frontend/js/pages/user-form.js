@@ -50,7 +50,7 @@ async function load() {
   }
 
   heading.textContent = "Edit User";
-  ["firstName", "lastName", "email", "address", "dateOfBirth", "role", "accountStatus"].forEach(name => {
+  ["firstName", "lastName", "email", "address", "dateOfBirth", "role"].forEach(name => {
     if (form.elements[name]) form.elements[name].value = existingUser[name] || "";
   });
 
