@@ -30,7 +30,39 @@
       <button class="mobile-menu-btn" data-mobile-menu>☰</button>
       <input class="input top-search" placeholder="Search users, requests...">
       <div class="user-menu">
-        <div class="avatar" data-user-avatar>JD</div>
+        <button
+          type="button"
+          class="avatar"
+          data-user-avatar
+          data-profile-upload
+          aria-label="Change profile picture"
+          title="Change profile picture"
+          style="cursor: pointer; border: none;"
+        >
+          JD
+        </button>
+        <input
+          type="file"
+          id="profile-picture-input"
+          accept="image/png,image/jpeg,image/webp"
+          style="display: none;"
+        >
+        <dialog id="profile-picture-dialog">
+          <h2>Change Profile Picture</h2>
+
+          <p>
+            Choose a JPG, PNG, or WebP image to use
+            as your profile picture.
+          </p>
+
+          <button type="button" id="choose-profile-picture">
+            Choose Picture
+          </button>
+
+          <button type="button" id="cancel-profile-picture">
+            Cancel
+          </button>
+        </dialog>
         <div class="user-meta">
           <strong data-user-name>John Doe</strong>
           <span data-user-role>Administrator</span>
@@ -53,11 +85,11 @@
   <p><strong>Recipient:</strong> <span id="recipient">Loading...</span></p>
   <form id="emailForm" class="auth-form">
     <div class="field">
-      <label>Subject <span class="required">*</span></label>
+      <label>Subject</label>
       <input class="input" name="subject" placeholder="Subject">
     </div>
     <div class="field">
-      <label>Message <span class="required">*</span></label>
+      <label>Message</label>
       <textarea class="textarea" name="message" placeholder="Write your message..."></textarea>
     </div>
     <div class="toolbar">

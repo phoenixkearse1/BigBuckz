@@ -1,7 +1,7 @@
 import { mockUsers, mockRequests, mockSecurityQuestions } from "./mock-data.js";
 
 // Real Spring Boot API mode for Sprint 1 integration testing.
-export const USE_MOCK_API = true;
+export const USE_MOCK_API = false;
 
 const isLocalhost =
   window.location.hostname === "localhost" ||
@@ -75,6 +75,24 @@ function saveRequests(items) {
 }
 
 export const api = {
+  async uploadProfilePicture(file) {
+    const formData = new FormData();
+    formData.append("file", file);
+
+    const response = await fetch(`${API_BASE_URL}/api/profile/image`, {
+     method: "POST",
+      credentials: "include",
+      body: formData
+    });
+
+    if (!response.ok) {
+      throw new Error("Profile picture upload failed.");
+    }
+
+    return response.json();
+  },
+
+
   async login(username, password) {
     if (!USE_MOCK_API) {
       return request("/api/auth/login", {

@@ -60,28 +60,3 @@
   text-align: center;
   display: block;
 }
-
-@media print {
-  .sidebar,
-  .topbar,
-  .filter-card,
-  .page-heading .btn {
-    display: none !important;
-  }
-
-  .main-shell,
-  .content {
-    margin: 0;
-    padding: 0;
-    width: 100%;
-  }
-
-  .card {
-    box-shadow: none;
-    border: none;
-  }
-
-  body {
-    background: white;
-  }
-}
