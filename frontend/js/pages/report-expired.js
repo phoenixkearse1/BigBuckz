@@ -7,11 +7,22 @@ initializeLayout("reports");
 
 const tbody = document.querySelector("#reportBody");
 const totals = document.querySelector("#reportTotals");
+const searchInput = document.querySelector("#reportSearch");
+const roleFilter = document.querySelector("#roleFilter");
+const printButton = document.querySelector("#printReport");
 
-async function load() {
-  const users = await api.getExpiredPasswordsReport();
+let users = [];
 
-  tbody.innerHTML = users.map(u => `
+function render() {
+  const search = (searchInput?.value || "").toLowerCase();
+  const role = roleFilter?.value || "";
+
+  const filtered = users.filter(u => {
+    const haystack = `${u.username} ${u.firstName} ${u.lastName} ${u.email}`.toLowerCase();
+    return (!search || haystack.includes(search)) && (!role || u.role === role);
+  });
+
+  tbody.innerHTML = filtered.map(u => `
     <tr>
       <td>${u.username}</td>
       <td>${u.firstName} ${u.lastName}</td>
@@ -22,11 +33,19 @@ async function load() {
     </tr>
   `).join("");
 
-  if (!users.length) {
-    tbody.innerHTML = `<tr><td colspan="6"><div class="empty-state">No expired passwords.</div></td></tr>`;
+  if (!filtered.length) {
+    tbody.innerHTML = `<tr><td colspan="6"><div class="empty-state">No expired passwords match the selected filters.</div></td></tr>`;
   }
 
-  totals.textContent = `${users.length} expired password${users.length === 1 ? "" : "s"}`;
+  totals.textContent = `${filtered.length} displayed / ${users.length} expired password${users.length === 1 ? "" : "s"}`;
 }
+
+async function load() {
+  users = await api.getExpiredPasswordsReport();
+  render();
+}
+
+[searchInput, roleFilter].forEach(el => el?.addEventListener("input", render));
+printButton?.addEventListener("click", () => window.print());
 
 load();
