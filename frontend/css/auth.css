@@ -39,6 +39,27 @@
   font-size: 0.84rem;
 }
 
+.auth-links-centered {
+  justify-content: center;
+}
+
+.new-user-section {
+  margin-top: 1.15rem;
+  padding-top: 1.15rem;
+  border-top: 1px solid var(--border);
+  text-align: center;
+}
+
+.new-user-section p {
+  margin-bottom: 0.65rem;
+  color: var(--muted);
+  font-size: 0.88rem;
+}
+
+.new-user-section .btn {
+  text-decoration: none;
+}
+
 .password-rules {
   margin: 0;
   padding-left: 1.1rem;
