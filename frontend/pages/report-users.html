@@ -76,11 +76,32 @@
     <h1>All Users Report</h1>
     <p class="muted">Administrator report of all users in the system.</p>
   </div>
-  <a class="btn btn-secondary" href="report-expired-passwords.html">Expired Password Report</a>
+  <div class="report-links">
+    <a class="btn btn-secondary" href="report-expired-passwords.html">Expired Passwords</a>
+    <a class="btn btn-secondary" href="report-passwords-expiring.html">Expiring Soon</a>
+    <a class="btn btn-secondary" href="report-requests.html">Access Requests</a>
+  </div>
 </div>
 
 <div class="report-summary">
   <div class="card"><div class="small muted">Report Count</div><strong id="reportTotals">Loading...</strong></div>
+</div>
+
+<div class="report-toolbar">
+  <input class="input" id="reportSearch" placeholder="Filter by name, username, or email...">
+  <select class="select" id="roleFilter">
+    <option value="">Role: All</option>
+    <option value="ADMIN">Administrator</option>
+    <option value="MANAGER">Manager</option>
+    <option value="ACCOUNTANT">Accountant</option>
+  </select>
+  <select class="select" id="statusFilter">
+    <option value="">Status: All</option>
+    <option value="ACTIVE">Active</option>
+    <option value="INACTIVE">Inactive</option>
+    <option value="SUSPENDED">Suspended</option>
+  </select>
+  <button class="btn btn-primary" id="printReport" type="button">Download / Print PDF</button>
 </div>
 
 <section class="card">
