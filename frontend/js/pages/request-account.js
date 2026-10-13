@@ -10,7 +10,7 @@ form?.addEventListener("submit", async (event) => {
 
   const missing = requireFields(form, ["firstName", "lastName", "email", "address", "dateOfBirth"]);
   if (missing) {
-    setAlert(alertBox, missing);
+    setAlert(alertBox, await api.getErrorMessage("ACCOUNT_REQUEST_REQUIRED_FIELDS", missing));
     return;
   }
 
