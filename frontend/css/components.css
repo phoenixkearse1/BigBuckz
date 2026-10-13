@@ -372,3 +372,46 @@
     opacity: 1;
   }
 }
+
+
+.required {
+  color: var(--danger);
+  font-weight: 800;
+  margin-left: 0.15rem;
+}
+
+.btn-edit {
+  color: #0b5ed7;
+  background: #eaf2ff;
+  border-color: #b8d2ff;
+}
+
+.btn-edit:hover {
+  background: #dceaff;
+  text-decoration: none;
+}
+
+.btn-email {
+  color: #6f42c1;
+  background: #f2ecff;
+  border-color: #d6c7f5;
+}
+
+.btn-email:hover {
+  background: #e9ddff;
+  text-decoration: none;
+}
+
+.report-toolbar {
+  display: flex;
+  gap: 0.75rem;
+  align-items: center;
+  flex-wrap: wrap;
+  margin-bottom: 1rem;
+}
+
+.report-toolbar .input,
+.report-toolbar .select {
+  width: auto;
+  min-width: 180px;
+}
