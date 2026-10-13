@@ -63,6 +63,8 @@ SESSION_COOKIE_SECURE=true
 
 Without those settings, login can appear successful in the UI while later administrator API calls return `403 Forbidden` because the backend session cookie is not sent.
 
-## Hosted Email Note
+## Hosted Email
 
-Email delivery currently works in the local setup. The hosted Render free backend can block the Gmail SMTP connection, so use the local environment for the Sprint 1 email demonstration unless the mail implementation is moved to an HTTPS-based provider.
+Hosted email delivery uses the backend's Resend HTTPS integration. Local development can also use Resend, or the SMTP fallback when Resend is not configured.
+
+The frontend must never contain email-provider secrets or Supabase service-role credentials.
