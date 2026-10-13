@@ -13,7 +13,7 @@ form?.addEventListener("submit", async (event) => {
   const password = form.password.value;
 
   if (!username || !password) {
-    setAlert(alertBox, "Enter your username and password.");
+    setAlert(alertBox, await api.getErrorMessage("LOGIN_REQUIRED_FIELDS", "Enter your username and password."));
     return;
   }
 
