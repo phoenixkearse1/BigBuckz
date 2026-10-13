@@ -80,11 +80,11 @@ Supabase PostgreSQL / Storage
 
 The Render backend is currently on a free service. It can spin down after inactivity, so the first request after a period of no use can take longer while the backend wakes up. Before a class demo, open the site and log in a few minutes early.
 
-### Hosted email limitation
+### Hosted email
 
-Email works in the local environment with Gmail SMTP. The current free Render environment blocks outbound SMTP ports used by Gmail, so hosted email delivery should not be relied on for the demo until the application is moved to an HTTPS-based email provider/API or a hosting plan that supports the required outbound connection.
+Hosted email delivery uses Resend over HTTPS. The local backend can use Resend as well, or fall back to Gmail SMTP when Resend is not configured.
 
-Other hosted functionality, including authentication, user management, reports, account status changes, password flows, and Supabase database persistence, can still be tested normally.
+Email configuration values must stay in backend environment variables and must never be committed to GitHub.
 
 ## Local vs Hosted Runs
 
@@ -94,7 +94,7 @@ Other hosted functionality, including authentication, user management, reports, 
 | Backend | `http://localhost:8080` | `https://bigbuckz.onrender.com` |
 | Database | Supabase PostgreSQL | Supabase PostgreSQL |
 | Storage | Supabase Storage | Supabase Storage |
-| Email | Gmail SMTP supported | SMTP currently limited on Render free |
+| Email | Resend or Gmail SMTP fallback | Resend over HTTPS |
 | Startup | Manually start backend + frontend | Open the hosted frontend |
 | First request | Immediate if running | May have a cold-start delay |
 
@@ -123,6 +123,11 @@ $env:SUPABASE_URL="https://<project-ref>.supabase.co"
 $env:SUPABASE_SERVICE_ROLE_KEY="<server-side-service-role-key>"
 $env:SUPABASE_PROFILE_BUCKET="profile-images"
 
+# Optional local email configuration
+$env:RESEND_API_KEY="<approved-local-key>"
+$env:RESEND_FROM_EMAIL="BigBuckz <onboarding@resend.dev>"
+
+# Or use the existing Gmail SMTP fallback instead
 $env:MAIL_HOST="smtp.gmail.com"
 $env:MAIL_PORT="587"
 $env:MAIL_USERNAME="<gmail-address>"
@@ -200,6 +205,8 @@ BIGBUCKZ_DB_PASSWORD
 SUPABASE_URL
 SUPABASE_SERVICE_ROLE_KEY
 SUPABASE_PROFILE_BUCKET
+RESEND_API_KEY
+RESEND_FROM_EMAIL
 MAIL_HOST
 MAIL_PORT
 MAIL_USERNAME
@@ -273,7 +280,7 @@ Sprint 1 currently includes:
 13. Demonstrate Forgot Password and security questions.
 14. Show password rules/history.
 15. Open All Users and Expired Password reports.
-16. For local demo only, demonstrate Gmail email delivery.
+16. Demonstrate hosted email delivery through Resend.
 17. Cross-check changes directly in Supabase.
 
 ## Supabase Verification Queries
@@ -375,17 +382,24 @@ Sprint 1 was regression-tested after frontend/backend integration. The final QA 
 
 ## Team Workflow
 
-1. Pull the latest `main`.
-2. Do not develop directly on `main`.
-3. Create a feature branch.
-4. Commit working checkpoints.
-5. Push the branch.
-6. Open a pull request into `main`.
-7. Review and retest.
-8. Merge only tested changes.
-9. Render can then redeploy the updated `main` branch.
+**Do not develop or upload files directly to `main`.** The `main` branch is the shared, deployable version of BigBuckz and Render deploys from it.
 
-See `CONTRIBUTING.md` for the full source-control workflow.
+Required workflow:
+
+1. Pull the latest `main`.
+2. Create a dedicated feature/fix branch.
+3. Run the backend and frontend locally.
+4. Test the feature end to end against the shared Supabase database.
+5. Run the Maven test suite.
+6. Bring the newest `main` into the branch and retest.
+7. Push the branch and open a pull request.
+8. Document frontend, backend, database, Storage, and email testing performed.
+9. Merge only after the change works seamlessly across the affected layers.
+10. An approved deployment owner verifies the hosted Render deployment after merge.
+
+Team members do **not** need Render access for development. Local testing uses `http://localhost:5500` → `http://localhost:8080` → Supabase.
+
+See [CONTRIBUTING.md](CONTRIBUTING.md) for the exact commands, local environment setup, testing checklist, PR requirements, and merge rules.
 
 ## Security Notes
 

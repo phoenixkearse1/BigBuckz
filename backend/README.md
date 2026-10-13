@@ -33,6 +33,11 @@ $env:SUPABASE_URL="https://<project-ref>.supabase.co"
 $env:SUPABASE_SERVICE_ROLE_KEY="<service-role-key>"
 $env:SUPABASE_PROFILE_BUCKET="profile-images"
 
+# Preferred HTTPS email provider
+$env:RESEND_API_KEY="<approved-local-key>"
+$env:RESEND_FROM_EMAIL="BigBuckz <onboarding@resend.dev>"
+
+# Optional SMTP fallback
 $env:MAIL_HOST="smtp.gmail.com"
 $env:MAIL_PORT="587"
 $env:MAIL_USERNAME="<gmail-address>"
@@ -127,11 +132,18 @@ The hosted values are necessary so the browser can send the Spring `JSESSIONID` 
 
 ## Email
 
-Local email uses Gmail SMTP with an App Password.
+Hosted BigBuckz email uses Resend over HTTPS when `RESEND_API_KEY` is configured.
 
-The current Render free environment is not suitable for the existing Gmail SMTP flow because outbound SMTP ports are restricted. Hosted email can therefore fail or remain pending even when the same functionality works locally.
+The backend keeps the existing Gmail SMTP flow as a fallback for local development when Resend is not configured.
 
-If hosted email becomes a requirement, migrate this portion to an HTTPS email API/provider or another environment that permits the required outbound connection.
+Typical Resend variables:
+
+```text
+RESEND_API_KEY
+RESEND_FROM_EMAIL
+```
+
+Never commit either provider's credentials. Email-provider values belong only in backend environment configuration.
 
 ## Docker
 
