@@ -43,7 +43,7 @@ form?.addEventListener("submit", async (event) => {
   }
 
   if (password !== confirmInput.value) {
-    setAlert(alertBox, "Passwords do not match.");
+    setAlert(alertBox, await api.getErrorMessage("RESET_PASSWORD_MISMATCH", "Passwords do not match."));
     return;
   }
 
