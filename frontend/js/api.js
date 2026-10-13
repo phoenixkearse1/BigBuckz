@@ -303,6 +303,14 @@ export const api = {
     return loadRequests();
   },
 
+  async getAllRequestsReport() {
+    if (!USE_MOCK_API) {
+      return request("/api/admin/user-requests");
+    }
+    await delay(100);
+    return loadRequests();
+  },
+
   async approveRequest(id, roleName = "ACCOUNTANT", password = null, securityAnswers = []) {
     if (!USE_MOCK_API) {
       if (!password) {
@@ -357,6 +365,20 @@ export const api = {
     const users = await this.getUsers();
     const today = new Date().toISOString().slice(0, 10);
     return users.filter(u => u.passwordExpiresAt && u.passwordExpiresAt < today);
+  },
+
+  async getPasswordsExpiringSoonReport() {
+    if (!USE_MOCK_API) return request("/api/admin/reports/passwords-expiring-soon");
+    return [];
+  },
+
+  async getErrorMessage(code, fallback = "An error occurred.") {
+    try {
+      const result = await request(`/api/messages/${encodeURIComponent(code)}`);
+      return result.message || fallback;
+    } catch {
+      return fallback;
+    }
   },
 
   async sendEmailToUser(id, subject, message) {
