@@ -85,11 +85,17 @@
   <p><strong>Recipient:</strong> <span id="recipient">Loading...</span></p>
   <form id="emailForm" class="auth-form">
     <div class="field">
-      <label>Subject</label>
-      <input class="input" name="subject" placeholder="Subject">
+      <label>Subject <span class="required">*</span></label>
+      <select class="select" name="subject">
+        <option value="">Select a subject</option>
+        <option value="Account Update">Account Update</option>
+        <option value="Access Request Follow-up">Access Request Follow-up</option>
+        <option value="Password Notice">Password Notice</option>
+        <option value="General Message">General Message</option>
+      </select>
     </div>
     <div class="field">
-      <label>Message</label>
+      <label>Message <span class="required">*</span></label>
       <textarea class="textarea" name="message" placeholder="Write your message..."></textarea>
     </div>
     <div class="toolbar">
