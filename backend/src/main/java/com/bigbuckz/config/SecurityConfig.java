@@ -50,7 +50,8 @@ public class SecurityConfig {
                     "/api/auth/forgot-password",
                     "/api/auth/verify-security-answers",
                     "/api/auth/reset-password",
-                    "/api/user-requests"
+                    "/api/user-requests",
+                    "/api/messages/**"
                 ).permitAll()
 
                 .requestMatchers(
