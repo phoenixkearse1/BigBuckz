@@ -3,7 +3,7 @@ import { clearSession, getSession, setSession, roleLabel } from "./auth.js";
 
 export function initializeLayout(activePage = "") {
   const user = getSession();
-  const PROFILE_UPLOAD_ENABLED = false; //set to true when Supabase storage is setup
+  const PROFILE_UPLOAD_ENABLED = true; // Supabase Storage is configured
 
   const nameEl = document.querySelector("[data-user-name]");
   const roleEl = document.querySelector("[data-user-role]");
