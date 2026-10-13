@@ -3,7 +3,6 @@ package com.bigbuckz.service;
 import com.bigbuckz.model.EmailLog;
 import com.bigbuckz.model.User;
 import com.bigbuckz.repository.EmailLogRepository;
-import com.fasterxml.jackson.databind.ObjectMapper;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.mail.SimpleMailMessage;
 import org.springframework.mail.javamail.JavaMailSender;
@@ -13,14 +12,12 @@ import java.net.URI;
 import java.net.http.HttpClient;
 import java.net.http.HttpRequest;
 import java.net.http.HttpResponse;
-import java.util.Map;
 
 @Service
 public class EmailService {
 
     private final JavaMailSender mailSender;
     private final EmailLogRepository emailLogRepository;
-    private final ObjectMapper objectMapper;
     private final HttpClient httpClient = HttpClient.newHttpClient();
 
     @Value("${RESEND_API_KEY:}")
@@ -31,12 +28,10 @@ public class EmailService {
 
     public EmailService(
         JavaMailSender mailSender,
-        EmailLogRepository emailLogRepository,
-        ObjectMapper objectMapper
+        EmailLogRepository emailLogRepository
     ) {
         this.mailSender = mailSender;
         this.emailLogRepository = emailLogRepository;
-        this.objectMapper = objectMapper;
     }
 
     public void sendEmail(
@@ -95,14 +90,13 @@ public class EmailService {
         String body
     ) throws Exception {
 
-        String requestBody = objectMapper.writeValueAsString(
-            Map.of(
-                "from", resendFromEmail,
-                "to", new String[] { recipient },
-                "subject", subject,
-                "text", body
-            )
-        );
+        String requestBody =
+            "{" +
+            "\"from\":" + jsonString(resendFromEmail) + "," +
+            "\"to\":[" + jsonString(recipient) + "]," +
+            "\"subject\":" + jsonString(subject) + "," +
+            "\"text\":" + jsonString(body) +
+            "}";
 
         HttpRequest request =
             HttpRequest.newBuilder()
@@ -139,5 +133,20 @@ public class EmailService {
                 response.body()
             );
         }
+    }
+
+    private String jsonString(String value) {
+        if (value == null) {
+            return "\"\"";
+        }
+
+        String escaped = value
+            .replace("\\", "\\\\")
+            .replace("\"", "\\\"")
+            .replace("\r", "\\r")
+            .replace("\n", "\\n")
+            .replace("\t", "\\t");
+
+        return "\"" + escaped + "\"";
     }
 }
