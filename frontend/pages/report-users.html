@@ -30,39 +30,7 @@
       <button class="mobile-menu-btn" data-mobile-menu>☰</button>
       <input class="input top-search" placeholder="Search users, requests...">
       <div class="user-menu">
-        <button
-          type="button"
-          class="avatar"
-          data-user-avatar
-          data-profile-upload
-          aria-label="Change profile picture"
-          title="Change profile picture"
-          style="cursor: pointer; border: none;"
-        >
-          JD
-        </button>
-        <input
-          type="file"
-          id="profile-picture-input"
-          accept="image/png,image/jpeg,image/webp"
-          style="display: none;"
-        >
-        <dialog id="profile-picture-dialog">
-          <h2>Change Profile Picture</h2>
-
-          <p>
-            Choose a JPG, PNG, or WebP image to use
-            as your profile picture.
-          </p>
-
-          <button type="button" id="choose-profile-picture">
-            Choose Picture
-          </button>
-
-          <button type="button" id="cancel-profile-picture">
-            Cancel
-          </button>
-        </dialog>
+        <div class="avatar" data-user-avatar>JD</div>
         <div class="user-meta">
           <strong data-user-name>John Doe</strong>
           <span data-user-role>Administrator</span>
@@ -80,13 +48,53 @@
 </div>
 
 <div class="report-summary">
-  <div class="card"><div class="small muted">Report Count</div><strong id="reportTotals">Loading...</strong></div>
+  <div class="card">
+    <div class="small muted">Report Count</div>
+    <strong id="reportTotals">Loading...</strong>
+  </div>
 </div>
+
+<section class="card filter-card">
+  <div class="toolbar">
+    <input
+      class="input"
+      id="reportSearch"
+      placeholder="Search by name, username, or email..."
+    >
+
+    <select class="select" id="reportRoleFilter">
+      <option value="">Role: All</option>
+      <option value="ADMIN">Administrator</option>
+      <option value="MANAGER">Manager</option>
+      <option value="ACCOUNTANT">Accountant</option>
+    </select>
+
+    <select class="select" id="reportStatusFilter">
+      <option value="">Status: All</option>
+      <option value="ACTIVE">Active</option>
+      <option value="INACTIVE">Inactive</option>
+      <option value="SUSPENDED">Suspended</option>
+    </select>
+
+    <button class="btn btn-primary" id="downloadPdf" type="button">
+      Download PDF
+    </button>
+  </div>
+</section>
 
 <section class="card">
   <div class="table-wrap">
     <table class="table">
-      <thead><tr><th>Username</th><th>Name</th><th>Email</th><th>Role</th><th>Status</th><th>Created</th></tr></thead>
+      <thead>
+        <tr>
+          <th>Username</th>
+          <th>Name</th>
+          <th>Email</th>
+          <th>Role</th>
+          <th>Status</th>
+          <th>Created</th>
+        </tr>
+      </thead>
       <tbody id="reportBody"></tbody>
     </table>
   </div>

@@ -2,66 +2,41 @@
   min-height: 100vh;
   display: grid;
   place-items: center;
-  padding: 2.5rem 1rem;
+  padding: 2rem 1rem;
   background: var(--cream);
 }
 
 .auth-card {
-  width: min(470px, 100%);
-  padding: 2rem;
+  width: min(440px, 100%);
+  padding: 1.6rem;
 }
 
 .auth-card .brand {
-  margin-bottom: 1.35rem;
+  margin-bottom: 1.2rem;
 }
 
 .auth-card h1 {
   font-size: 1.35rem;
-  margin-bottom: 0.45rem;
+  margin-bottom: 0.35rem;
 }
 
 .auth-subtitle {
   color: var(--muted);
   font-size: 0.9rem;
-  margin-bottom: 1.4rem;
+  margin-bottom: 1.25rem;
 }
 
 .auth-form {
   display: grid;
-  gap: 1.05rem;
+  gap: 1rem;
 }
 
 .auth-links {
   display: flex;
   justify-content: space-between;
   gap: 1rem;
-  margin-top: 1.2rem;
+  margin-top: 1rem;
   font-size: 0.84rem;
-}
-
-.auth-links-centered {
-  justify-content: center;
-}
-
-.new-user-section {
-  margin-top: 1.4rem;
-  padding-top: 1.3rem;
-  border-top: 1px solid var(--border);
-  text-align: center;
-}
-
-.new-user-section p {
-  margin: 0 0 0.8rem;
-  color: var(--muted);
-  font-size: 0.88rem;
-}
-
-.new-user-section .btn {
-  display: flex;
-  width: 100%;
-  align-items: center;
-  justify-content: center;
-  text-decoration: none;
 }
 
 .password-rules {

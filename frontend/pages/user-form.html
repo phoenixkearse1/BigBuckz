@@ -30,39 +30,7 @@
       <button class="mobile-menu-btn" data-mobile-menu>☰</button>
       <input class="input top-search" placeholder="Search users, requests...">
       <div class="user-menu">
-        <button
-          type="button"
-          class="avatar"
-          data-user-avatar
-          data-profile-upload
-          aria-label="Change profile picture"
-          title="Change profile picture"
-          style="cursor: pointer; border: none;"
-        >
-          JD
-        </button>
-        <input
-          type="file"
-          id="profile-picture-input"
-          accept="image/png,image/jpeg,image/webp"
-          style="display: none;"
-        >
-        <dialog id="profile-picture-dialog">
-          <h2>Change Profile Picture</h2>
-
-          <p>
-            Choose a JPG, PNG, or WebP image to use
-            as your profile picture.
-          </p>
-
-          <button type="button" id="choose-profile-picture">
-            Choose Picture
-          </button>
-
-          <button type="button" id="cancel-profile-picture">
-            Cancel
-          </button>
-        </dialog>
+        <div class="avatar" data-user-avatar>JD</div>
         <div class="user-meta">
           <strong data-user-name>John Doe</strong>
           <span data-user-role>Administrator</span>
@@ -85,27 +53,27 @@
   <form id="userForm" class="auth-form">
     <div class="form-grid">
       <div class="field">
-        <label>First Name</label>
+        <label>First Name <span class="required">*</span></label>
         <input class="input" name="firstName">
       </div>
       <div class="field">
-        <label>Last Name</label>
+        <label>Last Name <span class="required">*</span></label>
         <input class="input" name="lastName">
       </div>
       <div class="field span-2">
-        <label>Email</label>
+        <label>Email <span class="required">*</span></label>
         <input class="input" name="email" type="email">
       </div>
       <div class="field span-2">
-        <label>Address</label>
+        <label>Address <span class="required">*</span></label>
         <input class="input" name="address">
       </div>
       <div class="field">
-        <label>Date of Birth</label>
+        <label>Date of Birth <span class="required">*</span></label>
         <input class="input" name="dateOfBirth" type="date">
       </div>
       <div class="field">
-        <label>Role</label>
+        <label>Role <span class="required">*</span></label>
         <select class="select" name="role">
           <option value="">Select role</option>
           <option value="ADMIN">Administrator</option>
