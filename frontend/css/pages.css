@@ -60,3 +60,36 @@
   text-align: center;
   display: block;
 }
+
+.report-links {
+  display: flex;
+  gap: 0.6rem;
+  flex-wrap: wrap;
+}
+
+@media print {
+  .sidebar,
+  .topbar,
+  .page-heading .btn,
+  .report-toolbar,
+  .report-links,
+  [data-profile-upload] {
+    display: none !important;
+  }
+
+  .main-shell,
+  .content {
+    margin: 0 !important;
+    padding: 0 !important;
+    width: 100% !important;
+  }
+
+  .card {
+    box-shadow: none !important;
+    border: 1px solid #bbb !important;
+  }
+
+  body {
+    background: #fff !important;
+  }
+}

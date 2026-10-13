@@ -47,12 +47,12 @@ function render() {
       <td>${u.createdAt || "—"}</td>
       <td>
         <div class="actions">
-          <a class="btn btn-secondary btn-sm" href="user-form.html?id=${u.id}">Edit</a>
+          <a class="btn btn-edit btn-sm" href="user-form.html?id=${u.id}">Edit</a>
           ${u.accountStatus === "ACTIVE"
             ? `<button class="btn btn-secondary btn-sm" data-action="deactivate" data-id="${u.id}">Deactivate</button>
                <button class="btn btn-danger btn-sm" data-action="suspend" data-id="${u.id}">Suspend</button>`
             : `<button class="btn btn-success btn-sm" data-action="activate" data-id="${u.id}">Activate</button>`}
-          <a class="btn btn-secondary btn-sm" href="email-user.html?id=${u.id}">Email</a>
+          <a class="btn btn-email btn-sm" href="email-user.html?id=${u.id}">Email</a>
         </div>
       </td>
     </tr>

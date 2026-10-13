@@ -13,7 +13,7 @@ if (!userId || !questions.length) {
 } else {
   container.innerHTML = questions.map((q, index) => `
     <div class="security-question">
-      <label for="answer-${q.id}"><strong>${index + 1}. ${q.question}</strong></label>
+      <label for="answer-${q.id}"><strong>${index + 1}. ${q.question} <span class="required">*</span></strong></label>
       <input class="input mt-1" id="answer-${q.id}" name="answer-${q.id}" autocomplete="off" required>
     </div>
   `).join("");
@@ -29,7 +29,7 @@ form?.addEventListener("submit", async (event) => {
   }));
 
   if (answers.some(a => !a.answer)) {
-    setAlert(alertBox, "Answer all security questions.");
+    setAlert(alertBox, await api.getErrorMessage("SECURITY_QUESTIONS_REQUIRED", "Answer all security questions."));
     return;
   }
 

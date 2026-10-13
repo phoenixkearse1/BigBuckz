@@ -26,7 +26,7 @@ form?.addEventListener("submit", async (event) => {
   setAlert(alertBox, "");
 
   if (!form.subject.value.trim() || !form.message.value.trim()) {
-    setAlert(alertBox, "Enter both a subject and message.");
+    setAlert(alertBox, await api.getErrorMessage("EMAIL_REQUIRED_FIELDS", "Select a subject and enter a message."));
     return;
   }
 
