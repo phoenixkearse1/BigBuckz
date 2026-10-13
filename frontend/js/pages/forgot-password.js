@@ -12,7 +12,7 @@ form?.addEventListener("submit", async (event) => {
   const userId = form.userId.value.trim();
 
   if (!email || !userId) {
-    setAlert(alertBox, "Enter both your registered email address and user ID.");
+    setAlert(alertBox, await api.getErrorMessage("FORGOT_PASSWORD_REQUIRED_FIELDS", "Enter both your registered email address and user ID."));
     return;
   }
 
