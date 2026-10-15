@@ -40,8 +40,13 @@ public class AccountService {
         BigDecimal maxBalance
     ) {
         StringBuilder sql = new StringBuilder("""
-            SELECT *
-            FROM v_chart_of_accounts
+            SELECT
+                v.*,
+                a.category_id,
+                a.subcategory_id
+            FROM v_chart_of_accounts v
+            JOIN accounts a
+                ON a.id = v.account_id
             WHERE 1 = 1
             """);
 
@@ -96,9 +101,14 @@ public class AccountService {
     public AccountResponse getAccountById(Long id) {
         List<AccountResponse> rows = jdbcTemplate.query(
             """
-            SELECT *
-            FROM v_chart_of_accounts
-            WHERE account_id = ?
+            SELECT
+                v.*,
+                a.category_id,
+                a.subcategory_id
+            FROM v_chart_of_accounts v
+            JOIN accounts a
+                ON a.id = v.account_id
+            WHERE v.account_id = ?
             """,
             this::mapAccount,
             id
@@ -636,7 +646,9 @@ public class AccountService {
             rs.getInt("account_number"),
             rs.getString("account_name"),
             rs.getString("account_description"),
+            rs.getShort("category_id"),
             rs.getString("category"),
+            rs.getShort("subcategory_id"),
             rs.getString("subcategory"),
             rs.getString("normal_side"),
             rs.getBigDecimal("initial_balance"),
