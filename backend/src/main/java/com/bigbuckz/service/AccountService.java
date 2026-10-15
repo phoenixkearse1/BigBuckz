@@ -55,8 +55,8 @@ public class AccountService {
         if (query != null && !query.isBlank()) {
             sql.append("""
                 AND (
-                    LOWER(account_name) LIKE LOWER(?)
-                    OR CAST(account_number AS TEXT) LIKE ?
+                    LOWER(v.account_name) LIKE LOWER(?)
+                    OR CAST(v.account_number AS TEXT) LIKE ?
                 )
                 """);
             String search = "%" + query.trim() + "%";
@@ -65,31 +65,31 @@ public class AccountService {
         }
 
         if (category != null && !category.isBlank()) {
-            sql.append("AND LOWER(category) = LOWER(?) ");
+            sql.append("AND LOWER(v.category) = LOWER(?) ");
             params.add(category.trim());
         }
 
         if (subcategory != null && !subcategory.isBlank()) {
-            sql.append("AND LOWER(subcategory) = LOWER(?) ");
+            sql.append("AND LOWER(v.subcategory) = LOWER(?) ");
             params.add(subcategory.trim());
         }
 
         if (active != null) {
-            sql.append("AND active = ? ");
+            sql.append("AND v.active = ? ");
             params.add(active);
         }
 
         if (minBalance != null) {
-            sql.append("AND balance >= ? ");
+            sql.append("AND v.balance >= ? ");
             params.add(minBalance);
         }
 
         if (maxBalance != null) {
-            sql.append("AND balance <= ? ");
+            sql.append("AND v.balance <= ? ");
             params.add(maxBalance);
         }
 
-        sql.append("ORDER BY display_order, account_number");
+        sql.append("ORDER BY v.display_order, v.account_number");
 
         return jdbcTemplate.query(
             sql.toString(),
