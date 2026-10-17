@@ -1,0 +1,15 @@
+import { api } from "../api.js";
+import { getSession, requireSession } from "../auth.js";
+import { initializeLayout } from "../layout.js";
+import { setAlert } from "../validation.js";
+requireSession(); initializeLayout("accounts");
+const user=getSession(), id=new URLSearchParams(location.search).get("id"), alertBox=document.querySelector("#alert"), body=document.querySelector("#eventsBody"), edit=document.querySelector("#editAccountLink"), deact=document.querySelector("#deactivateAccount"), react=document.querySelector("#reactivateAccount");
+const isAdmin=user?.role==="ADMIN";document.querySelectorAll(".admin-only").forEach(el=>{if(!isAdmin)el.classList.add("hidden")});
+const money=v=>`$${Number(v??0).toLocaleString("en-US",{minimumFractionDigits:2,maximumFractionDigits:2})}`, set=(s,v)=>document.querySelector(s).textContent=v??"—";
+const date=v=>v?new Date(v).toLocaleString():"—"; const pretty=v=>{if(!v)return"—";try{return JSON.stringify(typeof v==="string"?JSON.parse(v):v,null,2)}catch{return String(v)}};
+function render(a){set("#detailAccountNumber",a.accountNumber);set("#detailAccountName",a.accountName);set("#detailCategory",a.category);set("#detailSubcategory",a.subcategory);set("#detailNormalSide",a.normalSide);set("#detailStatement",a.statement);set("#detailInitialBalance",money(a.initialBalance));set("#detailDebit",money(a.debit));set("#detailCredit",money(a.credit));set("#detailBalance",money(a.balance));set("#detailDisplayOrder",a.displayOrder);set("#detailStatus",a.active?"ACTIVE":"INACTIVE");set("#detailDescription",a.accountDescription||"—");set("#detailComment",a.comment||"—");edit.href=`account-form.html?id=${a.accountId}`;deact.classList.toggle("hidden",!a.active);react.classList.toggle("hidden",!!a.active)}
+function events(rows){body.innerHTML=rows.map(x=>`<tr><td>${x.eventId??"—"}</td><td>${x.eventType??"—"}</td><td>${x.changedByUsername??x.changedByUserId??"—"}</td><td>${date(x.changedAt)}</td><td><details><summary>View</summary><pre class="event-json">${pretty(x.beforeData)}</pre></details></td><td><details><summary>View</summary><pre class="event-json">${pretty(x.afterData)}</pre></details></td></tr>`).join("");if(!rows.length)body.innerHTML='<tr><td colspan="6"><div class="empty-state">No account events found.</div></td></tr>'}
+async function refresh(){if(!id){setAlert(alertBox,"No account was selected.");return}try{const [a,e]=await Promise.all([api.getAccount(id),api.getAccountEvents(id)]);render(a);events(e)}catch(err){setAlert(alertBox,err.message||"Unable to load account details.")}}
+deact.addEventListener("click",async()=>{if(!confirm("Deactivate this account? Accounts with a balance greater than zero cannot be deactivated."))return;try{await api.deactivateAccount(id);await refresh()}catch(e){setAlert(alertBox,e.message||"Unable to deactivate account.")}});
+react.addEventListener("click",async()=>{try{await api.reactivateAccount(id);await refresh()}catch(e){setAlert(alertBox,e.message||"Unable to reactivate account.")}});
+refresh();
