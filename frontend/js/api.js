@@ -19,14 +19,25 @@ function jsonHeaders() {
   return { "Content-Type": "application/json" };
 }
 
-async function request(path, options = {}) {
+export async function request(path, options = {}) {
+  const headers = { ...jsonHeaders(), ...(options.headers || {}) };
+  const method = (options.method || "GET").toUpperCase();
+  const pathname = new URL(path, API_BASE_URL).pathname;
+  const accountPath = pathname === "/api/accounts" || pathname.startsWith("/api/accounts/");
+  if (accountPath && !["GET", "HEAD", "OPTIONS", "TRACE"].includes(method)) {
+    // Fresh credentialed bootstrap handles token rotation and separate frontend/API origins.
+    // Do not cache tokens or automatically replay a failed write.
+    const csrf = await request("/api/auth/csrf", { cache: "no-store" });
+    if (!csrf || typeof csrf.token !== "string" || !csrf.token ||
+        typeof csrf.headerName !== "string" || !csrf.headerName) {
+      throw new Error("Unable to prepare the account request. Please try again.");
+    }
+    headers[csrf.headerName] = csrf.token;
+  }
   const response = await fetch(`${API_BASE_URL}${path}`, {
     ...options,
     credentials: "include",
-    headers: {
-      ...jsonHeaders(),
-      ...(options.headers || {})
-    }
+    headers
   });
 
   if (!response.ok) {

@@ -4,6 +4,28 @@ BigBuckz is a secure, role-based accounting web application being developed for 
 
 Sprint 1 covers authentication, user administration, account requests, password recovery, account status/suspension, reporting, email workflows, and role-based access for Administrators, Managers, and Accountants.
 
+## Sprint 2 status
+
+The current Sprint 2 work adds Chart of Accounts backend validation, category prefixes
+(Asset 1, Liability 2, Equity 3, Revenue 4, Expense 5), search/filtering, current-session
+role/status checks, account-only CSRF protection, readable errors, and verified PostgreSQL
+audit triggers. No fixed account-number digit count or universal 50-point rule is imposed;
+the initial manually entered accounts must be spaced by 50.
+
+Latest recorded local verification (2026-10-17): **225 backend tests passed** on Java 21
+with disposable PostgreSQL, plus **21 frontend transport tests**. These results do not
+establish hosted deployment, browser acceptance, or completed account-to-ledger navigation.
+The checked-out frontend has no Chart of Accounts screen or ledger route yet.
+
+The team manually enters the 22 required accounts; no automatic provisioning is required.
+Account-click navigation to the selected account's ledger is required; journal entries,
+posting, and transaction processing are outside this sprint. Jay owns UI/routing, Phoenix
+owns navigation data/final integration, Jaymin supports backend rules, and Ananya owns
+team acceptance evidence.
+
+- [Account API and CSRF contract](docs/sprint-2-account-api.md)
+- [Isolated backend verification](tests/README.md)
+
 ## Team
 
 - Phoenix Kearse — Team Lead, Database Design & Project Coordination
@@ -102,13 +124,11 @@ The frontend automatically detects localhost. When opened on localhost it calls 
 
 ## Local Setup
 
-### 1. Pull the latest main branch
+### 1. Start from the team baseline
 
-```powershell
-cd C:\Users\<your-user>\BigBuckz
-git checkout main
-git pull origin main
-```
+For a fresh checkout, follow the team's branch workflow. When resuming saved Sprint 2
+work, check `git status` and preserve your saved work before switching branches or pulling;
+keep existing uncommitted work on its feature branch.
 
 ### 2. Configure backend environment variables
 
@@ -160,6 +180,10 @@ To run the test suite:
 ```powershell
 .\mvnw.cmd clean test
 ```
+
+The ordinary suite skips the optional PostgreSQL cases; it does not verify database
+triggers. Follow the [test instructions](tests/README.md) to reproduce
+the complete 225-case run against a disposable local database, without shared credentials.
 
 A successful build ends with:
 
@@ -389,7 +413,8 @@ Required workflow:
 1. Pull the latest `main`.
 2. Create a dedicated feature/fix branch.
 3. Run the backend and frontend locally.
-4. Test the feature end to end against the shared Supabase database.
+4. Run isolated tests first. Coordinate any shared Supabase writes and fixture lifecycle
+   with the user/database owner; do not run migrations or destructive cleanup unapproved.
 5. Run the Maven test suite.
 6. Bring the newest `main` into the branch and retest.
 7. Push the branch and open a pull request.
