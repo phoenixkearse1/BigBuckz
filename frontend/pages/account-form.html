@@ -83,6 +83,13 @@
                 <div class="small muted" id="accountNumberHint">Choose a category to see the allowed number range.</div>
               </div>
 
+              <div class="field">
+                <label for="displayOrder">Report Display Order <span class="required">*</span></label>
+                <input class="input" id="displayOrder" name="displayOrder" type="number" min="1" step="1" required
+                       placeholder="Example: 1">
+                <div class="small muted">Controls where this account appears relative to other accounts in reports.</div>
+              </div>
+
               <div class="field span-2">
                 <label for="accountDescription">Account Description <span class="required">*</span></label>
                 <textarea class="textarea" id="accountDescription" name="accountDescription" maxlength="1000" required
@@ -143,7 +150,7 @@
 
           <details class="account-advanced">
             <summary>Advanced accounting & report settings</summary>
-            <p class="section-help">These fields are required by the project, but most users will leave the transaction totals at zero when first creating an account.</p>
+            <p class="section-help">These accounting totals are required by the project, but most users will leave them at zero when first creating an account. Comments are optional.</p>
 
             <div class="form-grid">
               <div class="field">
@@ -156,13 +163,6 @@
                 <label for="credit">Credit Total</label>
                 <input class="input" id="credit" name="credit" type="number" min="0" step="0.01" value="0.00">
                 <div class="small muted">Accumulated credit amount. Usually 0.00 when creating a new account.</div>
-              </div>
-
-              <div class="field">
-                <label for="displayOrder">Report Display Order <span class="required">*</span></label>
-                <input class="input" id="displayOrder" name="displayOrder" type="number" min="1" step="1" required
-                       placeholder="Example: 1">
-                <div class="small muted">Controls where this account appears relative to other accounts in reports.</div>
               </div>
 
               <div class="field span-2">

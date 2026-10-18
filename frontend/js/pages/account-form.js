@@ -118,12 +118,11 @@ categorySelect.addEventListener("change", async () => {
   }
 });
 
-// On account creation, current balance starts at the opening balance.
-// On edit, current balance is preserved as returned by the backend.
+// Sprint 2 account maintenance: keep current balance aligned with the opening
+// balance when the opening balance is manually changed. Sprint 3 ledger posting
+// can replace this behavior once balances are transaction-driven.
 initialBalanceInput?.addEventListener("input", () => {
-  if (!editing) {
-    balanceInput.value = initialBalanceInput.value || "0.00";
-  }
+  balanceInput.value = initialBalanceInput.value || "0.00";
 });
 
 const optionalText = value => String(value ?? "").trim() || null;
@@ -179,7 +178,7 @@ function fill(account) {
     if (form[key]) form[key].value = account[key] ?? "";
   }
 
-  balanceHelp.textContent = "Current balance is shown for reference while editing this account.";
+  balanceHelp.textContent = "For Sprint 2 account maintenance, changing the opening balance also updates the current balance.";
   advancedSection.open = true;
 }
 

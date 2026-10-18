@@ -19,3 +19,45 @@
 
 @media(max-width:1100px){.account-filter-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:700px){.account-filter-grid,.account-detail-grid{grid-template-columns:1fr}.account-detail-grid .span-2{grid-column:span 1}}
+
+
+.event-data {
+  min-width: 250px;
+  display: grid;
+  gap: .35rem;
+  padding: .65rem 0;
+}
+.event-field {
+  display: grid;
+  grid-template-columns: minmax(120px, .8fr) minmax(140px, 1.2fr);
+  gap: .75rem;
+  padding: .3rem 0;
+  border-bottom: 1px solid var(--border);
+}
+.event-field:last-child {
+  border-bottom: 0;
+}
+.account-ledger-link {
+  color: inherit;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+.ledger-account-summary {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 1rem;
+}
+.ledger-account-summary > div {
+  display: grid;
+  gap: .3rem;
+}
+.ledger-heading {
+  margin-bottom: .75rem;
+}
+
+@media (max-width: 700px) {
+  .event-field,
+  .ledger-account-summary {
+    grid-template-columns: 1fr;
+  }
+}

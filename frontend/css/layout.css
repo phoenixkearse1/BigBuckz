@@ -128,3 +128,57 @@
     display: none;
   }
 }
+
+
+/* Sprint 2 shared navigation / compliance helpers */
+.brand {
+  display: flex;
+  align-items: center;
+  gap: .55rem;
+  font-weight: 700;
+}
+.brand-mark {
+  display: inline-flex;
+  align-items: center;
+  width: 34px;
+  color: white;
+}
+.brand-mark svg {
+  display: block;
+  width: 34px;
+  height: 22px;
+}
+
+
+
+/* Sprint 2 top-bar placement: calendar left, Help beside user on the right */
+.sprint2-top-calendar {
+  display: flex;
+  align-items: center;
+  margin-right: auto;
+}
+
+.top-calendar {
+  width: 142px;
+  min-height: 34px;
+  border: 1px solid var(--border);
+  border-radius: 7px;
+  background: white;
+  padding: .35rem .5rem;
+  font: inherit;
+}
+
+
+@media (max-width: 650px) {
+  .top-calendar {
+    width: 126px;
+  }
+}
+
+
+
+
+/* Help now lives with the lower-left navigation, above Sign Out. */
+.sidebar-bottom [data-help-open] {
+  margin-bottom: .25rem;
+}
