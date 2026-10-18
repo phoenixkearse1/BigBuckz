@@ -4,7 +4,19 @@ param(
     [string]$Password = $env:BIGBUCKZ_TEST_ADMIN_PASSWORD
 )
 
+# Writes records: use only an explicitly approved isolated target and fixture lifecycle.
+# Revisit the number fixture after the required digit count/allocation policy is confirmed.
 $ErrorActionPreference = "Stop"
+
+function Get-AccountCsrfHeaders {
+    $csrf = Invoke-RestMethod -Method Get -Uri "$BaseUrl/api/auth/csrf" -WebSession $BigBuckzSession
+    if ([string]::IsNullOrWhiteSpace([string]$csrf.token) -or [string]::IsNullOrWhiteSpace([string]$csrf.headerName)) {
+        throw "Unable to prepare the account request: CSRF bootstrap returned no token/header."
+    }
+    $headers = @{}
+    $headers[[string]$csrf.headerName] = [string]$csrf.token
+    return $headers
+}
 
 if ([string]::IsNullOrWhiteSpace($Username) -or [string]::IsNullOrWhiteSpace($Password)) {
     throw "Set BIGBUCKZ_TEST_ADMIN_USERNAME and BIGBUCKZ_TEST_ADMIN_PASSWORD, or pass -Username and -Password."
@@ -65,7 +77,7 @@ $accountId = $null
 
 try {
     Write-Host "4. Creating temporary account $testNumber..."
-    $created = Invoke-RestMethod -Method Post -Uri "$BaseUrl/api/accounts" -ContentType "application/json" -Body $body -WebSession $BigBuckzSession
+    $created = Invoke-RestMethod -Method Post -Uri "$BaseUrl/api/accounts" -ContentType "application/json" -Body $body -WebSession $BigBuckzSession -Headers (Get-AccountCsrfHeaders)
 
     $accountId = $created.accountId
 
@@ -93,7 +105,7 @@ try {
     $updateObject.comment = "Smoke test update confirmed"
     $updateBody = $updateObject | ConvertTo-Json
 
-    $updated = Invoke-RestMethod -Method Put -Uri "$BaseUrl/api/accounts/$accountId" -ContentType "application/json" -Body $updateBody -WebSession $BigBuckzSession
+    $updated = Invoke-RestMethod -Method Put -Uri "$BaseUrl/api/accounts/$accountId" -ContentType "application/json" -Body $updateBody -WebSession $BigBuckzSession -Headers (Get-AccountCsrfHeaders)
 
     Write-Host "8. Checking event history..."
     $events = Invoke-RestMethod -Method Get -Uri "$BaseUrl/api/accounts/$accountId/events" -WebSession $BigBuckzSession
@@ -109,14 +121,14 @@ try {
     }
 
     Write-Host "9. Deactivating zero-balance account..."
-    $deactivated = Invoke-RestMethod -Method Put -Uri "$BaseUrl/api/accounts/$accountId/deactivate" -WebSession $BigBuckzSession
+    $deactivated = Invoke-RestMethod -Method Put -Uri "$BaseUrl/api/accounts/$accountId/deactivate" -WebSession $BigBuckzSession -Headers (Get-AccountCsrfHeaders)
 
     if ($deactivated.active -ne $false) {
         throw "Account did not deactivate."
     }
 
     Write-Host "10. Reactivating account..."
-    $reactivated = Invoke-RestMethod -Method Put -Uri "$BaseUrl/api/accounts/$accountId/reactivate" -WebSession $BigBuckzSession
+    $reactivated = Invoke-RestMethod -Method Put -Uri "$BaseUrl/api/accounts/$accountId/reactivate" -WebSession $BigBuckzSession -Headers (Get-AccountCsrfHeaders)
 
     if ($reactivated.active -ne $true) {
         throw "Account did not reactivate."
@@ -127,7 +139,7 @@ try {
     Write-Host "Temporary account ID: $accountId"
     Write-Host ""
     Write-Host "IMPORTANT: The API intentionally has no DELETE endpoint."
-    Write-Host "Clean up the temporary account and event rows in Supabase after testing."
+    Write-Host "Follow the approved isolated test-database fixture lifecycle; do not delete shared data."
 }
 catch {
     Write-Host ""

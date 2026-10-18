@@ -9,6 +9,14 @@ import org.springframework.security.config.Customizer;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.annotation.web.configuration.EnableWebSecurity;
 import org.springframework.security.web.SecurityFilterChain;
+import org.springframework.security.web.access.AccessDeniedHandlerImpl;
+import org.springframework.security.web.csrf.CsrfException;
+import org.springframework.security.web.csrf.CsrfFilter;
+import org.springframework.security.web.csrf.CsrfTokenRepository;
+import org.springframework.security.web.csrf.HttpSessionCsrfTokenRepository;
+import org.springframework.security.web.servlet.util.matcher.PathPatternRequestMatcher;
+import org.springframework.security.web.util.matcher.AndRequestMatcher;
+import org.springframework.security.web.util.matcher.OrRequestMatcher;
 import org.springframework.security.web.authentication.UsernamePasswordAuthenticationFilter;
 import org.springframework.web.cors.CorsConfiguration;
 import org.springframework.web.cors.CorsConfigurationSource;
@@ -37,16 +45,36 @@ public class SecurityConfig {
 
     @Bean
     public SecurityFilterChain securityFilterChain(
-        HttpSecurity http
+        HttpSecurity http,
+        CsrfTokenRepository csrfTokenRepository
     ) throws Exception {
 
         http
             .cors(Customizer.withDefaults())
-            .csrf(csrf -> csrf.disable())
+            .csrf(csrf -> csrf
+                .csrfTokenRepository(csrfTokenRepository)
+                .requireCsrfProtectionMatcher(new AndRequestMatcher(
+                    CsrfFilter.DEFAULT_CSRF_MATCHER,
+                    new OrRequestMatcher(
+                        PathPatternRequestMatcher.pathPattern("/api/accounts"),
+                        PathPatternRequestMatcher.pathPattern("/api/accounts/**")
+                    )
+                ))
+            )
+            .exceptionHandling(exceptions -> exceptions.accessDeniedHandler((request, response, denied) -> {
+                if (denied instanceof CsrfException) {
+                    response.setStatus(403);
+                    response.setContentType("application/json");
+                    response.getWriter().write("{\"error\":\"Unable to verify this account request. Refresh the page and try again.\"}");
+                } else {
+                    new AccessDeniedHandlerImpl().handle(request, response, denied);
+                }
+            }))
 
             .authorizeHttpRequests(auth -> auth
 
                 .requestMatchers(
+                    "/api/auth/csrf",
                     "/api/auth/login",
                     "/api/auth/forgot-password",
                     "/api/auth/verify-security-answers",
@@ -90,6 +118,11 @@ public class SecurityConfig {
             );
 
         return http.build();
+    }
+
+    @Bean
+    public CsrfTokenRepository csrfTokenRepository() {
+        return new HttpSessionCsrfTokenRepository();
     }
 
     @Bean

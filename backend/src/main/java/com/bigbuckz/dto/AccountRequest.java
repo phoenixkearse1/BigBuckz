@@ -1,10 +1,13 @@
 package com.bigbuckz.dto;
 
+import tools.jackson.databind.annotation.JsonDeserialize;
+
 import java.math.BigDecimal;
 
 public class AccountRequest {
 
     private String accountName;
+    @JsonDeserialize(using = AccountNumberDeserializer.class)
     private Integer accountNumber;
     private String accountDescription;
     private String normalSide;
