@@ -3,10 +3,14 @@ package com.bigbuckz.service;
 import com.bigbuckz.dto.AccountEventResponse;
 import com.bigbuckz.dto.AccountRequest;
 import com.bigbuckz.dto.AccountResponse;
+import com.bigbuckz.exception.AccountOperationException;
 import com.bigbuckz.model.User;
 import com.bigbuckz.repository.UserRepository;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.dao.DataAccessException;
 import org.springframework.jdbc.core.JdbcTemplate;
+import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -15,10 +19,13 @@ import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 
 @Service
 public class AccountService {
+
+    private static final Logger logger = LoggerFactory.getLogger(AccountService.class);
 
     private final JdbcTemplate jdbcTemplate;
     private final UserRepository userRepository;
@@ -89,7 +96,12 @@ public class AccountService {
             params.add(maxBalance);
         }
 
-        sql.append("ORDER BY v.display_order, v.account_number");
+        sql.append("""
+            ORDER BY CASE v.category
+                WHEN 'Asset' THEN 1 WHEN 'Liability' THEN 2 WHEN 'Equity' THEN 3
+                WHEN 'Revenue' THEN 4 WHEN 'Expense' THEN 5 ELSE 6 END,
+                v.display_order, v.account_number
+            """);
 
         return jdbcTemplate.query(
             sql.toString(),
@@ -115,7 +127,7 @@ public class AccountService {
         );
 
         if (rows.isEmpty()) {
-            throw new IllegalArgumentException("Account not found.");
+            throw new AccountOperationException(HttpStatus.NOT_FOUND, "Account not found.");
         }
 
         return rows.getFirst();
@@ -214,6 +226,8 @@ public class AccountService {
                 request.getSubcategoryId()
             );
 
+        validateAccountPrefix(request.getAccountNumber(), defaults.category());
+
         String normalSide = normalizeNormalSide(
             request.getNormalSide(),
             defaults.normalSide()
@@ -301,6 +315,8 @@ public class AccountService {
                 request.getSubcategoryId()
             );
 
+        validateAccountPrefix(request.getAccountNumber(), defaults.category());
+
         String normalSide = normalizeNormalSide(
             request.getNormalSide(),
             defaults.normalSide()
@@ -364,7 +380,7 @@ public class AccountService {
             );
 
             if (updated == 0) {
-                throw new IllegalArgumentException("Account not found.");
+                throw new AccountOperationException(HttpStatus.NOT_FOUND, "Account not found.");
             }
 
             return getAccountById(id);
@@ -395,7 +411,7 @@ public class AccountService {
             );
 
             if (updated == 0) {
-                throw new IllegalArgumentException("Account not found.");
+                throw new AccountOperationException(HttpStatus.NOT_FOUND, "Account not found.");
             }
 
             return getAccountById(id);
@@ -426,7 +442,7 @@ public class AccountService {
             );
 
             if (updated == 0) {
-                throw new IllegalArgumentException("Account not found.");
+                throw new AccountOperationException(HttpStatus.NOT_FOUND, "Account not found.");
             }
 
             return getAccountById(id);
@@ -451,6 +467,7 @@ public class AccountService {
         List<CategoryDefaults> rows = jdbcTemplate.query(
             """
             SELECT
+                c.category_name,
                 c.default_normal_side,
                 c.default_statement
             FROM account_categories c
@@ -460,6 +477,7 @@ public class AccountService {
               AND s.id = ?
             """,
             (rs, rowNum) -> new CategoryDefaults(
+                rs.getString("category_name"),
                 rs.getString("default_normal_side"),
                 rs.getString("default_statement")
             ),
@@ -474,6 +492,22 @@ public class AccountService {
         }
 
         return rows.getFirst();
+    }
+
+    private void validateAccountPrefix(Integer number, String category) {
+        String prefix = switch (category) {
+            case "Asset" -> "1";
+            case "Liability" -> "2";
+            case "Equity" -> "3";
+            case "Revenue" -> "4";
+            case "Expense" -> "5";
+            default -> throw new IllegalArgumentException("Unsupported account category.");
+        };
+        if (!number.toString().startsWith(prefix)) {
+            throw new IllegalArgumentException(
+                "Account number must start with " + prefix + " for " + category + " accounts."
+            );
+        }
     }
 
     private void validateRequest(AccountRequest request) {
@@ -518,6 +552,14 @@ public class AccountService {
             );
         }
 
+        validateLength(request.getAccountName(), 150, "Account name");
+        validateLength(request.getAccountDescription(), 1000, "Account description");
+        validateLength(request.getComment(), 2000, "Comment");
+        validateMoney(request.getInitialBalance(), "Initial balance");
+        validateMoney(request.getDebit(), "Debit");
+        validateMoney(request.getCredit(), "Credit");
+        validateMoney(request.getBalance(), "Balance");
+
         if (request.getDebit() != null &&
             request.getDebit().signum() < 0) {
             throw new IllegalArgumentException(
@@ -529,6 +571,31 @@ public class AccountService {
             request.getCredit().signum() < 0) {
             throw new IllegalArgumentException(
                 "Credit cannot be negative."
+            );
+        }
+    }
+
+    private void validateLength(String value, int maxLength, String field) {
+        if (value != null) {
+            String trimmed = value.trim();
+            if (trimmed.codePointCount(0, trimmed.length()) > maxLength) {
+                throw new IllegalArgumentException(field + " must be at most " + maxLength + " characters.");
+            }
+        }
+    }
+
+    private void validateMoney(BigDecimal value, String field) {
+        if (value == null) {
+            return;
+        }
+        if (value.stripTrailingZeros().scale() > 2) {
+            throw new IllegalArgumentException(
+                field + " must have at most two decimal places."
+            );
+        }
+        if (value.abs().compareTo(new BigDecimal("9999999999999.99")) > 0) {
+            throw new IllegalArgumentException(
+                field + " exceeds the supported monetary range."
             );
         }
     }
@@ -548,7 +615,7 @@ public class AccountService {
             );
         }
 
-        value = value.trim().toUpperCase();
+        value = value.trim().toUpperCase(Locale.ROOT);
 
         if (!value.equals("DEBIT") &&
             !value.equals("CREDIT")) {
@@ -575,7 +642,9 @@ public class AccountService {
             );
         }
 
-        return value.trim().toUpperCase();
+        value = value.trim().toUpperCase(Locale.ROOT);
+        validateLength(value, 10, "Statement");
+        return value;
     }
 
     private BigDecimal moneyOrZero(BigDecimal value) {
@@ -590,7 +659,7 @@ public class AccountService {
             : value.trim();
     }
 
-    private IllegalArgumentException translateDatabaseException(
+    private RuntimeException translateDatabaseException(
         DataAccessException ex
     ) {
         String message =
@@ -598,23 +667,17 @@ public class AccountService {
                 ? ex.getMessage()
                 : ex.getMostSpecificCause().getMessage();
 
-        if (message == null) {
-            return new IllegalArgumentException(
-                "Unable to save the account."
-            );
-        }
-
-        String lower = message.toLowerCase();
+        String lower = message == null ? "" : message.toLowerCase(Locale.ROOT);
 
         if (lower.contains("uq_accounts_account_number")) {
-            return new IllegalArgumentException(
-                "An account with this account number already exists."
+            return new AccountOperationException(
+                HttpStatus.CONFLICT, "An account with this account number already exists."
             );
         }
 
         if (lower.contains("uq_accounts_name_ci")) {
-            return new IllegalArgumentException(
-                "An account with this account name already exists."
+            return new AccountOperationException(
+                HttpStatus.CONFLICT, "An account with this account name already exists."
             );
         }
 
@@ -632,9 +695,8 @@ public class AccountService {
             );
         }
 
-        return new IllegalArgumentException(
-            "Unable to save the account: " + message
-        );
+        logger.error("Account save failed ({})", ex.getClass().getSimpleName());
+        return new AccountOperationException(HttpStatus.INTERNAL_SERVER_ERROR, "Unable to save the account.", ex);
     }
 
     private AccountResponse mapAccount(
@@ -693,6 +755,7 @@ public class AccountService {
     }
 
     private record CategoryDefaults(
+        String category,
         String normalSide,
         String statement
     ) {

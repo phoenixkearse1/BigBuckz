@@ -2,7 +2,8 @@
 
 Java 21 / Spring Boot backend for BigBuckz.
 
-The backend provides the REST API, authentication and authorization, user administration, account requests, password recovery, password-expiration logic, reporting, email integration, audit persistence, and Supabase Storage support.
+The backend provides the Chart of Accounts API, account validation/search/filtering, and
+the existing REST API, authentication and authorization, user administration, account requests, password recovery, password-expiration logic, reporting, email integration, audit persistence, and Supabase Storage support.
 
 ## Runtime URLs
 
@@ -165,3 +166,40 @@ The Docker build:
 - CORS allows only configured frontend origins.
 - Secrets are supplied through environment variables.
 - Supabase service-role credentials must never be exposed to frontend JavaScript.
+
+## Sprint 2 account backend
+
+See the [account API contract](../docs/sprint-2-account-api.md) for routes, DTOs,
+full-update defaults, and errors: validation 400, missing account 404, duplicates 409,
+unexpected persistence failure 500. ADMIN writes; ADMIN/MANAGER/ACCOUNTANT read.
+
+- Account numbers are positive whole numbers with category prefixes 1–5. Decimal,
+  exponent and alphanumeric inputs are rejected; compatible digit-only strings remain
+  supported. No fixed digit count or universal modulo-50 restriction is imposed.
+- Monetary values use exact decimal validation: values requiring rounding beyond two
+  places or exceeding NUMERIC(15,2) fail; exact trailing zeros such as `1.230` are allowed.
+  Commas and two-decimal display formatting belong to the UI, not monetary JSON strings.
+- Account numbers and positive `displayOrder` remain independent. Lists group by category,
+  then display order and account number. Initial 50-point spacing is for team manual entry.
+- PostgreSQL triggers enforce positive-balance deactivation protection and create unique,
+  attributed before/after audit events. Reuse the triggers rather than duplicate Java logging.
+- Existing sessions are checked against current user role/status on protected requests;
+  demoted/suspended/inactive users cannot retain stale permissions.
+- Account mutations require a session-bound CSRF header. Fetch GET `/api/auth/csrf` with
+  the same cookie, then send the returned header/token. Login resets token state and
+  logout invalidates it. This rollout covers account mutations, not every Sprint 1 route.
+- Stable `accountId` and GET `/api/accounts/{id}` support the frontend navigation handoff.
+  No ledger destination or transaction endpoint is implemented here. Journal posting and
+  automatic account provisioning are not Sprint 2 tasks.
+
+## Sprint 2 verification and handoff
+
+Latest recorded Java 21/disposable PostgreSQL result: **225 passing backend cases**
+(2026-10-17), including **42 PostgreSQL cases**. Ordinary Maven tests use mocks/H2 and
+skip those 42 opt-in cases; a green ordinary run alone does not verify SQL triggers.
+Use the [test instructions](../tests/README.md) for exact commands.
+No shared database credentials, running application, or real email are needed.
+
+Coordinate remaining integration with the frontend and database/API owners.
+The frontend/ledger owners still need to verify their selected-ID route; do not add a
+ledger schema, shared-auth rewrite, or API fields without a demonstrated requirement.

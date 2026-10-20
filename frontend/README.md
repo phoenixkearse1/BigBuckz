@@ -68,3 +68,34 @@ Without those settings, login can appear successful in the UI while later admini
 Hosted email delivery uses the backend's Resend HTTPS integration. Local development can also use Resend, or the SMTP fallback when Resend is not configured.
 
 The frontend must never contain email-provider secrets or Supabase service-role credentials.
+
+## Sprint 2 account integration
+
+`js/api.js` exports `request(path, options)` with credentials included. For unsafe
+`/api/accounts` requests, it obtains fresh GET `/api/auth/csrf` data with the same session,
+sends the returned header/token, preserves the request body, and does not cache tokens
+or automatically retry mutations. Use this helper for account forms. Direct clients
+must implement the same session-bound CSRF flow. Ordinary account reads need no token.
+
+The account screens, clickable rows, and ledger destination are not present in this
+checkout. Jay owns those UI/routing features; Phoenix supports navigation data/final
+integration and Jaymin supports backend behavior. Use returned `accountId` for selection
+and GET `/api/accounts/{id}` for details; coordinate the actual destination route rather
+than assuming a ledger transactions API exists. Audit history is not a ledger view.
+
+UI requirements include independent Order entry (01/02 presentation), two-decimal money
+with comma formatting, and official group UI controls. Preserve numeric API fields;
+commas are presentation formatting. The team manually adds accounts; automatic provisioning
+and journal posting are excluded. A journalizing navigation placeholder is UI work.
+
+- [API/CSRF contract](../docs/sprint-2-account-api.md)
+- [Backend integration notes](../backend/README.md)
+
+From the repository root with Node 24:
+
+```sh
+node --test tests/frontend/account-csrf.test.mjs
+```
+
+Latest recorded helper result: **21 passed** using mocked fetch. Actual browser cookies,
+origins, account UI, and ledger routing still require team acceptance evidence.

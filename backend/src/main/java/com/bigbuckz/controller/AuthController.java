@@ -5,9 +5,11 @@ import com.bigbuckz.model.User;
 import com.bigbuckz.service.AuthenticationService;
 import com.bigbuckz.service.PasswordRecoveryService;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.web.csrf.CsrfTokenRepository;
 import org.springframework.web.bind.annotation.*;
 
 import jakarta.servlet.http.HttpServletRequest;
+import jakarta.servlet.http.HttpServletResponse;
 import jakarta.servlet.http.HttpSession;
 
 import java.util.List;
@@ -19,19 +21,23 @@ public class AuthController {
 
     private final AuthenticationService authenticationService;
     private final PasswordRecoveryService passwordRecoveryService;
+    private final CsrfTokenRepository csrfTokenRepository;
 
     public AuthController(
         AuthenticationService authenticationService,
-        PasswordRecoveryService passwordRecoveryService
+        PasswordRecoveryService passwordRecoveryService,
+        CsrfTokenRepository csrfTokenRepository
     ) {
         this.authenticationService = authenticationService;
         this.passwordRecoveryService = passwordRecoveryService;
+        this.csrfTokenRepository = csrfTokenRepository;
     }
 
     @PostMapping("/login")
     public ResponseEntity<LoginResponse> login(
         @RequestBody LoginRequest request,
         HttpServletRequest httpRequest,
+        HttpServletResponse httpResponse,
         HttpSession session
     ) {
         User user = authenticationService.authenticate(
@@ -40,6 +46,8 @@ public class AuthController {
         );
 
         httpRequest.changeSessionId();
+        // Discard the anonymous session token; account writes must use a post-login token.
+        csrfTokenRepository.saveToken(null, httpRequest, httpResponse);
 
         session.setAttribute(
             "userId",
