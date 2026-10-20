@@ -22,6 +22,14 @@ const money = value =>
     maximumFractionDigits: 2
   });
 
+const escapeHtml = value =>
+  String(value ?? "")
+    .replaceAll("&", "&amp;")
+    .replaceAll("<", "&lt;")
+    .replaceAll(">", "&gt;")
+    .replaceAll('"', "&quot;")
+    .replaceAll("'", "&#039;");
+
 const label = (item, type) =>
   type === "category"
     ? item.categoryName ?? item.category_name ?? item.name ?? item.category ?? ""
@@ -60,15 +68,15 @@ async function load() {
     body.innerHTML = rows
       .map(account => `
         <tr>
-          <td>${account.accountNumber ?? "—"}</td>
+          <td>${escapeHtml(account.accountNumber ?? "—")}</td>
           <td>
-            <a class="account-ledger-link" href="ledger.html?id=${account.accountId}">
-              ${account.accountName ?? "—"}
+            <a class="account-ledger-link" href="ledger.html?id=${encodeURIComponent(account.accountId)}">
+              ${escapeHtml(account.accountName ?? "—")}
             </a>
           </td>
-          <td>${account.category ?? "—"}</td>
-          <td>${account.subcategory ?? "—"}</td>
-          <td>${account.normalSide ?? "—"}</td>
+          <td>${escapeHtml(account.category ?? "—")}</td>
+          <td>${escapeHtml(account.subcategory ?? "—")}</td>
+          <td>${escapeHtml(account.normalSide ?? "—")}</td>
           <td>$${money(account.debit)}</td>
           <td>$${money(account.credit)}</td>
           <td>$${money(account.balance)}</td>
@@ -102,6 +110,16 @@ q.addEventListener("input", () => {
 
 [cat, sub, active, min, max].forEach(element => {
   element.addEventListener("change", load);
+});
+
+document.querySelector("#clearReportFilters")?.addEventListener("click", () => {
+  q.value = "";
+  cat.value = "";
+  sub.value = "";
+  active.value = "";
+  min.value = "";
+  max.value = "";
+  load();
 });
 
 document.querySelector("#printReport").addEventListener("click", () => {
