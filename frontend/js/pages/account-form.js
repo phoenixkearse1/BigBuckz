@@ -69,8 +69,10 @@ function updateCategoryGuidance() {
   if (start != null && end != null) {
     accountNumberHint.textContent = `${name} accounts use numbers ${start}–${end}.`;
   } else {
-    accountNumberHint.textContent =
-      "Use a positive whole-number account number. Final category numbering rules are pending professor confirmation.";
+    const prefixes = { Asset: 1, Liability: 2, Equity: 3, Revenue: 4, Expense: 5 };
+    accountNumberHint.textContent = prefixes[name]
+      ? `${name} account numbers must start with ${prefixes[name]}.`
+      : "Use an account number allowed by the selected category.";
   }
 
   const normalSide = categoryDefaultNormalSide(item);
@@ -157,6 +159,12 @@ function validateCategoryNumber() {
 
   if (Number.isFinite(start) && Number.isFinite(end) && (value < start || value > end)) {
     setAlert(alertBox, `Account number must be between ${start} and ${end} for ${name} accounts.`);
+    return false;
+  }
+
+  const prefixes = { Asset: "1", Liability: "2", Equity: "3", Revenue: "4", Expense: "5" };
+  if (prefixes[name] && !String(value).startsWith(prefixes[name])) {
+    setAlert(alertBox, `Account number must start with ${prefixes[name]} for ${name} accounts.`);
     return false;
   }
 
