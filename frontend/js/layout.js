@@ -166,6 +166,13 @@ export function initializeLayout(activePage = "") {
     helpLink.setAttribute("data-help-open", "");
     helpLink.innerHTML = "❔ Help";
     helpLink.title = "Open Big Buckz help";
+    
+    helpLink.addEventListener("click", () => {
+    const helpDialog = document.querySelector(".help-dialog");
+    if (helpDialog) {
+      helpDialog.showModal();
+    }
+});
 
     const signOut = sidebarBottom.querySelector("[data-logout]");
     if (signOut) {
