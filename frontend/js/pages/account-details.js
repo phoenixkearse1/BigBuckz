@@ -108,6 +108,13 @@ function render(account) {
   set("#detailBalance", money(account.balance));
   set("#detailDisplayOrder", account.displayOrder);
   set("#detailStatus", account.active ? "ACTIVE" : "INACTIVE");
+  set("#detailDateAdded", date(account.dateAdded));
+  set(
+    "#detailCreatedBy",
+    account.createdByUsername
+      ? `${account.createdByUsername} (User ID ${account.createdByUserId ?? "—"})`
+      : `User ID ${account.createdByUserId ?? "—"}`
+  );
   set("#detailDescription", account.accountDescription || "—");
   set("#detailComment", account.comment || "—");
 
