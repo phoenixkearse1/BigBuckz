@@ -155,7 +155,6 @@
 .sprint2-top-calendar {
   display: flex;
   align-items: center;
-  margin-right: auto;
 }
 
 .top-calendar {
@@ -181,4 +180,38 @@
 /* Help now lives with the lower-left navigation, above Sign Out. */
 .sidebar-bottom [data-help-open] {
   margin-bottom: .25rem;
+}
+
+
+.sprint2-top-identity {
+  font-size: .82rem;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.sprint2-service-nav {
+  display: flex;
+  align-items: center;
+  gap: .45rem;
+  margin-left: auto;
+}
+
+.sprint2-service-nav .btn {
+  white-space: nowrap;
+}
+
+.user-menu {
+  margin-left: 0;
+}
+
+@media (max-width: 1050px) {
+  .sprint2-service-nav {
+    display: none;
+  }
+}
+
+@media (max-width: 720px) {
+  .sprint2-top-identity {
+    display: none;
+  }
 }
