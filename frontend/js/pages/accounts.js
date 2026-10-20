@@ -29,6 +29,14 @@ const money = value =>
     maximumFractionDigits: 2
   });
 
+const escapeHtml = value =>
+  String(value ?? "")
+    .replaceAll("&", "&amp;")
+    .replaceAll("<", "&lt;")
+    .replaceAll(">", "&gt;")
+    .replaceAll('"', "&quot;")
+    .replaceAll("'", "&#039;");
+
 const label = (item, type) =>
   type === "category"
     ? item.categoryName ?? item.category_name ?? item.name ?? item.category ?? ""
@@ -67,16 +75,16 @@ async function load() {
     tbody.innerHTML = rows
       .map(account => `
         <tr class="account-row" data-id="${account.accountId}">
-          <td>${account.accountNumber ?? "—"}</td>
+          <td>${escapeHtml(account.accountNumber ?? "—")}</td>
           <td>
-            <a class="account-ledger-link" href="ledger.html?id=${account.accountId}">
-              <strong>${account.accountName ?? "—"}</strong>
+            <a class="account-ledger-link" href="ledger.html?id=${encodeURIComponent(account.accountId)}">
+              <strong>${escapeHtml(account.accountName ?? "—")}</strong>
             </a>
-            <div class="small muted">${account.accountDescription ?? ""}</div>
+            <div class="small muted">${escapeHtml(account.accountDescription ?? "")}</div>
           </td>
-          <td>${account.category ?? "—"}</td>
-          <td>${account.subcategory ?? "—"}</td>
-          <td>${account.normalSide ?? "—"}</td>
+          <td>${escapeHtml(account.category ?? "—")}</td>
+          <td>${escapeHtml(account.subcategory ?? "—")}</td>
+          <td>${escapeHtml(account.normalSide ?? "—")}</td>
           <td>$${money(account.balance)}</td>
           <td>
             <span class="badge ${account.active ? "badge-active" : "badge-inactive"}">
@@ -88,10 +96,10 @@ async function load() {
               ? `
                 <td>
                   <div class="actions">
-                    <a class="btn btn-edit btn-sm" href="account-form.html?id=${account.accountId}">
+                    <a class="btn btn-edit btn-sm" href="account-form.html?id=${encodeURIComponent(account.accountId)}">
                       Edit
                     </a>
-                    <a class="btn btn-secondary btn-sm" href="account-details.html?id=${account.accountId}">
+                    <a class="btn btn-secondary btn-sm" href="account-details.html?id=${encodeURIComponent(account.accountId)}">
                       Details
                     </a>
                   </div>
