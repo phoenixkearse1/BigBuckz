@@ -87,6 +87,29 @@ export function initializeLayout(activePage = "") {
       topbar.prepend(calendarWrap);
     }
 
+    // Sprint 2 explicitly requires the logged-in user's name at the top left.
+    const identity = document.createElement("div");
+    identity.className = "sprint2-top-identity";
+    identity.textContent = user
+      ? `${user.firstName || ""} ${user.lastName || ""}`.trim() || user.username
+      : "User";
+    calendarWrap.insertAdjacentElement("afterend", identity);
+
+    // Sprint 2 also requires quick buttons to other services at the top of each page.
+    const serviceNav = document.createElement("nav");
+    serviceNav.className = "sprint2-service-nav";
+    serviceNav.setAttribute("aria-label", "Software services");
+    serviceNav.innerHTML = `
+      <a class="btn btn-secondary btn-sm" href="accounts.html">Chart of Accounts</a>
+      <a class="btn btn-secondary btn-sm" href="journal-entry.html">Journalizing</a>
+    `;
+    const userMenu = topbar.querySelector(".user-menu");
+    if (userMenu) {
+      userMenu.insertAdjacentElement("beforebegin", serviceNav);
+    } else {
+      topbar.append(serviceNav);
+    }
+
     const helpDialog = document.createElement("dialog");
     helpDialog.className = "help-dialog";
     helpDialog.innerHTML = `
