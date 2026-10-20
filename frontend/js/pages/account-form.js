@@ -69,10 +69,8 @@ function updateCategoryGuidance() {
   if (start != null && end != null) {
     accountNumberHint.textContent = `${name} accounts use numbers ${start}–${end}.`;
   } else {
-    const prefixes = { Asset: 1, Liability: 2, Equity: 3, Revenue: 4, Expense: 5 };
-    accountNumberHint.textContent = prefixes[name]
-      ? `${name} account numbers must start with ${prefixes[name]}.`
-      : "Use an account number allowed by the selected category.";
+    accountNumberHint.textContent =
+      "Use a positive whole-number account number. Final category numbering rules are pending professor confirmation.";
   }
 
   const normalSide = categoryDefaultNormalSide(item);
@@ -131,7 +129,9 @@ const money = value => String(value ?? "").trim() === "" ? null : Number(value);
 function buildPayload() {
   return {
     accountName: form.accountName.value.trim(),
-    accountNumber: Number(form.accountNumber.value),
+    // Preserve the literal input so decimal/exponent/alphanumeric-like formats
+    // cannot be normalized into a valid integer before backend validation.
+    accountNumber: form.accountNumber.value.trim(),
     accountDescription: form.accountDescription.value.trim(),
     normalSide: optionalText(form.normalSide.value),
     categoryId: Number(form.categoryId.value),
@@ -157,12 +157,6 @@ function validateCategoryNumber() {
 
   if (Number.isFinite(start) && Number.isFinite(end) && (value < start || value > end)) {
     setAlert(alertBox, `Account number must be between ${start} and ${end} for ${name} accounts.`);
-    return false;
-  }
-
-  const prefixes = { Asset: "1", Liability: "2", Equity: "3", Revenue: "4", Expense: "5" };
-  if (prefixes[name] && !String(value).startsWith(prefixes[name])) {
-    setAlert(alertBox, `Account number must start with ${prefixes[name]} for ${name} accounts.`);
     return false;
   }
 
