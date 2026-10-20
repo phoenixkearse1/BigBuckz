@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Account Ledger | Big Buckz</title>
+  <link rel="stylesheet" href="../css/variables.css">
+  <link rel="stylesheet" href="../css/base.css">
+  <link rel="stylesheet" href="../css/components.css">
+  <link rel="stylesheet" href="../css/layout.css">
+  <link rel="stylesheet" href="../css/pages.css">
+  <link rel="stylesheet" href="../css/accounts.css">
+</head>
+<body>
+<div class="app-shell">
+  <aside class="sidebar">
+    <div class="brand"><span class="brand-mark">↗</span><span>Big Buckz</span></div>
+    <nav class="nav">
+      <a href="dashboard.html" data-page="dashboard">▦ Dashboard</a>
+      <a href="accounts.html" data-page="accounts">▤ Chart of Accounts</a>
+      <a href="users.html" data-page="users">♙ User Management</a>
+      <a href="pending-requests.html" data-page="requests">◫ Pending Requests</a>
+      <a href="report-users.html" data-page="reports">▥ Reports</a>
+    </nav>
+    <div class="sidebar-bottom nav">
+      <a href="javascript:void(0)" data-logout>↪ Sign Out</a>
+    </div>
+  </aside>
+
+  <div class="main-shell">
+    <header class="topbar">
+      <button class="mobile-menu-btn" data-mobile-menu>☰</button>
+      <div></div>
+      <div class="user-menu">
+        <div class="avatar" data-user-avatar>BB</div>
+        <div class="user-meta">
+          <strong data-user-name>Big Buckz</strong>
+          <span data-user-role>User</span>
+        </div>
+      </div>
+    </header>
+
+    <main class="content">
+      <div class="page-heading">
+        <div>
+          <h1>Account Ledger</h1>
+          <p class="muted">Ledger destination for the selected Chart of Accounts record.</p>
+        </div>
+        <div class="actions">
+          <a class="btn btn-secondary" href="accounts.html">Back to Accounts</a>
+          <a class="btn btn-secondary" id="detailsLink" href="#">Account Details</a>
+        </div>
+      </div>
+
+      <div id="alert" class="alert hidden"></div>
+
+      <section class="card card-pad ledger-account-summary">
+        <div>
+          <span class="small muted">Account</span>
+          <strong id="ledgerAccountName">—</strong>
+        </div>
+        <div>
+          <span class="small muted">Account Number</span>
+          <strong id="ledgerAccountNumber">—</strong>
+        </div>
+        <div>
+          <span class="small muted">Current Balance</span>
+          <strong id="ledgerAccountBalance">—</strong>
+        </div>
+      </section>
+
+      <section class="card card-pad mt-2">
+        <div class="page-heading ledger-heading">
+          <div>
+            <h2>Ledger Entries</h2>
+            <p class="muted">Journal posting and running-balance entries are implemented in Sprint 3.</p>
+          </div>
+        </div>
+
+        <div class="table-wrap">
+          <table class="table">
+            <thead>
+              <tr>
+                <th>Date</th>
+                <th>Description</th>
+                <th>Debit</th>
+                <th>Credit</th>
+                <th>Balance</th>
+                <th>PR</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td colspan="6">
+                  <div class="empty-state">
+                    No posted journal entries are available yet. This page is ready for the Sprint 3 ledger module.
+                  </div>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+    </main>
+  </div>
+</div>
+
+<script type="module" src="../js/pages/ledger.js"></script>
+</body>
+</html>

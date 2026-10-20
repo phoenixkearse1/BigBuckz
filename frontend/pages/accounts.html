@@ -1,0 +1,20 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Chart of Accounts | Big Buckz</title>
+<link rel="stylesheet" href="../css/variables.css"><link rel="stylesheet" href="../css/base.css"><link rel="stylesheet" href="../css/components.css"><link rel="stylesheet" href="../css/layout.css"><link rel="stylesheet" href="../css/pages.css"><link rel="stylesheet" href="../css/accounts.css">
+</head><body><div class="app-shell">
+<aside class="sidebar"><div class="brand"><span class="brand-mark">↗</span><span>Big Buckz</span></div><nav class="nav">
+<a href="dashboard.html" data-page="dashboard">▦ Dashboard</a><a href="accounts.html" data-page="accounts">▤ Chart of Accounts</a><a href="users.html" data-page="users">♙ User Management</a><a href="pending-requests.html" data-page="requests">◫ Pending Requests</a><a href="report-users.html" data-page="reports">▥ Reports</a>
+</nav><div class="sidebar-bottom nav"><a href="javascript:void(0)" data-logout>↪ Sign Out</a></div></aside>
+<div class="main-shell"><header class="topbar"><button class="mobile-menu-btn" data-mobile-menu>☰</button><div></div><div class="user-menu"><div class="avatar" data-user-avatar>BB</div><div class="user-meta"><strong data-user-name>Big Buckz</strong><span data-user-role>User</span></div></div></header>
+<main class="content"><div class="page-heading"><div><h1>Chart of Accounts</h1><p class="muted">Search, filter, review, and maintain company accounts.</p></div><div class="actions"><a class="btn btn-secondary" href="report-accounts.html">Account Report</a><a class="btn btn-primary admin-only" href="account-form.html">Add Account</a></div></div>
+<div id="alert" class="alert hidden"></div>
+<section class="card filter-card"><div class="account-filter-grid">
+<input class="input" id="accountSearch" placeholder="Search account name or number...">
+<select class="select" id="categoryFilter"><option value="">Category: All</option></select>
+<select class="select" id="subcategoryFilter"><option value="">Subcategory: All</option></select>
+<select class="select" id="activeFilter"><option value="">Status: All</option><option value="true">Active</option><option value="false">Inactive</option></select>
+<input class="input" id="minBalanceFilter" type="number" step="0.01" placeholder="Min balance"><input class="input" id="maxBalanceFilter" type="number" step="0.01" placeholder="Max balance">
+<button class="btn btn-secondary" id="clearFilters" type="button">Clear Filters</button></div></section>
+<section class="card"><div class="table-wrap"><table class="table"><thead><tr><th>Number</th><th>Account Name</th><th>Category</th><th>Subcategory</th><th>Normal Side</th><th>Balance</th><th>Status</th><th class="admin-only">Actions</th></tr></thead><tbody id="accountsBody"></tbody></table></div></section>
+</main></div></div><script type="module" src="../js/pages/accounts.js"></script></body></html>

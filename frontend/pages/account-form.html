@@ -1,0 +1,190 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Account Form | Big Buckz</title>
+  <link rel="stylesheet" href="../css/variables.css">
+  <link rel="stylesheet" href="../css/base.css">
+  <link rel="stylesheet" href="../css/components.css">
+  <link rel="stylesheet" href="../css/layout.css">
+  <link rel="stylesheet" href="../css/pages.css">
+  <link rel="stylesheet" href="../css/accounts.css">
+</head>
+<body>
+<div class="app-shell">
+  <aside class="sidebar">
+    <div class="brand"><span class="brand-mark">↗</span><span>Big Buckz</span></div>
+    <nav class="nav">
+      <a href="dashboard.html">▦ Dashboard</a>
+      <a href="accounts.html" class="active">▤ Chart of Accounts</a>
+      <a href="users.html">♙ User Management</a>
+      <a href="pending-requests.html">◫ Pending Requests</a>
+      <a href="report-users.html">▥ Reports</a>
+    </nav>
+    <div class="sidebar-bottom nav"><a href="javascript:void(0)" data-logout>↪ Sign Out</a></div>
+  </aside>
+
+  <div class="main-shell">
+    <header class="topbar">
+      <button class="mobile-menu-btn" data-mobile-menu>☰</button>
+      <div></div>
+      <div class="user-menu">
+        <div class="avatar" data-user-avatar>BB</div>
+        <div class="user-meta"><strong data-user-name>Big Buckz</strong><span data-user-role>User</span></div>
+      </div>
+    </header>
+
+    <main class="content">
+      <div class="page-heading">
+        <div>
+          <h1 id="formHeading">Add Account</h1>
+          <p class="muted">Set up an account for your Chart of Accounts. BigBuckz can fill in most accounting defaults for you.</p>
+        </div>
+        <a class="btn btn-secondary" href="accounts.html">Back to Accounts</a>
+      </div>
+
+      <div id="alert" class="alert hidden"></div>
+
+      <section class="card card-pad account-form-card">
+        <form id="accountForm" class="auth-form">
+
+          <fieldset class="account-form-section">
+            <legend>1. Basic account information</legend>
+            <p class="section-help">Start with what the account is and how it should be categorized.</p>
+
+            <div class="form-grid">
+              <div class="field">
+                <label for="accountName">Account Name <span class="required">*</span></label>
+                <input class="input" id="accountName" name="accountName" maxlength="150" required
+                       placeholder="Example: Business Checking">
+              </div>
+
+              <div class="field">
+                <label for="categoryId">Category <span class="required">*</span></label>
+                <select class="select" name="categoryId" id="categoryId" required>
+                  <option value="">Select category</option>
+                </select>
+                <div class="small muted">Choose the broad accounting type, such as Asset, Liability, Revenue, or Expense.</div>
+              </div>
+
+              <div class="field">
+                <label for="subcategoryId">Subcategory <span class="required">*</span></label>
+                <select class="select" name="subcategoryId" id="subcategoryId" required>
+                  <option value="">Select subcategory</option>
+                </select>
+                <div class="small muted">Narrows the account to a more specific type within the selected category.</div>
+              </div>
+
+              <div class="field">
+                <label for="accountNumber">Account Number <span class="required">*</span></label>
+                <input class="input" id="accountNumber" name="accountNumber" type="text" inputmode="numeric"
+                       pattern="[0-9]+" required aria-describedby="accountNumberHint"
+                       placeholder="Example: 1000"
+                       title="Enter digits only; decimals, letters, and exponent notation are not allowed.">
+                <div class="small muted" id="accountNumberHint">Choose a category to see the allowed number range.</div>
+              </div>
+
+              <div class="field">
+                <label for="displayOrder">Report Display Order <span class="required">*</span></label>
+                <input class="input" id="displayOrder" name="displayOrder" type="number" min="1" step="1" required
+                       placeholder="Example: 1">
+                <div class="small muted">Controls where this account appears relative to other accounts in reports.</div>
+              </div>
+
+              <div class="field span-2">
+                <label for="accountDescription">Account Description <span class="required">*</span></label>
+                <textarea class="textarea" id="accountDescription" name="accountDescription" maxlength="1000" required
+                          placeholder="Briefly explain what this account tracks."></textarea>
+              </div>
+            </div>
+          </fieldset>
+
+          <fieldset class="account-form-section">
+            <legend>2. Starting amount</legend>
+            <p class="section-help">For a new account, the opening amount and current balance start the same. Future transactions change the current balance.</p>
+
+            <div class="form-grid">
+              <div class="field">
+                <label for="initialBalance">Opening Balance</label>
+                <input class="input" id="initialBalance" name="initialBalance" type="number" step="0.01" value="0.00">
+                <div class="small muted">The amount already in this account when you begin tracking it in BigBuckz.</div>
+              </div>
+
+              <div class="field">
+                <label for="balance">Current Balance</label>
+                <input class="input readonly-input" id="balance" name="balance" type="number" step="0.01" value="0.00" readonly>
+                <div class="small muted" id="balanceHelp">For a new account, this follows the opening balance.</div>
+              </div>
+            </div>
+          </fieldset>
+
+          <fieldset class="account-form-section">
+            <legend>3. Accounting classification</legend>
+            <p class="section-help">These settings are common accounting terms, but most small-business users can leave them on Automatic.</p>
+
+            <div class="form-grid">
+              <div class="field">
+                <label for="normalSide">Normal Side (Debit or Credit)</label>
+                <select class="select" id="normalSide" name="normalSide" aria-describedby="normalSideHelp">
+                  <option value="">Automatic — based on category</option>
+                  <option value="DEBIT">Debit</option>
+                  <option value="CREDIT">Credit</option>
+                </select>
+                <div class="small muted" id="normalSideHelp">This means which side normally increases the account. BigBuckz can choose it from the category.</div>
+              </div>
+
+              <div class="field">
+                <label for="statement">Financial Statement</label>
+                <select class="select" id="statement" name="statement" aria-describedby="statementHelp">
+                  <option value="">Automatic — based on category</option>
+                  <option value="BS">Balance Sheet</option>
+                  <option value="IS">Income Statement</option>
+                  <option value="RE">Retained Earnings Statement</option>
+                </select>
+                <div class="small muted" id="statementHelp">Controls which financial statement normally includes this account.</div>
+              </div>
+
+              <div class="field span-2 automatic-summary" id="classificationDefaultHint" role="status" aria-live="polite">
+                Select a category to see its automatic accounting defaults.
+              </div>
+            </div>
+          </fieldset>
+
+          <details class="account-advanced">
+            <summary>Advanced accounting & report settings</summary>
+            <p class="section-help">These accounting totals are required by the project, but most users will leave them at zero when first creating an account. Comments are optional.</p>
+
+            <div class="form-grid">
+              <div class="field">
+                <label for="debit">Debit Total</label>
+                <input class="input" id="debit" name="debit" type="number" min="0" step="0.01" value="0.00">
+                <div class="small muted">Accumulated debit amount. Usually 0.00 when creating a new account.</div>
+              </div>
+
+              <div class="field">
+                <label for="credit">Credit Total</label>
+                <input class="input" id="credit" name="credit" type="number" min="0" step="0.01" value="0.00">
+                <div class="small muted">Accumulated credit amount. Usually 0.00 when creating a new account.</div>
+              </div>
+
+              <div class="field span-2">
+                <label for="comment">Comment</label>
+                <textarea class="textarea" id="comment" name="comment" maxlength="2000"
+                          placeholder="Optional notes about this account."></textarea>
+              </div>
+            </div>
+          </details>
+
+          <div class="toolbar mt-2">
+            <button class="btn btn-primary" type="submit" id="saveAccount">Save Account</button>
+            <button class="btn btn-secondary" type="reset">Clear</button>
+          </div>
+        </form>
+      </section>
+    </main>
+  </div>
+</div>
+<script type="module" src="../js/pages/account-form.js"></script>
+</body>
+</html>

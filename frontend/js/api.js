@@ -402,5 +402,64 @@ export const api = {
 
     await delay();
     return { success: true };
+  },
+
+  async getAccounts(filters = {}) {
+  const params = new URLSearchParams();
+
+  if (filters.q) params.set("q", filters.q);
+  if (filters.category) params.set("category", filters.category);
+  if (filters.subcategory) params.set("subcategory", filters.subcategory);
+  if (filters.active !== undefined && filters.active !== "") {
+    params.set("active", filters.active);
+  }
+  if (filters.minBalance) params.set("minBalance", filters.minBalance);
+  if (filters.maxBalance) params.set("maxBalance", filters.maxBalance);
+
+  const query = params.toString();
+  return request(`/api/accounts${query ? `?${query}` : ""}`);
+  },
+
+  async getAccount(id) {
+    return request(`/api/accounts/${id}`);
+  },
+
+  async getAccountCategories() {
+    return request("/api/accounts/categories");
+  },
+
+  async getAccountSubcategories(categoryId = null) {
+    const query = categoryId ? `?categoryId=${categoryId}` : "";
+    return request(`/api/accounts/subcategories${query}`);
+  },
+
+  async createAccount(data) {
+    return request("/api/accounts", {
+      method: "POST",
+      body: JSON.stringify(data)
+    });
+  },
+
+  async updateAccount(id, data) {
+    return request(`/api/accounts/${id}`, {
+      method: "PUT",
+      body: JSON.stringify(data)
+    });
+  },
+
+  async deactivateAccount(id) {
+    return request(`/api/accounts/${id}/deactivate`, {
+      method: "PUT"
+    });
+  },
+
+  async reactivateAccount(id) {
+    return request(`/api/accounts/${id}/reactivate`, {
+      method: "PUT"
+    });
+  },
+
+  async getAccountEvents(id) {
+    return request(`/api/accounts/${id}/events`);
   }
 };

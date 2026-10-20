@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Journalizing | Big Buckz</title>
+  <link rel="stylesheet" href="../css/variables.css">
+  <link rel="stylesheet" href="../css/base.css">
+  <link rel="stylesheet" href="../css/components.css">
+  <link rel="stylesheet" href="../css/layout.css">
+  <link rel="stylesheet" href="../css/pages.css">
+</head>
+<body>
+<div class="app-shell">
+  <aside class="sidebar">
+    <div class="brand"><span class="brand-mark">↗</span><span>Big Buckz</span></div>
+    <nav class="nav">
+      <a href="dashboard.html" data-page="dashboard">▦ Dashboard</a>
+      <a href="accounts.html" data-page="accounts">▤ Chart of Accounts</a>
+      <a href="users.html" data-page="users">♙ User Management</a>
+      <a href="pending-requests.html" data-page="requests">◫ Pending Requests</a>
+      <a href="report-users.html" data-page="reports">▥ Reports</a>
+    </nav>
+    <div class="sidebar-bottom nav">
+      <a href="javascript:void(0)" data-logout>↪ Sign Out</a>
+    </div>
+  </aside>
+
+  <div class="main-shell">
+    <header class="topbar">
+      <button class="mobile-menu-btn" data-mobile-menu>☰</button>
+      <div></div>
+      <div class="user-menu">
+        <div class="avatar" data-user-avatar>BB</div>
+        <div class="user-meta">
+          <strong data-user-name>Big Buckz</strong>
+          <span data-user-role>User</span>
+        </div>
+      </div>
+    </header>
+
+    <main class="content">
+      <div class="page-heading">
+        <div>
+          <h1>Journalizing</h1>
+          <p class="muted">Journal entry creation, approval, attachments, and posting are Sprint 3 features.</p>
+        </div>
+        <a class="btn btn-secondary" href="accounts.html">Chart of Accounts</a>
+      </div>
+
+      <section class="card card-pad">
+        <h2>Sprint 3 Module</h2>
+        <p>
+          This service shortcut is present so the Sprint 2 application exposes the journalizing service from the top navigation.
+          The full journal workflow is intentionally implemented in Sprint 3.
+        </p>
+      </section>
+    </main>
+  </div>
+</div>
+
+<script type="module">
+  import { requireSession } from "../js/auth.js";
+  import { initializeLayout } from "../js/layout.js";
+  requireSession();
+  initializeLayout("");
+</script>
+</body>
+</html>
