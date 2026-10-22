@@ -1,6 +1,9 @@
 import { test, expect } from '@playwright/test';
 import { captureStep, signIn } from '../helpers/evidence.mjs';
 
+// A write-based test must never retry automatically against shared live data.
+test.describe.configure({ retries: 0 });
+
 test('TC-COA-006 Create, validate, edit, audit, deactivate and reactivate one controlled account', async ({ page, request }, info) => {
   test.skip(process.env.BIGBUCKZ_E2E_LIVE_MUTATIONS !== 'YES', 'Live mutations require explicit manual opt-in.');
   test.setTimeout(180_000);
