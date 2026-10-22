@@ -6,10 +6,17 @@ on:
         description: 'Frontend URL (read-only workflow; production is permitted)'
         required: true
         default: 'https://bigbuckz-frontend.onrender.com'
+      run_live_lifecycle:
+        description: 'Run controlled live account lifecycle (type YES; modifies Supabase)'
+        required: false
+        default: 'NO'
   pull_request:
     paths:
       - 'tests/e2e/**'
       - '.github/workflows/sprint2-e2e-evidence.yml'
+concurrency:
+  group: sprint2-evidence-live-account
+  cancel-in-progress: false
 jobs:
   browser-evidence:
     runs-on: ubuntu-latest
@@ -18,6 +25,7 @@ jobs:
       run:
         working-directory: tests/e2e
     env:
+      BIGBUCKZ_E2E_LIVE_MUTATIONS: ${{ github.event_name == 'workflow_dispatch' && github.event.inputs.run_live_lifecycle == 'YES' && 'YES' || 'NO' }}
       BIGBUCKZ_E2E_URL: ${{ github.event.inputs.target_url || 'https://bigbuckz-frontend.onrender.com' }}
       BIGBUCKZ_E2E_ADMIN_USERNAME: ${{ secrets.BIGBUCKZ_E2E_ADMIN_USERNAME }}
       BIGBUCKZ_E2E_ADMIN_PASSWORD: ${{ secrets.BIGBUCKZ_E2E_ADMIN_PASSWORD }}
@@ -34,8 +42,11 @@ jobs:
         run: |
           npm install --no-audit --no-fund
           npx playwright install --with-deps chromium
-      - name: Run evidence tests
-        run: npx playwright test
+      - name: Run read-only evidence tests
+        run: npx playwright test --grep-invert 'TC-COA-006'
+      - name: Run controlled account lifecycle (explicit opt-in only)
+        if: github.event_name == 'workflow_dispatch' && github.event.inputs.run_live_lifecycle == 'YES'
+        run: npx playwright test --grep 'TC-COA-006'
       - name: Upload evidence and report
         if: always()
         uses: actions/upload-artifact@v4
