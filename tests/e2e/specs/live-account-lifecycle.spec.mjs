@@ -53,7 +53,7 @@ test('TC-COA-006 Create, validate, edit, audit, deactivate and reactivate one co
         (await page.locator('#accountsBody tr.account-row td:first-child').allTextContents())
           .map(n => Number(n.trim()))
       );
-      const number = [116, 117, 118, 119, 122, 123, 124, 125, 126, 127].find(n => !existingNumbers.has(n));
+      const number = existingNumbers.has(116) ? null : 116;
       if (!number) throw new Error('No reserved test number available; stopped without changing accounts.');
 
       await page.goto('/pages/account-form.html');
@@ -73,9 +73,9 @@ test('TC-COA-006 Create, validate, edit, audit, deactivate and reactivate one co
       await page.locator('#accountNumber').fill(String(number));
       await shot('Correct_asset_prefix_entered');
       await page.locator('#saveAccount').click();
-      await expect(page).toHaveURL(/account-details\\.html\\?id=/, { timeout: 30000 });
+      await expect(page).toHaveURL(/account-details\.html\?id=/, { timeout: 30000 });
       accountId = new URL(page.url()).searchParams.get('id');
-      if (!/^\\d+$/.test(accountId ?? '')) throw new Error('Created account did not return a valid account ID.');
+      if (!/^\d+$/.test(accountId ?? '')) throw new Error('Created account did not return a valid account ID.');
       active = true;
       await expect(page.locator('#detailAccountName')).toHaveText(name);
       await expect(page.locator('#detailAccountNumber')).toHaveText(String(number));
