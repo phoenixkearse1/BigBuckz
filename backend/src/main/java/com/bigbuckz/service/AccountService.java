@@ -503,6 +503,9 @@ public class AccountService {
             case "Expense" -> "5";
             default -> throw new IllegalArgumentException("Unsupported account category.");
         };
+        if (number < 100 || number > 599 || number.toString().length() != 3) {
+            throw new IllegalArgumentException("Account number must contain exactly three digits (100–599).");
+        }
         if (!number.toString().startsWith(prefix)) {
             throw new IllegalArgumentException(
                 "Account number must start with " + prefix + " for " + category + " accounts."
