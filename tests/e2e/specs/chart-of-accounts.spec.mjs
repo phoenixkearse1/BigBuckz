@@ -73,7 +73,6 @@ test('TC-COA-004 Account number must match selected category', async ({ page }, 
   await page.locator('#categoryId').selectOption({ label: 'Asset' });
   await expect(page.locator('#accountNumberHint')).toContainText('start with 1');
   await page.locator('#accountNumber').fill('250');
-  await expect(page.locator('#accountNumber')).toHaveJSProperty('validity', await page.locator('#accountNumber').evaluate(e => e.validity)); // field itself is three-digit; category rule checked below
   await screenshot(page, info, 2, 'asset_with_liability_prefix');
   // Do not submit a valid-looking account to the real backend.
   // Verify visible category guidance, and separately test the backend prefix rule in Maven.
