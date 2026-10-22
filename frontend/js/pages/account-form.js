@@ -184,7 +184,8 @@ function fill(account) {
     "initialBalance", "debit", "credit", "balance", "displayOrder",
     "statement", "comment"
   ]) {
-    if (form[key]) form[key].value = account[key] ?? "";
+    const field = form.elements.namedItem(key);
+    if (field) field.value = account[key] ?? "";
   }
 
   balanceHelp.textContent = "For Sprint 2 account maintenance, changing the opening balance also updates the current balance.";
@@ -233,6 +234,10 @@ form.addEventListener("submit", async event => {
       await loadCategories(account.categoryId);
       await loadSubcategories(account.categoryId, account.subcategoryId);
       fill(account);
+      // Select elements are populated asynchronously; explicitly retain their
+      // loaded values before allowing an existing account to be edited.
+      categorySelect.value = String(account.categoryId);
+      subcategorySelect.value = String(account.subcategoryId);
       updateCategoryGuidance();
     } else {
       await loadCategories();
