@@ -1,0 +1,11 @@
+{
+  "name": "bigbuckz-sprint2-browser-evidence",
+  "private": true,
+  "scripts": {
+    "test": "playwright test",
+    "test:report": "playwright show-report"
+  },
+  "devDependencies": {
+    "@playwright/test": "1.58.2"
+  }
+}
