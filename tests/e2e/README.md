@@ -7,6 +7,10 @@ This suite opens the **real** BigBuckz frontend in Chromium, authenticates with 
 1. In GitHub **Settings > Secrets and variables > Actions**, add repository secrets:
    - `BIGBUCKZ_E2E_ADMIN_USERNAME`
    - `BIGBUCKZ_E2E_ADMIN_PASSWORD`
+   - `BIGBUCKZ_E2E_MANAGER_USERNAME`
+   - `BIGBUCKZ_E2E_MANAGER_PASSWORD`
+   - `BIGBUCKZ_E2E_ACCOUNTANT_USERNAME`
+   - `BIGBUCKZ_E2E_ACCOUNTANT_PASSWORD`
 2. Open **Actions > Sprint 2 Browser Evidence > Run workflow**.
 3. When finished, download the `sprint2-browser-evidence` artifact from the workflow run.
 
@@ -26,3 +30,7 @@ Alternatively from `tests/e2e` run `npm install`, `npx playwright install chromi
 Initial coverage: five **read-only** Chart of Accounts acceptance flows (list and number format, search/clear, four-digit client validation, category guidance, ledger link). These do not claim complete Sprint 2 requirement coverage, or validate journal entries/solved-problem transactions. They are intended as a working screenshot-evidence foundation; remaining requirement-specific cases must be added using an isolated/staging test database seeded with disposable accounts.
 
 If tests are skipped, missing credentials or inaccessible login must be resolved; skipped tests are **not** passing evidence. Actual results only come from completed browser runs, not generated examples. Never run mutating E2E tests against shared production data.
+
+## Role coverage
+
+The suite also captures separate login, account listing, search, filter reset, and account maintenance access evidence for Administrator, Manager, and Accountant. Manager/Accountant role tests confirm create/edit links are absent and directly visiting the account creation page disables the form. Missing role credentials produce a failed test, not a successful run. These are browser UI tests; backend permission enforcement is tested separately in Maven, and a real API authorization probe should be added against an isolated environment before claiming end-to-end write-security coverage.
