@@ -71,7 +71,7 @@ function updateCategoryGuidance() {
   } else {
     const prefixes = { Asset: 1, Liability: 2, Equity: 3, Revenue: 4, Expense: 5 };
     accountNumberHint.textContent = prefixes[name]
-      ? `${name} account numbers must start with ${prefixes[name]}.`
+      ? `${name} account numbers must be exactly three digits and start with ${prefixes[name]}.`
       : "Use an account number allowed by the selected category.";
   }
 
@@ -152,6 +152,11 @@ function validateCategoryNumber() {
   const item = selectedCategory();
   if (!item) return true;
 
+  const raw = form.accountNumber.value.trim();
+  if (!/^[1-5][0-9]{2}$/.test(raw)) {
+    setAlert(alertBox, "Account number must be exactly three digits, starting with 1–5.");
+    return false;
+  }
   const value = Number(form.accountNumber.value);
   const start = Number(item.number_range_start ?? item.numberRangeStart);
   const end = Number(item.number_range_end ?? item.numberRangeEnd);
