@@ -158,11 +158,13 @@ function validateCategoryNumber() {
     return false;
   }
   const value = Number(form.accountNumber.value);
-  const start = Number(item.number_range_start ?? item.numberRangeStart);
-  const end = Number(item.number_range_end ?? item.numberRangeEnd);
+  const rawStart = item.number_range_start ?? item.numberRangeStart;
+  const rawEnd = item.number_range_end ?? item.numberRangeEnd;
+  const start = rawStart == null ? null : Number(rawStart);
+  const end = rawEnd == null ? null : Number(rawEnd);
   const name = categoryName(item);
 
-  if (Number.isFinite(start) && Number.isFinite(end) && (value < start || value > end)) {
+  if (start != null && end != null && Number.isFinite(start) && Number.isFinite(end) && (value < start || value > end)) {
     setAlert(alertBox, `Account number must be between ${start} and ${end} for ${name} accounts.`);
     return false;
   }
