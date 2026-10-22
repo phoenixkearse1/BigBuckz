@@ -42,7 +42,7 @@ class AccountServiceTest {
         AccountRequest request = new AccountRequest();
         request.setAccountName(" Cash ");
         request.setAccountDescription(" Operating cash ");
-        request.setAccountNumber(1000);
+        request.setAccountNumber(100);
         request.setCategoryId((short) 1);
         request.setSubcategoryId((short) 1);
         request.setDisplayOrder(1);
@@ -152,6 +152,29 @@ class AccountServiceTest {
         assertThat(values[11]).isEqualTo("BS");
         assertThat(values[13]).isEqualTo(7L);
         assertThat(values[14]).isEqualTo(7L);
+    }
+
+    @ParameterizedTest
+    @ValueSource(ints = {1, 99, 1000, 1234, 5999, 600})
+    void rejectsNonThreeDigitAccountNumbersBeforeWriting(int accountNumber) throws Exception {
+        stubCategory();
+        AccountRequest request = validRequest();
+        request.setAccountNumber(accountNumber);
+        assertThatThrownBy(() -> service.createAccount(request, "admin"))
+            .isInstanceOf(IllegalArgumentException.class)
+            .hasMessageContaining("exactly three digits");
+        verify(jdbc, never()).queryForObject(anyString(), eq(Long.class), any(Object[].class));
+    }
+
+    @Test
+    void rejectsWrongCategoryPrefixForThreeDigitAccount() throws Exception {
+        stubCategory();
+        AccountRequest request = validRequest();
+        request.setAccountNumber(200);
+        assertThatThrownBy(() -> service.createAccount(request, "admin"))
+            .isInstanceOf(IllegalArgumentException.class)
+            .hasMessageContaining("must start with 1");
+        verify(jdbc, never()).queryForObject(anyString(), eq(Long.class), any(Object[].class));
     }
 
     @Test
