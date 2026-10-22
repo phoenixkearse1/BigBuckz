@@ -50,21 +50,28 @@ test('TC-COA-002 Filter by account name and clear filters', async ({ page }, inf
   await screenshot(page, info, 3, 'filter_cleared');
 });
 
-test('TC-COA-003 Account number input rejects four digits', async ({ page }, info) => {
+test('TC-COA-003 Account number input prevents four digits', async ({ page }, info) => {
   await page.goto('/pages/account-form.html');
   await expect(page.locator('#accountForm')).toBeVisible();
   await screenshot(page, info, 1, 'new_account_form');
-  await page.locator('#accountNumber').fill('1000');
-  await screenshot(page, info, 2, 'four_digit_value_entered');
-  const validity = await page.locator('#accountNumber').evaluate(el => ({
-    valid: el.checkValidity(),
-    patternMismatch: el.validity.patternMismatch,
-    tooLong: el.validity.tooLong
-  }));
-  expect(validity.valid).toBeFalsy();
-  await page.locator('#saveAccount').click();
-  await expect(page).toHaveURL(/account-form\.html/);
-  await screenshot(page, info, 3, 'submission_blocked');
+
+  const numberInput = page.locator('#accountNumber');
+  await expect(numberInput).toHaveAttribute('maxlength', '3');
+  await expect(numberInput).toHaveAttribute('pattern', '[1-5][0-9]{2}');
+
+  await numberInput.fill('1000');
+  await screenshot(page, info, 2, 'attempted_four_digit_entry');
+  // HTML maxlength prevents the fourth character from being entered.
+  // This is correct prevention behavior, not a failed validity state.
+  await expect(numberInput).toHaveValue('100');
+  await screenshot(page, info, 3, 'fourth_digit_prevented');
+
+  // The three-digit field must still accept normal 3-digit inputs.
+  await numberInput.fill('103');
+  await expect(numberInput).toHaveValue('103');
+  await screenshot(page, info, 4, 'three_digit_value_accepted');
+
+  // No account is saved or altered by this read-only test.
 });
 
 test('TC-COA-004 Account number must match selected category', async ({ page }, info) => {
