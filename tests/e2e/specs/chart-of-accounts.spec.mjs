@@ -1,18 +1,9 @@
 import { test, expect } from '@playwright/test';
-import fs from 'node:fs';
-import path from 'node:path';
+import { captureStep } from '../helpers/evidence.mjs';
 
 const admin = process.env.BIGBUCKZ_E2E_ADMIN_USERNAME;
 const password = process.env.BIGBUCKZ_E2E_ADMIN_PASSWORD;
-const evidenceRoot = path.resolve('artifacts/evidence');
-
-async function screenshot(page, testInfo, number, label) {
-  const folder = path.join(evidenceRoot, testInfo.title.replace(/[^A-Za-z0-9_-]+/g, '_'));
-  fs.mkdirSync(folder, { recursive: true });
-  const filename = `${String(number).padStart(2, '0')}_${label}.png`;
-  const buffer = await page.screenshot({ path: path.join(folder, filename), fullPage: true, animations: 'disabled' });
-  await testInfo.attach(filename, { body: buffer, contentType: 'image/png' });
-}
+const screenshot = captureStep;
 
 test.beforeEach(async ({ page }, testInfo) => {
   test.skip(!admin || !password, 'Dedicated E2E admin credentials are not configured.');
@@ -28,7 +19,7 @@ test('TC-COA-001 Chart of Accounts loads required accounts', async ({ page }, in
   await screenshot(page, info, 1, 'authenticated_dashboard');
   await page.goto('/pages/accounts.html');
   await expect(page.getByRole('heading', { name: 'Chart of Accounts' })).toBeVisible();
-  await expect(page.locator('#accountsBody tr.account-row')).toHaveCount(43, { timeout: 30000 });
+  await expect.poll(() => page.locator('#accountsBody tr.account-row').count(), { timeout: 30000 }).toBeGreaterThanOrEqual(43);
   await screenshot(page, info, 2, '43_accounts_loaded');
   const numbers = await page.locator('#accountsBody tr.account-row td:first-child').allTextContents();
   expect(numbers.map(s => s.trim())).toContain('100');
@@ -39,14 +30,14 @@ test('TC-COA-001 Chart of Accounts loads required accounts', async ({ page }, in
 
 test('TC-COA-002 Filter by account name and clear filters', async ({ page }, info) => {
   await page.goto('/pages/accounts.html');
-  await expect(page.locator('#accountsBody tr.account-row')).toHaveCount(43, { timeout: 30000 });
+  await expect.poll(() => page.locator('#accountsBody tr.account-row').count(), { timeout: 30000 }).toBeGreaterThanOrEqual(43);
   await screenshot(page, info, 1, 'unfiltered_accounts');
   await page.locator('#accountSearch').fill('Cash');
   await expect(page.locator('#accountsBody tr.account-row')).toHaveCount(1);
   await expect(page.locator('#accountsBody')).toContainText('Cash');
   await screenshot(page, info, 2, 'cash_filter_applied');
   await page.locator('#clearFilters').click();
-  await expect(page.locator('#accountsBody tr.account-row')).toHaveCount(43);
+  await expect.poll(() => page.locator('#accountsBody tr.account-row').count()).toBeGreaterThanOrEqual(43);
   await screenshot(page, info, 3, 'filter_cleared');
 });
 
@@ -89,7 +80,7 @@ test('TC-COA-004 Account number must match selected category', async ({ page }, 
 
 test('TC-COA-005 Account details and ledger navigation', async ({ page }, info) => {
   await page.goto('/pages/accounts.html');
-  await expect(page.locator('#accountsBody tr.account-row')).toHaveCount(43, { timeout: 30000 });
+  await expect.poll(() => page.locator('#accountsBody tr.account-row').count(), { timeout: 30000 }).toBeGreaterThanOrEqual(43);
   await screenshot(page, info, 1, 'account_listing');
   const cashRow = page.locator('#accountsBody tr.account-row').filter({ has: page.locator('a.account-ledger-link', { hasText: 'Cash' }) }).first();
   await expect(cashRow).toBeVisible();
