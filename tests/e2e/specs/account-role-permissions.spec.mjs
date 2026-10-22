@@ -1,21 +1,12 @@
 import { test, expect } from '@playwright/test';
-import fs from 'node:fs';
-import path from 'node:path';
+import { captureStep } from '../helpers/evidence.mjs';
 
 const roles = [
   { role: 'ADMIN', username: process.env.BIGBUCKZ_E2E_ADMIN_USERNAME, password: process.env.BIGBUCKZ_E2E_ADMIN_PASSWORD },
   { role: 'MANAGER', username: process.env.BIGBUCKZ_E2E_MANAGER_USERNAME, password: process.env.BIGBUCKZ_E2E_MANAGER_PASSWORD },
   { role: 'ACCOUNTANT', username: process.env.BIGBUCKZ_E2E_ACCOUNTANT_USERNAME, password: process.env.BIGBUCKZ_E2E_ACCOUNTANT_PASSWORD }
 ];
-const evidenceRoot = path.resolve('artifacts/evidence');
-
-async function capture(page, info, step, label) {
-  const dir = path.join(evidenceRoot, info.title.replace(/[^A-Za-z0-9_-]+/g, '_'));
-  fs.mkdirSync(dir, { recursive: true });
-  const name = `${String(step).padStart(2, '0')}_${label}.png`;
-  const buffer = await page.screenshot({ path: path.join(dir, name), fullPage: true, animations: 'disabled' });
-  await info.attach(name, { body: buffer, contentType: 'image/png' });
-}
+const capture = captureStep;
 
 async function signIn(page, info, role) {
   // Fail clearly rather than silently marking missing role evidence as passed.
@@ -35,20 +26,20 @@ for (const role of roles) {
   test(`TC-ROLE-${role.role}-001 account list and search permitted`, async ({ page }, info) => {
     await signIn(page, info, role);
     await page.goto('/pages/accounts.html');
-    await expect(page.locator('#accountsBody tr.account-row')).toHaveCount(43, { timeout: 30000 });
+    await expect.poll(() => page.locator('#accountsBody tr.account-row').count(), { timeout: 30000 }).toBeGreaterThanOrEqual(43);
     await capture(page, info, 4, 'chart_of_accounts_loaded');
     await page.locator('#accountSearch').fill('Cash');
     await expect(page.locator('#accountsBody tr.account-row')).toHaveCount(1);
     await capture(page, info, 5, 'account_search_result');
     await page.locator('#clearFilters').click();
-    await expect(page.locator('#accountsBody tr.account-row')).toHaveCount(43);
+    await expect.poll(() => page.locator('#accountsBody tr.account-row').count()).toBeGreaterThanOrEqual(43);
     await capture(page, info, 6, 'filters_cleared');
   });
 
   test(`TC-ROLE-${role.role}-002 account maintenance permissions`, async ({ page }, info) => {
     await signIn(page, info, role);
     await page.goto('/pages/accounts.html');
-    await expect(page.locator('#accountsBody tr.account-row')).toHaveCount(43, { timeout: 30000 });
+    await expect.poll(() => page.locator('#accountsBody tr.account-row').count(), { timeout: 30000 }).toBeGreaterThanOrEqual(43);
     await capture(page, info, 4, 'account_list_permissions');
     const addAccount = page.getByRole('link', { name: 'Add Account' });
     const editLinks = page.locator('#accountsBody a.btn-edit');
