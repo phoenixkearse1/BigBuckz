@@ -21,6 +21,10 @@ jobs:
       BIGBUCKZ_E2E_URL: ${{ github.event.inputs.target_url || 'https://bigbuckz-frontend.onrender.com' }}
       BIGBUCKZ_E2E_ADMIN_USERNAME: ${{ secrets.BIGBUCKZ_E2E_ADMIN_USERNAME }}
       BIGBUCKZ_E2E_ADMIN_PASSWORD: ${{ secrets.BIGBUCKZ_E2E_ADMIN_PASSWORD }}
+      BIGBUCKZ_E2E_MANAGER_USERNAME: ${{ secrets.BIGBUCKZ_E2E_MANAGER_USERNAME }}
+      BIGBUCKZ_E2E_MANAGER_PASSWORD: ${{ secrets.BIGBUCKZ_E2E_MANAGER_PASSWORD }}
+      BIGBUCKZ_E2E_ACCOUNTANT_USERNAME: ${{ secrets.BIGBUCKZ_E2E_ACCOUNTANT_USERNAME }}
+      BIGBUCKZ_E2E_ACCOUNTANT_PASSWORD: ${{ secrets.BIGBUCKZ_E2E_ACCOUNTANT_PASSWORD }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
