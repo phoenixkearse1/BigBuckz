@@ -17,4 +17,6 @@ public interface UserRepository extends JpaRepository<User, Long> {
     boolean existsByEmail(String email);
 
     List<User> findByAccountStatus(String accountStatus);
+
+    List<User> findByRole_NameAndAccountStatus(String roleName, String accountStatus);
 }

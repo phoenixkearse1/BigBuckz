@@ -44,7 +44,7 @@ public class JournalLineRepository {
         return jdbc.query("""
             SELECT id,journal_entry_id,line_number,account_id,side,amount,description
             FROM public.journal_entry_lines WHERE journal_entry_id=?
-            ORDER BY line_number,id
+            ORDER BY CASE WHEN side='DEBIT' THEN 0 ELSE 1 END,line_number,id
             """,JournalLineRepository::map,journalId);
     }
 
@@ -53,6 +53,10 @@ public class JournalLineRepository {
             DELETE FROM public.journal_entry_lines
             WHERE id=? AND journal_entry_id=?
             """,lineId,journalId);
+    }
+
+    public int resetDraft(long journalId) {
+        return jdbc.update("DELETE FROM public.journal_entry_lines WHERE journal_entry_id=?", journalId);
     }
 
     public int updateLine(long journalId,long lineId,JournalLineRequest line) {

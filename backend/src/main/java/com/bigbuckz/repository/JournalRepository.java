@@ -53,6 +53,36 @@ public class JournalRepository {
             """,JournalRepository::map,status,status,from,from,to,to,Math.max(1,Math.min(limit,500)));
     }
 
+    /** Lock the header before checking ownership/status and editing its lines. */
+    public boolean lock(long id) {
+        return !jdbc.query("SELECT id FROM public.journal_entries WHERE id=? FOR UPDATE",
+            (rs, n) -> rs.getLong("id"), id).isEmpty();
+    }
+
+    public List<JournalResponse> search(String status, LocalDate from, LocalDate to,
+                                        String accountName, java.math.BigDecimal amount, int limit) {
+        return search(status, from, to, accountName, amount, limit, 0);
+    }
+
+    public List<JournalResponse> search(String status, LocalDate from, LocalDate to,
+                                        String accountName, java.math.BigDecimal amount, int limit, int offset) {
+        // Cast nullable parameters explicitly so PostgreSQL can infer their SQL types.
+        return jdbc.query("""
+            SELECT j.* FROM public.v_bb_s3_journal_totals j
+            WHERE (CAST(? AS text) IS NULL OR j.status=?)
+              AND (CAST(? AS date) IS NULL OR j.entry_date>=?)
+              AND (CAST(? AS date) IS NULL OR j.entry_date<=?)
+              AND (CAST(? AS text) IS NULL OR EXISTS (
+                SELECT 1 FROM public.journal_entry_lines l JOIN public.accounts a ON a.id=l.account_id
+                WHERE l.journal_entry_id=j.journal_entry_id AND position(lower(?) in lower(a.account_name))>0))
+              AND (CAST(? AS numeric) IS NULL OR EXISTS (
+                SELECT 1 FROM public.journal_entry_lines l
+                WHERE l.journal_entry_id=j.journal_entry_id AND l.amount=?))
+            ORDER BY j.entry_date DESC,j.journal_entry_id DESC LIMIT ? OFFSET ?
+            """, JournalRepository::map, status,status,from,from,to,to,
+            accountName,accountName,amount,amount,limit,offset);
+    }
+
     public List<JournalResponse> findPending(int limit) {
         return jdbc.query("""
             SELECT * FROM public.v_bb_s3_pending_journals

@@ -1,0 +1,205 @@
+package com.bigbuckz.service;
+
+import com.bigbuckz.dto.*;
+import com.bigbuckz.exception.JournalOperationException;
+import com.bigbuckz.model.Role;
+import com.bigbuckz.model.User;
+import com.bigbuckz.repository.*;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.ValueSource;
+import java.math.BigDecimal;
+import java.time.LocalDate;
+import java.util.List;
+import java.util.Optional;
+import static org.junit.jupiter.api.Assertions.*;
+import static org.mockito.Mockito.*;
+import static org.mockito.ArgumentMatchers.*;
+
+class JournalServiceTest {
+    JournalRepository journals = mock(JournalRepository.class);
+    JournalLineRepository lines = mock(JournalLineRepository.class);
+    UserRepository users = mock(UserRepository.class);
+    JournalService service = new JournalService(journals, lines, users);
+
+    @BeforeEach void setup() {
+        User user = new User(); user.setId(7L); user.setRole(new Role("ACCOUNTANT"));
+        when(users.findByUsername("author")).thenReturn(Optional.of(user));
+        when(journals.lock(1)).thenReturn(true);
+        when(journals.findById(1)).thenReturn(journal("DRAFT", 7L));
+        when(lines.findByJournal(1)).thenReturn(List.of());
+    }
+
+    private JournalResponse journal(String status, long author) {
+        return new JournalResponse(1L, LocalDate.of(2026,11,1), "Test", status, author,
+            null,null,null,null,null,0,BigDecimal.ZERO,BigDecimal.ZERO,false);
+    }
+
+    @Test void createsUsingAuthenticatedUserAndSetsAuditFirst() {
+        var request = new JournalCreateRequest(null, "Test");
+        when(journals.createDraft(request, 7)).thenReturn(1L);
+        assertEquals(1L, service.create("author", request).journal().id());
+        var order = inOrder(journals);
+        order.verify(journals).setAuditActor(7);
+        order.verify(journals).createDraft(request, 7);
+    }
+
+    @Test void anotherAuthorsDraftCannotBeChanged() {
+        when(journals.findById(1)).thenReturn(journal("DRAFT", 99L));
+        assertThrows(JournalOperationException.class, () -> service.reset("author",1));
+        verifyNoInteractions(lines);
+        verify(journals, never()).setAuditActor(anyLong());
+    }
+
+    @ParameterizedTest @ValueSource(strings={"PENDING","APPROVED"})
+    void submittedLinesAreLocked(String status) {
+        when(journals.findById(1)).thenReturn(journal(status,7));
+        assertThrows(JournalOperationException.class, () -> service.deleteLine("author",1,2));
+        verifyNoInteractions(lines);
+    }
+
+    @ParameterizedTest @ValueSource(strings={"0","-1","1.001","10000000000000000.00"})
+    void invalidAmountsNeverReachRepository(String amount) {
+        assertThrows(JournalOperationException.class, () -> service.addLine("author",1,
+            new JournalLineRequest(1,2L,"DEBIT",new BigDecimal(amount),null)));
+        verifyNoInteractions(lines);
+    }
+
+    @Test void rejectedLinesCanBeCorrectedAndResubmitted() {
+        when(journals.findById(1)).thenReturn(journal("REJECTED",7));
+        when(journals.submit(1)).thenReturn(1);
+        service.submit("author",1);
+        var order = inOrder(journals);
+        order.verify(journals).lock(1);
+        order.verify(journals).findById(1);
+        order.verify(journals).setAuditActor(7);
+        order.verify(journals).submit(1);
+    }
+
+    @Test void zeroRowSubmissionIsAConflict() {
+        var ex = assertThrows(JournalOperationException.class, () -> service.submit("author",1));
+        assertEquals(409, ex.getStatus().value());
+    }
+
+    @Test void resetClearsDraftLinesWithoutDeletingHeader() {
+        service.reset("author",1);
+        verify(lines).resetDraft(1);
+        verify(journals, never()).submit(anyLong());
+    }
+
+    @Test void resetIsNotAllowedAfterRejection() {
+        when(journals.findById(1)).thenReturn(journal("REJECTED",7));
+        assertThrows(JournalOperationException.class, () -> service.reset("author",1));
+        verifyNoInteractions(lines);
+    }
+
+    @Test void invalidDateRangeDoesNotRunSearch() {
+        assertThrows(JournalOperationException.class, () -> service.search("author",null,
+            LocalDate.of(2026,11,2),LocalDate.of(2026,11,1),null,null,100));
+        verify(journals,never()).search(any(),any(),any(),any(),any(),anyInt(),anyInt());
+    }
+
+    @Test void searchNormalizesStatusAndPassesExactAmount() {
+        service.search("author","pending",null,null," Cash ",new BigDecimal("10.00"),100);
+        verify(journals).search("PENDING",null,null,"Cash",new BigDecimal("10.00"),100,0);
+    }
+
+    @Test void paginatedSearchValidatesOffsetAndPreservesFilters() {
+        service.search("author","approved",null,null," Cash ",new BigDecimal("10.00"),500,500);
+        verify(journals).search("APPROVED",null,null,"Cash",new BigDecimal("10.00"),500,500);
+        assertThrows(JournalOperationException.class, () -> service.search("author",null,null,null,null,null,100,-1));
+        assertThrows(JournalOperationException.class, () -> service.search("author",null,null,null,null,null,100,Integer.MAX_VALUE));
+    }
+
+    @Test void administratorCannotCreateJournal() {
+        User admin = new User(); admin.setId(8L); admin.setRole(new Role("ADMIN"));
+        when(users.findByUsername("admin")).thenReturn(Optional.of(admin));
+        assertThrows(JournalOperationException.class, () -> service.create("admin",new JournalCreateRequest(null,"Test")));
+        verifyNoInteractions(journals,lines);
+    }
+
+    private void manager() {
+        User user = new User(); user.setId(8L); user.setRole(new Role("MANAGER")); user.setAccountStatus("ACTIVE");
+        when(users.findByUsername("manager")).thenReturn(Optional.of(user));
+        when(journals.findById(1)).thenReturn(journal("PENDING",7));
+    }
+
+    @Test void approvalLocksSetsActorAndUsesManagerIdentity() {
+        manager(); when(journals.approve(1,8)).thenReturn(1);
+        service.approve("manager",1);
+        var order = inOrder(journals);
+        order.verify(journals).lock(1);
+        order.verify(journals).findById(1);
+        order.verify(journals).setAuditActor(8);
+        order.verify(journals).approve(1,8);
+    }
+
+    @Test void managerCannotApproveOwnJournal() {
+        manager(); when(journals.findById(1)).thenReturn(journal("PENDING",8));
+        var ex = assertThrows(JournalOperationException.class, () -> service.approve("manager",1));
+        assertEquals("SELF_APPROVAL",ex.getCode());
+        verify(journals,never()).approve(anyLong(),anyLong());
+    }
+
+    @ParameterizedTest @ValueSource(strings={"DRAFT","APPROVED","REJECTED"})
+    void nonPendingJournalCannotBeReviewed(String status) {
+        manager(); when(journals.findById(1)).thenReturn(journal(status,7));
+        assertEquals(409,assertThrows(JournalOperationException.class,
+            () -> service.approve("manager",1)).getStatus().value());
+        assertThrows(JournalOperationException.class,
+            () -> service.reject("manager",1,new JournalReviewRequest("Fix")));
+        verify(journals,never()).approve(anyLong(),anyLong());
+        verify(journals,never()).reject(anyLong(),anyLong(),anyString());
+    }
+
+    @ParameterizedTest @ValueSource(strings={"","   "})
+    void rejectionRequiresReason(String reason) {
+        manager();
+        assertEquals("JRN005",assertThrows(JournalOperationException.class,
+            () -> service.reject("manager",1,new JournalReviewRequest(reason))).getCode());
+        verify(journals,never()).reject(anyLong(),anyLong(),anyString());
+    }
+
+    @Test void rejectionTrimsReasonAndSetsActor() {
+        manager(); when(journals.reject(1,8,"Fix account")).thenReturn(1);
+        service.reject("manager",1,new JournalReviewRequest("  Fix account  "));
+        var order = inOrder(journals);
+        order.verify(journals).setAuditActor(8);
+        order.verify(journals).reject(1,8,"Fix account");
+    }
+
+    @Test void accountantCannotReview() {
+        assertThrows(JournalOperationException.class, () -> service.approve("author",1));
+        assertThrows(JournalOperationException.class, () -> service.reject("author",1,new JournalReviewRequest("Fix")));
+        verify(journals,never()).lock(anyLong());
+    }
+
+    @Test void missingJournalReturns404() {
+        manager(); when(journals.lock(1)).thenReturn(false);
+        assertEquals(404,assertThrows(JournalOperationException.class,
+            () -> service.approve("manager",1)).getStatus().value());
+    }
+
+    @Test void zeroRowApprovalIsConflict() {
+        manager();
+        assertEquals(409,assertThrows(JournalOperationException.class,
+            () -> service.approve("manager",1)).getStatus().value());
+    }
+
+    @Test void rejectionReasonLengthIsBounded() {
+        manager();
+        assertThrows(JournalOperationException.class,
+            () -> service.reject("manager",1,new JournalReviewRequest("x".repeat(2001))));
+        verify(journals,never()).reject(anyLong(),anyLong(),anyString());
+    }
+
+    @Test void inactiveManagerCannotReviewEvenWhenCalledOutsideHttp() {
+        manager();
+        User suspended = new User(); suspended.setId(8L); suspended.setRole(new Role("MANAGER"));
+        suspended.setAccountStatus("SUSPENDED");
+        when(users.findByUsername("manager")).thenReturn(Optional.of(suspended));
+        assertThrows(JournalOperationException.class, () -> service.approve("manager",1));
+        verify(journals,never()).lock(anyLong());
+    }
+}

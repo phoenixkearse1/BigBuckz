@@ -10,6 +10,8 @@ public interface EmailLogRepository extends JpaRepository<EmailLog, Long> {
 
     List<EmailLog> findByUserIdOrderBySentAtDesc(Long userId);
 
+    boolean existsByUserIdAndEmailTypeAndDeliveryStatus(Long userId, String emailType, String deliveryStatus);
+
     boolean existsByUserIdAndEmailTypeAndDeliveryStatusAndSentAtBetween(
         Long userId,
         String emailType,

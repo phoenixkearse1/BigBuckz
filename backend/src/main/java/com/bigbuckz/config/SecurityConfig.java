@@ -46,7 +46,8 @@ public class SecurityConfig {
     @Bean
     public SecurityFilterChain securityFilterChain(
         HttpSecurity http,
-        CsrfTokenRepository csrfTokenRepository
+        CsrfTokenRepository csrfTokenRepository,
+        com.bigbuckz.exception.JournalExceptionHandler sprint3Errors
     ) throws Exception {
 
         http
@@ -57,18 +58,27 @@ public class SecurityConfig {
                     CsrfFilter.DEFAULT_CSRF_MATCHER,
                     new OrRequestMatcher(
                         PathPatternRequestMatcher.pathPattern("/api/accounts"),
-                        PathPatternRequestMatcher.pathPattern("/api/accounts/**")
+                        PathPatternRequestMatcher.pathPattern("/api/accounts/**"),
+                        PathPatternRequestMatcher.pathPattern("/api/journals"),
+                        PathPatternRequestMatcher.pathPattern("/api/journals/**")
                     )
                 ))
             )
             .exceptionHandling(exceptions -> exceptions.accessDeniedHandler((request, response, denied) -> {
-                if (denied instanceof CsrfException) {
+                if (com.bigbuckz.exception.JournalExceptionHandler.isSprint3(request)) {
+                    sprint3Errors.write(response, org.springframework.http.HttpStatus.FORBIDDEN,
+                        denied instanceof CsrfException ? "CSRF_INVALID" : "FORBIDDEN");
+                } else if (denied instanceof CsrfException) {
                     response.setStatus(403);
                     response.setContentType("application/json");
                     response.getWriter().write("{\"error\":\"Unable to verify this account request. Refresh the page and try again.\"}");
                 } else {
                     new AccessDeniedHandlerImpl().handle(request, response, denied);
                 }
+            }).authenticationEntryPoint((request, response, denied) -> {
+                if (com.bigbuckz.exception.JournalExceptionHandler.isSprint3(request))
+                    sprint3Errors.write(response, org.springframework.http.HttpStatus.FORBIDDEN, "AUTHENTICATION_REQUIRED");
+                else new org.springframework.security.web.authentication.Http403ForbiddenEntryPoint().commence(request,response,denied);
             }))
 
             .authorizeHttpRequests(auth -> auth
@@ -82,6 +92,20 @@ public class SecurityConfig {
                     "/api/user-requests",
                     "/api/messages/**"
                 ).permitAll()
+
+                .requestMatchers(HttpMethod.PUT, "/api/journals/*/approve", "/api/journals/*/reject")
+                    .hasRole("MANAGER")
+                .requestMatchers(HttpMethod.GET, "/api/accounts/*/ledger")
+                    .hasAnyRole("ADMIN", "MANAGER", "ACCOUNTANT")
+                .requestMatchers(HttpMethod.GET, "/api/journals", "/api/journals/**")
+                    .hasAnyRole("ADMIN", "MANAGER", "ACCOUNTANT")
+                .requestMatchers("/api/journals", "/api/journals/**")
+                    .hasAnyRole("MANAGER", "ACCOUNTANT")
+
+                .requestMatchers(HttpMethod.POST, "/api/accounts/*/email")
+                    .hasAnyRole("ADMIN", "ACCOUNTANT")
+                .requestMatchers(HttpMethod.GET, "/api/accounts/*/email-recipients")
+                    .hasAnyRole("ADMIN", "ACCOUNTANT")
 
                 .requestMatchers(
                     HttpMethod.POST,

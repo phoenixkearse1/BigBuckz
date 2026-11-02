@@ -1,6 +1,8 @@
 package com.bigbuckz.repository;
 
 import com.bigbuckz.dto.LedgerEntryResponse;
+import com.bigbuckz.dto.LedgerAccountResponse;
+import java.math.BigDecimal;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Repository;
 import java.sql.ResultSet;
@@ -41,5 +43,28 @@ public class LedgerRepository {
             SELECT * FROM public.v_bb_s3_ledger
             WHERE post_reference=? ORDER BY ledger_entry_id
             """,LedgerRepository::map,journalId);
+    }
+
+    public LedgerAccountResponse findAccount(long accountId) {
+        var rows = jdbc.query("""
+            SELECT id,account_number,account_name,normal_side,initial_balance
+            FROM public.accounts WHERE id=?
+            """, (rs, n) -> new LedgerAccountResponse(rs.getLong("id"),rs.getInt("account_number"),
+                rs.getString("account_name"),rs.getString("normal_side"),rs.getBigDecimal("initial_balance")),accountId);
+        return rows.isEmpty() ? null : rows.getFirst();
+    }
+
+    /** The view calculates movement over all postings before search, date filtering and pagination. */
+    public List<LedgerEntryResponse> searchAccountLedger(long accountId, LocalDate from, LocalDate to,
+            String accountName, BigDecimal amount, int limit, int offset) {
+        return jdbc.query("""
+            SELECT * FROM public.v_bb_s3_ledger
+            WHERE account_id=? AND (CAST(? AS date) IS NULL OR transaction_date>=?)
+              AND (CAST(? AS date) IS NULL OR transaction_date<=?)
+              AND (CAST(? AS text) IS NULL OR position(lower(?) in lower(account_name))>0)
+              AND (CAST(? AS numeric) IS NULL OR debit=? OR credit=?)
+            ORDER BY transaction_date,post_reference,ledger_entry_id LIMIT ? OFFSET ?
+            """, LedgerRepository::map,accountId,from,from,to,to,accountName,accountName,
+            amount,amount,amount,limit,offset);
     }
 }

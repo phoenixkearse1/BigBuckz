@@ -1,0 +1,81 @@
+package com.bigbuckz.controller;
+
+import com.bigbuckz.dto.*;
+import com.bigbuckz.service.JournalService;
+import org.springframework.http.HttpStatus;
+import org.springframework.security.core.Authentication;
+import org.springframework.web.bind.annotation.*;
+
+import java.math.BigDecimal;
+import java.time.LocalDate;
+import java.util.List;
+
+@RestController
+@RequestMapping("/api/journals")
+public class JournalController {
+    private final JournalService service;
+
+    public JournalController(JournalService service) { this.service = service; }
+
+    @GetMapping
+    public List<JournalResponse> search(Authentication auth, @RequestParam(required=false) String status,
+            @RequestParam(required=false) LocalDate from, @RequestParam(required=false) LocalDate to,
+            @RequestParam(required=false) String accountName, @RequestParam(required=false) BigDecimal amount,
+            @RequestParam(defaultValue="100") int limit, @RequestParam(defaultValue="0") int offset) {
+        return service.search(auth.getName(), status, from, to, accountName, amount, limit, offset);
+    }
+
+    @GetMapping("/{id}")
+    public JournalDetailResponse get(Authentication auth, @PathVariable long id) {
+        return service.get(auth.getName(), id);
+    }
+
+    @PostMapping
+    @ResponseStatus(HttpStatus.CREATED)
+    public JournalDetailResponse create(Authentication auth, @RequestBody JournalCreateRequest request) {
+        return service.create(auth.getName(), request);
+    }
+
+    @PutMapping("/{id}")
+    public JournalDetailResponse update(Authentication auth, @PathVariable long id, @RequestBody JournalCreateRequest request) {
+        return service.update(auth.getName(), id, request);
+    }
+
+    @PostMapping("/{id}/lines")
+    @ResponseStatus(HttpStatus.CREATED)
+    public JournalDetailResponse addLine(Authentication auth, @PathVariable long id, @RequestBody JournalLineRequest request) {
+        return service.addLine(auth.getName(), id, request);
+    }
+
+    @PutMapping("/{id}/lines/{lineId}")
+    public JournalDetailResponse updateLine(Authentication auth, @PathVariable long id, @PathVariable long lineId,
+                                             @RequestBody JournalLineRequest request) {
+        return service.updateLine(auth.getName(), id, lineId, request);
+    }
+
+    @DeleteMapping("/{id}/lines/{lineId}")
+    public JournalDetailResponse deleteLine(Authentication auth, @PathVariable long id, @PathVariable long lineId) {
+        return service.deleteLine(auth.getName(), id, lineId);
+    }
+
+    @PutMapping("/{id}/reset")
+    public JournalDetailResponse reset(Authentication auth, @PathVariable long id) {
+        return service.reset(auth.getName(), id);
+    }
+
+    @PutMapping("/{id}/submit")
+    public JournalDetailResponse submit(Authentication auth, @PathVariable long id) {
+        return service.submit(auth.getName(), id);
+    }
+
+    @PutMapping("/{id}/approve")
+    public JournalDetailResponse approve(Authentication auth, @PathVariable long id) {
+        return service.approve(auth.getName(), id);
+    }
+
+    @PutMapping("/{id}/reject")
+    public JournalDetailResponse reject(Authentication auth, @PathVariable long id,
+                                         @RequestBody JournalReviewRequest request) {
+        return service.reject(auth.getName(), id, request);
+    }
+}
