@@ -1,217 +1,206 @@
 .app-shell {
-  min-height: 100vh;
-  display: grid;
-  grid-template-columns: var(--sidebar-width) 1fr;
+	min-height: 100vh;
+	display: grid;
+	grid-template-columns: var(--sidebar-width) 1fr;
 }
 
 .sidebar {
-  background: var(--navy);
-  color: white;
-  padding: 1.1rem 0.8rem;
-  position: sticky;
-  top: 0;
-  height: 100vh;
-  display: flex;
-  flex-direction: column;
+	background: var(--navy);
+	color: white;
+	padding: 1.1rem 0.8rem;
+	position: sticky;
+	top: 0;
+	height: 100vh;
+	display: flex;
+	flex-direction: column;
 }
 
 .sidebar .brand {
-  padding: 0.2rem 0.5rem 1rem;
+	padding: 0.2rem 0.5rem 1rem;
 }
 
 .nav {
-  display: grid;
-  gap: 0.25rem;
-  margin-top: 0.8rem;
+	display: grid;
+	gap: 0.25rem;
+	margin-top: 0.8rem;
 }
 
 .nav a {
-  color: rgba(255,255,255,.85);
-  padding: 0.7rem 0.75rem;
-  border-radius: 7px;
-  display: flex;
-  align-items: center;
-  gap: 0.6rem;
-  font-size: .9rem;
+	color: rgba(255,255,255,.85);
+	padding: 0.7rem 0.75rem;
+	border-radius: 7px;
+	display: flex;
+	align-items: center;
+	gap: 0.6rem;
+	font-size: .9rem;
 }
 
-.nav a:hover, .nav a.active {
-  background: rgba(255,255,255,.09);
-  color: white;
-  text-decoration: none;
+.nav a:hover,
+.nav a.active {
+	background: rgba(255,255,255,.09);
+	color: white;
+	text-decoration: none;
 }
 
 .sidebar-bottom {
-  margin-top: auto;
+	margin-top: auto;
 }
 
 .main-shell {
-  min-width: 0;
+	min-width: 0;
 }
 
 .topbar {
-  height: 62px;
-  background: white;
-  border-bottom: 1px solid var(--border);
-  display: flex;
-  align-items: center;
-  gap: 1rem;
-  padding: 0 1rem;
-  position: sticky;
-  top: 0;
-  z-index: 10;
+	height: 62px;
+	background: white;
+	border-bottom: 1px solid var(--border);
+	display: flex;
+	align-items: center;
+	gap: 1rem;
+	padding: 0 1rem;
+	position: sticky;
+	top: 0;
+	z-index: 10;
 }
 
 .top-search {
-  width: min(360px, 50vw);
+	width: min(360px, 50vw);
 }
 
 .user-menu {
-  margin-left: auto;
-  display: flex;
-  align-items: center;
-  gap: 0.65rem;
+	margin-left: auto;
+	display: flex;
+	align-items: center;
+	gap: 0.65rem;
 }
 
 .user-meta {
-  line-height: 1.15;
+	line-height: 1.15;
 }
 
 .user-meta strong {
-  display: block;
-  font-size: .86rem;
+	display: block;
+	font-size: .86rem;
 }
 
 .user-meta span {
-  display: block;
-  font-size: .72rem;
-  color: var(--muted);
+	display: block;
+	font-size: .72rem;
+	color: var(--muted);
 }
 
 .content {
-  padding: 1.5rem;
+	padding: 1.5rem;
 }
 
 .mobile-menu-btn {
-  display: none;
-  border: 0;
-  background: transparent;
-  font-size: 1.2rem;
+	display: none;
+	border: 0;
+	background: transparent;
+	font-size: 1.2rem;
 }
 
 @media (max-width: 900px) {
-  .app-shell {
-    grid-template-columns: 1fr;
-  }
-
-  .sidebar {
-    position: fixed;
-    left: -250px;
-    width: var(--sidebar-width);
-    z-index: 40;
-    transition: .2s ease;
-  }
-
-  .sidebar.open {
-    left: 0;
-  }
-
-  .mobile-menu-btn {
-    display: inline-block;
-  }
-
-  .content {
-    padding: 1rem;
-  }
-
-  .top-search {
-    display: none;
-  }
+	.app-shell {
+		grid-template-columns: 1fr;
+	}
+	.sidebar {
+		position: fixed;
+		left: -250px;
+		width: var(--sidebar-width);
+		z-index: 40;
+		transition: .2s ease;
+	}
+	.sidebar.open {
+		left: 0;
+	}
+	.mobile-menu-btn {
+		display: inline-block;
+	}
+	.content {
+		padding: 1rem;
+	}
+	.top-search {
+		display: none;
+	}
 }
 
-
-/* Sprint 2 shared navigation / compliance helpers */
-.brand {
-  display: flex;
-  align-items: center;
-  gap: .55rem;
-  font-weight: 700;
+/* Sprint 2 shared navigation / compliance helpers */ .brand {
+	display: flex;
+	align-items: center;
+	gap: .55rem;
+	font-weight: 700;
 }
+
 .brand-mark {
-  display: inline-flex;
-  align-items: center;
-  width: 34px;
-  color: white;
+	display: inline-flex;
+	align-items: center;
+	width: 34px;
+	color: white;
 }
+
 .brand-mark svg {
-  display: block;
-  width: 34px;
-  height: 22px;
+	display: block;
+	width: 34px;
+	height: 22px;
 }
 
-
-
-/* Sprint 2 top-bar placement: calendar left, Help beside user on the right */
-.sprint2-top-calendar {
-  display: flex;
-  align-items: center;
+/* Sprint 2 top-bar placement: calendar left,
+Help beside user on the right */ .sprint2-top-calendar {
+	display: flex;
+	align-items: center;
 }
 
 .top-calendar {
-  width: 142px;
-  min-height: 34px;
-  border: 1px solid var(--border);
-  border-radius: 7px;
-  background: white;
-  padding: .35rem .5rem;
-  font: inherit;
+	width: 142px;
+	min-height: 34px;
+	border: 1px solid var(--border);
+	border-radius: 7px;
+	background: white;
+	padding: .35rem .5rem;
+	font: inherit;
 }
-
 
 @media (max-width: 650px) {
-  .top-calendar {
-    width: 126px;
-  }
+	.top-calendar {
+		width: 126px;
+	}
 }
 
-
-
-
-/* Help now lives with the lower-left navigation, above Sign Out. */
-.sidebar-bottom [data-help-open] {
-  margin-bottom: .25rem;
+/* Help now lives with the lower-left navigation,
+above Sign Out. */ .sidebar-bottom [data-help-open] {
+	margin-bottom: .25rem;
 }
-
 
 .sprint2-top-identity {
-  font-size: .82rem;
-  font-weight: 700;
-  white-space: nowrap;
+	font-size: .82rem;
+	font-weight: 700;
+	white-space: nowrap;
 }
 
 .sprint2-service-nav {
-  display: flex;
-  align-items: center;
-  gap: .45rem;
-  margin-left: auto;
+	display: flex;
+	align-items: center;
+	gap: .45rem;
+	margin-left: auto;
 }
 
 .sprint2-service-nav .btn {
-  white-space: nowrap;
+	white-space: nowrap;
 }
 
 .user-menu {
-  margin-left: 0;
+	margin-left: 0;
 }
 
 @media (max-width: 1050px) {
-  .sprint2-service-nav {
-    display: none;
-  }
+	.sprint2-service-nav {
+		display: none;
+	}
 }
 
 @media (max-width: 720px) {
-  .sprint2-top-identity {
-    display: none;
-  }
+	.sprint2-top-identity {
+		display: none;
+	}
 }

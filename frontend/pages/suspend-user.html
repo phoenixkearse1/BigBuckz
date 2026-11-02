@@ -1,106 +1,85 @@
 <!doctype html>
 <html lang="en">
-<head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Suspend User | Big Buckz</title>
-  <link rel="stylesheet" href="../css/variables.css">
-  <link rel="stylesheet" href="../css/base.css">
-  <link rel="stylesheet" href="../css/components.css">
-  <link rel="stylesheet" href="../css/layout.css">
-  <link rel="stylesheet" href="../css/pages.css">
-</head>
-<body>
-<div class="app-shell">
-  <aside class="sidebar">
-    <div class="brand"><span class="brand-mark">↗</span><span>Big Buckz</span></div>
-    <nav class="nav">
-      <a href="dashboard.html" data-page="dashboard">▦ Dashboard</a>
-      <a href="users.html" data-page="users">♙ User Management</a>
-      <a href="pending-requests.html" data-page="requests">◫ Pending Requests</a>
-      <a href="report-users.html" data-page="reports">▤ Reports</a>
-    </nav>
-    <div class="sidebar-bottom nav">
-      <a href="javascript:void(0)" data-logout>↪ Sign Out</a>
-    </div>
-  </aside>
-
-  <div class="main-shell">
-    <header class="topbar">
-      <button class="mobile-menu-btn" data-mobile-menu>☰</button>
-      <input class="input top-search" placeholder="Search users, requests...">
-      <div class="user-menu">
-        <button
-          type="button"
-          class="avatar"
-          data-user-avatar
-          data-profile-upload
-          aria-label="Change profile picture"
-          title="Change profile picture"
-          style="cursor: pointer; border: none;"
-        >
-          JD
-        </button>
-        <input
-          type="file"
-          id="profile-picture-input"
-          accept="image/png,image/jpeg,image/webp"
-          style="display: none;"
-        >
-        <dialog id="profile-picture-dialog">
-          <h2>Change Profile Picture</h2>
-
-          <p>
-            Choose a JPG, PNG, or WebP image to use
-            as your profile picture.
-          </p>
-
-          <button type="button" id="choose-profile-picture">
-            Choose Picture
-          </button>
-
-          <button type="button" id="cancel-profile-picture">
-            Cancel
-          </button>
-        </dialog>
-        <div class="user-meta">
-          <strong data-user-name>John Doe</strong>
-          <span data-user-role>Administrator</span>
-        </div>
-      </div>
-    </header>
-
-    <main class="content">
-      <div class="page-heading">
-  <div>
-    <h1>Suspend User</h1>
-    <p class="muted">Suspend an account for a defined start date and expiry date.</p>
-  </div>
-  <a class="btn btn-secondary" href="users.html">Back to Users</a>
-</div>
-
-<div id="alert" class="alert hidden"></div>
-
-<section class="card card-pad" style="max-width:680px">
-  <p><strong>User:</strong> <span id="targetUser">Loading...</span></p>
-  <form id="suspendForm" class="auth-form">
-    <div class="form-grid">
-      <div class="field">
-        <label>Suspension Start</label>
-        <input class="input" name="suspensionStart" type="date">
-      </div>
-      <div class="field">
-        <label>Suspension Expiry</label>
-        <input class="input" name="suspensionEnd" type="date">
-      </div>
-    </div>
-    <button class="btn btn-danger" type="submit">Save Suspension</button>
-  </form>
-</section>
-
-<script type="module" src="../js/pages/suspend-user.js"></script>
-    </main>
-  </div>
-</div>
-</body>
+	<head>
+		<meta charset="utf-8">
+		<meta name="viewport" content="width=device-width, initial-scale=1">
+		<title>Suspend User | Big Buckz</title>
+		<link rel="stylesheet" href="../css/variables.css">
+		<link rel="stylesheet" href="../css/base.css">
+		<link rel="stylesheet" href="../css/components.css">
+		<link rel="stylesheet" href="../css/layout.css">
+		<link rel="stylesheet" href="../css/pages.css">
+	</head>
+	<body>
+		<div class="app-shell">
+			<aside class="sidebar">
+				<div class="brand">
+					<span class="brand-mark">↗</span>
+					<span>Big Buckz</span>
+				</div>
+				<nav class="nav">
+					<a href="dashboard.html" data-page="dashboard">▦ Dashboard</a>
+					<a href="users.html" data-page="users">♙ User Management</a>
+					<a href="pending-requests.html" data-page="requests">◫ Pending Requests</a>
+					<a href="report-users.html" data-page="reports">▤ Reports</a>
+				</nav>
+				<div class="sidebar-bottom nav">
+					<a href="javascript:void(0)" data-logout>↪ Sign Out</a>
+				</div>
+			</aside>
+			<div class="main-shell">
+				<header class="topbar">
+					<button class="mobile-menu-btn" data-mobile-menu>☰</button>
+					<div>
+					</div>
+					<div class="user-menu">
+						<button type="button" class="avatar" data-user-avatar data-profile-upload aria-label="Change profile picture" title="Change profile picture" style="cursor: pointer; border: none;">JD</button>
+						<input type="file" id="profile-picture-input" accept="image/png,image/jpeg,image/webp" style="display: none;">
+						<dialog id="profile-picture-dialog">
+							<h2>Change Profile Picture</h2>
+							<p>Choose a JPG, PNG, or WebP image to use as your profile picture.</p>
+							<button type="button" id="choose-profile-picture">Choose Picture</button>
+							<button type="button" id="cancel-profile-picture">Cancel</button>
+						</dialog>
+						<div class="user-meta">
+							<strong data-user-name>John Doe</strong>
+							<span data-user-role>Administrator</span>
+						</div>
+					</div>
+				</header>
+				<main class="content">
+					<div class="page-heading">
+						<div>
+							<h1>Suspend User</h1>
+							<p class="muted">Suspend an account for a defined start date and expiry date.</p>
+						</div>
+						<a class="btn btn-secondary" href="users.html">Back to Users</a>
+					</div>
+					<div id="alert" class="alert hidden">
+					</div>
+					<section class="card card-pad" style="max-width:680px">
+						<p>
+							<strong>User:</strong>
+							<span id="targetUser">Loading...</span>
+						</p>
+						<form id="suspendForm" class="auth-form">
+							<div class="form-grid">
+								<div class="field">
+									<label>Suspension Start</label>
+									<input class="input" name="suspensionStart" type="date">
+								</div>
+								<div class="field">
+									<label>Suspension Expiry</label>
+									<input class="input" name="suspensionEnd" type="date">
+								</div>
+							</div>
+							<button class="btn btn-danger" type="submit">Save Suspension</button>
+						</form>
+					</section>
+					<script type="module" src="../js/pages/suspend-user.js">
+					</script>
+				</main>
+			</div>
+		</div>
+	</body>
 </html>

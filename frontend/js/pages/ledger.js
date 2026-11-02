@@ -1,37 +1,57 @@
-import { api } from "../api.js";
 import { requireSession } from "../auth.js";
 import { initializeLayout } from "../layout.js";
-import { setAlert } from "../validation.js";
-
+import { journalApi } from "../journal-api.js";
 requireSession();
 initializeLayout("accounts");
-
-const id = new URLSearchParams(location.search).get("id");
-const alertBox = document.querySelector("#alert");
-const detailsLink = document.querySelector("#detailsLink");
-
-const money = value =>
-  `$${Number(value ?? 0).toLocaleString("en-US", {
-    minimumFractionDigits: 2,
-    maximumFractionDigits: 2
-  })}`;
-
-async function loadLedgerAccount() {
-  if (!id) {
-    setAlert(alertBox, "No account was selected.");
-    return;
-  }
-
-  try {
-    const account = await api.getAccount(id);
-
-    document.querySelector("#ledgerAccountName").textContent = account.accountName ?? "—";
-    document.querySelector("#ledgerAccountNumber").textContent = account.accountNumber ?? "—";
-    document.querySelector("#ledgerAccountBalance").textContent = money(account.balance);
-    detailsLink.href = `account-details.html?id=${account.accountId}`;
-  } catch (error) {
-    setAlert(alertBox, error.message || "Unable to load account ledger.");
-  }
+const id = new URLSearchParams(location.search).get("id"), errorBox = document.querySelector("#ledgerError"), body = document.querySelector("#ledgerBody"), loadMore = document.querySelector("#loadMoreLedger");
+let rows = [], offset = 0;
+const money = v => `$${Number(v ?? 0).toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+function filters() {
+	return {
+		from: document.querySelector("#ledgerFrom").value, to: document.querySelector("#ledgerTo").value, accountName: document.querySelector("#ledgerAccountSearch").value, amount: document.querySelector("#ledgerAmount").value, limit: 100, offset
+	};
 }
-
-loadLedgerAccount();
+function render() {
+	body.innerHTML = rows.length ? rows.map(e => {
+		const p = e.posting;
+		return `<tr><td>${p.transactionDate || "—"}</td><td>${p.description || ""}</td><td>${Number(p.debit || 0) ? money(p.debit) : ""}</td><td>${Number(p.credit || 0) ? money(p.credit) : ""}</td><td>${money(e.balance)}</td><td><a href="journal-detail.html?id=${p.postReference}">${p.postReference}</a></td></tr>`;
+	}).join("") : '<tr><td colspan="6"><div class="empty-state">No ledger entries match these filters.</div></td></tr>';
+}
+async function load(reset = true) {
+	if (!id) {
+		errorBox.textContent = "No account was selected.";
+		errorBox.classList.remove("hidden");
+		return;
+	}
+	if (reset) {
+		rows = [];
+		offset = 0;
+	}
+	try {
+		const r = await journalApi.getLedger(id, filters());
+		errorBox.classList.add("hidden");
+		document.querySelector("#ledgerAccountName").textContent = r.account.accountName;
+		document.querySelector("#ledgerAccountNumber").textContent = r.account.accountNumber;
+		document.querySelector("#ledgerNormalSide").textContent = r.account.normalSide;
+		document.querySelector("#ledgerInitialBalance").textContent = money(r.account.initialBalance);
+		document.querySelector("#detailsLink").href = `account-details.html?id=${r.account.id}`;
+		rows.push(...r.entries);
+		render();
+		loadMore.classList.toggle("hidden", !r.hasMore);
+		loadMore.dataset.nextOffset = r.nextOffset ?? "";
+	}
+	catch (e) {
+		errorBox.textContent = e.message || "Unable to load ledger.";
+		errorBox.classList.remove("hidden");
+	}
+}
+document.querySelector("#applyLedgerFilters").addEventListener("click", () => load(true));
+document.querySelector("#clearLedgerFilters").addEventListener("click", () => {
+	["#ledgerFrom", "#ledgerTo", "#ledgerAccountSearch", "#ledgerAmount"].forEach(s => document.querySelector(s).value = "");
+	load(true);
+});
+loadMore.addEventListener("click", () => {
+	offset = Number(loadMore.dataset.nextOffset || 0);
+	load(false);
+});
+load(true);
