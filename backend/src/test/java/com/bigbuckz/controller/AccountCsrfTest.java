@@ -79,7 +79,7 @@ class AccountCsrfTest {
     private MockHttpServletRequestBuilder route(String route, MockHttpSession session) {
         String[] parts = route.split(" ", 2);
         return request(HttpMethod.valueOf(parts[0]), parts[1]).session(session)
-            .contentType("application/json").content("{\"accountNumber\":1000}");
+            .contentType("application/json").content("{\"accountNumber\":1000000000}");
     }
 
     static Stream<String> writes() { return WRITES.stream(); }
