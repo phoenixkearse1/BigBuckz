@@ -25,11 +25,11 @@ class LedgerServiceTest {
     @BeforeEach void setup() {
         User user = new User(); user.setId(7L); user.setRole(new Role("ACCOUNTANT"));
         when(users.findByUsername("user")).thenReturn(Optional.of(user));
-        when(ledger.findAccount(1)).thenReturn(new LedgerAccountResponse(1L,100,"Cash","DEBIT",new BigDecimal("1000.00")));
+        when(ledger.findAccount(1)).thenReturn(new LedgerAccountResponse(1L,1000000000L,"Cash","DEBIT",new BigDecimal("1000.00")));
     }
 
     private LedgerEntryResponse row(long id, String movement) {
-        return new LedgerEntryResponse(id,1L,100,"Cash",42L,id,LocalDate.of(2026,11,1),"Test",
+        return new LedgerEntryResponse(id,1L,1000000000L,"Cash",42L,id,LocalDate.of(2026,11,1),"Test",
             new BigDecimal("10.00"),BigDecimal.ZERO,null,new BigDecimal(movement));
     }
 
