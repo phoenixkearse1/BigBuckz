@@ -64,7 +64,7 @@ public class JournalService {
         editable(username, id, true);
         validateHeader(request);
         if (request.entryDate() == null) throw failure(HttpStatus.BAD_REQUEST, "INVALID_REQUEST");
-        changed(journals.updateDraft(id, request.entryDate(), request.description().trim()));
+        changed(journals.updateDraft(id, request.entryDate(), JournalRepository.normalizeDescription(request.description())));
         return detail(id);
     }
 
@@ -177,7 +177,7 @@ public class JournalService {
     }
 
     private void validateHeader(JournalCreateRequest r) {
-        if (r == null || r.description() == null || r.description().isBlank() || r.description().length() > 2000)
+        if (r == null || (r.description() != null && r.description().length() > 2000))
             throw failure(HttpStatus.BAD_REQUEST, "INVALID_REQUEST");
     }
 
