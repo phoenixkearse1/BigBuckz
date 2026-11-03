@@ -49,7 +49,7 @@ async function preflight(page) {
   if(missing.length) throw new Error('PREFLIGHT FAILED BEFORE WRITES. Map/create required accounts first: '+missing.join('; '));
   return mapping;
 }
-async function createAndSubmit(page, item, map, prefix) {
+async function createAndSubmit(page, item, map, prefix, onProgress = () => {}) {
   const [date, encoded] = item;
   const lines = parse(encoded);
   const dr=lines.filter(x=>x.signedCents>0).reduce((a,x)=>a+x.signedCents,0);
@@ -63,15 +63,46 @@ async function createAndSubmit(page, item, map, prefix) {
   await expect(page.locator('#draftStatus')).toContainText('DRAFT',{timeout:45000});
   const id=new URL(page.url()).searchParams.get('id');
   expect(id).toMatch(/^\d+$/);
+  onProgress({id, stage:'DRAFT_CREATED', linesSaved:0});
   let counter=0;
   for (const line of lines) {
     await page.locator('#lineAccount').fill(map[line.accountName].label);
     await page.locator('#lineSide').selectOption(line.signedCents>=0?'DEBIT':'CREDIT');
     await page.locator('#lineAmount').fill((Math.abs(line.signedCents)/100).toFixed(2));
     await page.locator('#lineDescription').fill(`${prefix} · line ${++counter}`);
+    // Wait for the actual response instead of checking an initially-hidden error box.
+    // An unsuccessful POST must NOT be repeated automatically on the live database.
+    const resultPromise = page.waitForResponse(response =>
+      response.request().method() === 'POST' &&
+      new URL(response.url()).pathname === '/api/journals/' + id + '/lines',
+      { timeout: 45_000 }
+    );
     await page.locator('#saveLine').click();
-    await expect(page.locator('#journalError')).toBeHidden({timeout:30000});
-    await expect(page.locator('#journalLines tr')).toHaveCount(counter);
+    const result = await resultPromise;
+    if (!result.ok()) {
+      const payload = await result.json().catch(() => ({}));
+      const code = String(payload.code || payload.errorCode || 'unknown').slice(0, 80);
+      const message = String(payload.message || payload.error || 'no message').slice(0, 250);
+      throw new Error('Journal ' + id + ', line ' + counter + ' (' + line.accountName +
+        ') rejected: HTTP ' + result.status() + ', code=' + code + ', message=' + message);
+    }
+    const responseBody = await result.json().catch(() => null);
+    const serverLines = responseBody?.lines?.length;
+    if (serverLines !== undefined && serverLines !== counter) {
+      throw new Error('Journal ' + id + ', line ' + counter +
+        ': API returned HTTP ' + result.status() + ' but only ' + serverLines + ' saved line(s)');
+    }
+    try {
+      await expect(page.locator('#journalLines tr')).toHaveCount(counter, {timeout: 20_000});
+      await expect(page.locator('#journalError')).toBeHidden({timeout: 5_000});
+    } catch (error) {
+      const visibleError = (await page.locator('#journalError').textContent().catch(() => ''))?.trim() || '(none)';
+      const rendered = await page.locator('#journalLines tr').count();
+      throw new Error('Journal ' + id + ', line ' + counter +
+        ': HTTP ' + result.status() + ', rendered ' + rendered +
+        ' row(s), UI error: ' + visibleError.slice(0, 250));
+    }
+    onProgress({id, stage:'LINE_SAVED', linesSaved:counter});
   }
   await expect(page.locator('#balanceState')).toHaveText('Balanced');
   await page.locator('#submitJournal').click();
@@ -116,7 +147,11 @@ test.describe('Full solved accounting problem — production approval run', () =
       // All 21 source journals and six source adjustments, exactly as in the PDF.
       for(let i=0;i<allRows.length;i++) {
         const prefix=`SP ${runTag} ${String(i+1).padStart(2,'0')}/${allRows.length}`;
-        const journal=await createAndSubmit(page,allRows[i],map,prefix);
+        const journal=await createAndSubmit(page,allRows[i],map,prefix, progress => {
+          record.inProgressDraft = {...progress, sourceIndex:i+1, runTag};
+          save();
+        });
+        record.inProgressDraft = null;
         record.journals.push({...journal,sourceIndex:i+1,status:'PENDING'});
         save();
         await screenshot(page,info,++step,`accountant_submitted_source_${i+1}`);
@@ -141,7 +176,11 @@ test.describe('Full solved accounting problem — production approval run', () =
       await screenshot(page,info,++step,'all_27_source_journals_reconciled');
       // Source page 11: one compound closing journal. Other production data isn't
       // closed or erased; this only posts the PDF's precisely balanced lines.
-      const closing=await createAndSubmit(page,['04-30',source.closing],map,`SP ${runTag} CLOSING`);
+      const closing=await createAndSubmit(page,['04-30',source.closing],map,`SP ${runTag} CLOSING`, progress => {
+        record.inProgressDraft = {...progress, sourceIndex:'CLOSE', runTag};
+        save();
+      });
+      record.inProgressDraft = null;
       record.journals.push({...closing,sourceIndex:'CLOSE',status:'PENDING'});
       save();
       await screenshot(page,info,++step,'accountant_submits_pdf_closing_journal');
