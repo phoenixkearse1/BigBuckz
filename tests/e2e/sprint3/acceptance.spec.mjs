@@ -372,4 +372,77 @@ test.describe('Sprint 3 cross-role acceptance and full-demo recordings', () => {
     await expect(page.locator('#ledgerBody')).toContainText(id,{timeout:30000});
     await shot(page,info,13,'posted_entry_in_account_ledger');
   });
+  // Backend permissions are exercised with the real authenticated browser session.
+  // These requests MUST be denied; none may persist financial records.
+  test('TC-S3-SEC-001 admin POST journal is denied by backend', async ({ page }, info) => {
+    await shot(page, info, 1, 'admin_before_role_switch');
+    // First verify the account is actually an administrator rather than accountant.
+    await changeRole(page, 'ADMIN');
+    const forbidden = await page.evaluate(async () => {
+      const api = (await import('/js/api.js')).API_BASE_URL;
+      const t = await fetch(api + '/api/auth/csrf', { credentials: 'include', cache: 'no-store' }).then(r => r.json());
+      const result = await fetch(api + '/api/journals', {
+        method: 'POST', credentials: 'include',
+        headers: { 'Content-Type': 'application/json', [t.headerName]: t.token },
+        body: JSON.stringify({ entryDate: '2026-11-02', description: 'DENIED ADMIN JOURNAL' })
+      });
+      return result.status;
+    });
+    expect(forbidden).toBe(403);
+    await shot(page, info, 2, 'server_refuses_admin_journal');
+  });
+  test('TC-S3-SEC-002 accountant cannot approve a journal through backend', async ({ page }, info) => {
+    const result = await page.evaluate(async () => {
+      const api = (await import('/js/api.js')).API_BASE_URL;
+      const t = await fetch(api + '/api/auth/csrf', { credentials: 'include', cache: 'no-store' }).then(r => r.json());
+      return (await fetch(api + '/api/journals/999999999/approve', {
+        method: 'PUT', credentials: 'include', headers: { [t.headerName]: t.token }
+      })).status;
+    });
+    expect(result).toBe(403);
+    await shot(page, info, 1, 'accountant_cannot_approve_by_direct_api');
+  });
+  test('TC-S3-SEC-003 manager cannot access account email recipients', async ({ page }, info) => {
+    await changeRole(page,'MANAGER');
+    const id = await firstAccount(page);
+    const status = await page.evaluate(async id => {
+      const api = (await import('/js/api.js')).API_BASE_URL;
+      return (await fetch(api + '/api/accounts/' + id + '/email-recipients', { credentials:'include' })).status;
+    },id);
+    expect(status).toBe(403);
+    await shot(page,info,1,'manager_email_backend_rejected');
+  });
+  test('TC-S3-SEC-004 unauthorized journal does not expose secret server information', async ({ page }, info) => {
+    await open(page, 'journal-detail.html?id=999999999');
+    await expect(page.locator('#detailError')).toBeVisible({timeout:30000});
+    await expect(page.locator('#detailError')).not.toContainText('SQLException');
+    await shot(page,info,1,'missing_journal_error_does_not_leak_sql');
+  });
+  test('TC-S3-EMAIL-001 authorized accountant opens recipient picker without sending', async ({ page }, info) => {
+    const accountId = await firstAccount(page);
+    await open(page,'account-details.html?id='+accountId);
+    await expect(page.locator('#detailAccountName')).not.toHaveText('—',{timeout:30000});
+    await page.locator('#openAccountEmail').click();
+    await expect(page.locator('#accountEmailDialog')).toBeVisible();
+    await shot(page,info,1,'accountant_email_composer');
+    await expect(page.locator('#accountEmailSubject')).toHaveAttribute('required','');
+    await expect(page.locator('#accountEmailMessage')).toHaveAttribute('required','');
+    await shot(page,info,2,'required_email_fields_verified');
+  });
+  test('TC-S3-EMAIL-002 sends email only through confirmed staging mail sandbox', async ({ page }, info) => {
+    test.skip(process.env.BIGBUCKZ_SPRINT3_MAIL_SANDBOX !== 'YES', 'Email delivery requires a staging-only mail sink; no real recipients are contacted.');
+    const accountId = await firstAccount(page);
+    await open(page,'account-details.html?id='+accountId);
+    await expect(page.locator('#detailAccountName')).not.toHaveText('—',{timeout:30000});
+    await page.locator('#openAccountEmail').click();
+    await expect(page.locator('#accountEmailDialog')).toBeVisible();
+    await expect.poll(() => page.locator('#accountEmailRecipient option').count()).toBeGreaterThan(0);
+    await page.locator('#accountEmailSubject').fill('Sprint 3 staging mail delivery check');
+    await page.locator('#accountEmailMessage').fill('Generated automated acceptance message. Test only.');
+    await shot(page,info,1,'sandbox_email_ready');
+    await page.locator('#sendAccountEmail').click();
+    await expect(page.locator('#accountEmailSuccess')).toContainText('Email sent successfully',{timeout:30000});
+    await shot(page,info,2,'staging_mail_sender_confirmed');
+  });
+
 });
