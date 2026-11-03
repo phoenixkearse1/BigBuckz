@@ -1,0 +1,72 @@
+name: Sprint 3 Login Smoke (Read Only)
+on:
+  workflow_dispatch:
+  pull_request:
+    paths:
+      - 'tests/e2e/sprint3/login-helper.mjs'
+      - 'tests/e2e/sprint3/login-smoke.spec.mjs'
+      - 'tests/e2e/sprint3/solved-problem-roles.spec.mjs'
+      - 'tests/e2e/sprint3/solved-problem-live.spec.mjs'
+      - '.github/workflows/sprint3-login-smoke.yml'
+permissions:
+  contents: read
+concurrency:
+  group: sprint3-read-only-login-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  three-role-login:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    defaults:
+      run:
+        working-directory: tests/e2e
+    env:
+      BIGBUCKZ_SPRINT3_STAGING_URL: https://bigbuckz-frontend.onrender.com
+      BIGBUCKZ_SPRINT3_STAGING_API_URL: https://bigbuckz.onrender.com
+      BIGBUCKZ_SPRINT3_ADMIN_USERNAME: ${{ secrets.BIGBUCKZ_SPRINT3_ADMIN_USERNAME || secrets.BIGBUCKZ_E2E_ADMIN_USERNAME }}
+      BIGBUCKZ_SPRINT3_ADMIN_PASSWORD: ${{ secrets.BIGBUCKZ_SPRINT3_ADMIN_PASSWORD || secrets.BIGBUCKZ_E2E_ADMIN_PASSWORD }}
+      BIGBUCKZ_SPRINT3_MANAGER_USERNAME: ${{ secrets.BIGBUCKZ_SPRINT3_MANAGER_USERNAME || secrets.BIGBUCKZ_E2E_MANAGER_USERNAME }}
+      BIGBUCKZ_SPRINT3_MANAGER_PASSWORD: ${{ secrets.BIGBUCKZ_SPRINT3_MANAGER_PASSWORD || secrets.BIGBUCKZ_E2E_MANAGER_PASSWORD }}
+      BIGBUCKZ_SPRINT3_ACCOUNTANT_USERNAME: ${{ secrets.BIGBUCKZ_SPRINT3_ACCOUNTANT_USERNAME || secrets.BIGBUCKZ_E2E_ACCOUNTANT_USERNAME }}
+      BIGBUCKZ_SPRINT3_ACCOUNTANT_PASSWORD: ${{ secrets.BIGBUCKZ_SPRINT3_ACCOUNTANT_PASSWORD || secrets.BIGBUCKZ_E2E_ACCOUNTANT_PASSWORD }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - name: Install browser
+        run: |
+          npm install --no-audit --no-fund
+          npx playwright install --with-deps chromium
+      - name: Warm up Render frontend and backend (read-only)
+        shell: bash
+        run: |
+          set -euo pipefail
+          for target in "frontend|$BIGBUCKZ_SPRINT3_STAGING_URL/" "backend|$BIGBUCKZ_SPRINT3_STAGING_API_URL/api/auth/csrf"; do
+            name="${target%%|*}"
+            url="${target#*|}"
+            ready=0
+            for attempt in $(seq 1 24); do
+              http_code=$(curl -sSL --max-time 20 -o /dev/null -w '%{http_code}' "$url" || true)
+              echo "$name warm-up attempt $attempt: HTTP $http_code"
+              if [[ "$http_code" =~ ^2[0-9][0-9]$ ]]; then
+                ready=1
+                break
+              fi
+              sleep 10
+            done
+            if [[ "$ready" != "1" ]]; then
+              echo "::error::$name did not become ready after warm-up"
+              exit 1
+            fi
+          done
+      - name: Login smoke for all 3 roles; no journal writes
+        run: npx playwright test --config=sprint3.playwright.config.mjs sprint3/login-smoke.spec.mjs
+      - name: Upload sanitized diagnostics and screenshots
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: sprint3-login-smoke-${{ github.run_number }}
+          path: tests/e2e/artifacts/sprint3/
+          retention-days: 14
+          if-no-files-found: warn

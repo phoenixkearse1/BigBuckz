@@ -1,6 +1,7 @@
 import { test, expect } from '@playwright/test';
 import { readFileSync, mkdirSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
+import { signInWithDiagnostics } from './login-helper.mjs';
 
 const source = JSON.parse(readFileSync(new URL('./solved-problem.json', import.meta.url), 'utf8'));
 const ROOT = 'artifacts/sprint3/solved-problem';
@@ -29,18 +30,6 @@ async function screenshot(page, info, step, label) {
   const filename=`${String(step).padStart(3,'0')}_${label.replace(/[^a-z0-9_-]/gi,'_')}.png`;
   const body=await page.screenshot({path:path.join(ROOT,filename), fullPage:true, animations:'disabled'});
   await info.attach(filename,{body,contentType:'image/png'});
-}
-async function signIn(page, role) {
-  const username = process.env[`BIGBUCKZ_SPRINT3_${role}_USERNAME`];
-  const password = process.env[`BIGBUCKZ_SPRINT3_${role}_PASSWORD`];
-  await page.context().clearCookies();
-  await page.goto('/index.html');
-  await page.evaluate(() => { localStorage.clear(); sessionStorage.clear(); });
-  await page.locator('#username').fill(username);
-  await page.locator('#password').fill(password);
-  await page.locator('#loginForm button[type=submit]').click();
-  await expect(page).toHaveURL(/dashboard\.html/, {timeout:45000});
-  await expect(page.locator('[data-user-role]')).toContainText(role);
 }
 async function preflight(page) {
   const accounts=await page.evaluate(async ()=>{
@@ -118,7 +107,7 @@ test.describe('Full solved accounting problem — production approval run', () =
     const save=()=>writeFileSync(path.join(ROOT,'live-reconciliation.json'),JSON.stringify(record,null,2));
     let step=0;
     try {
-      await signIn(page,'ACCOUNTANT');
+      await signInWithDiagnostics(page,'ACCOUNTANT',info,{clearSession:true});
       await screenshot(page,info,++step,'accountant_dashboard');
       const map=await preflight(page); // No writes before all required account mappings are confirmed.
       record.accountMapping=Object.fromEntries(Object.entries(map).map(([n,x])=>[n,x.id]));
@@ -131,13 +120,13 @@ test.describe('Full solved accounting problem — production approval run', () =
         record.journals.push({...journal,sourceIndex:i+1,status:'PENDING'});
         save();
         await screenshot(page,info,++step,`accountant_submitted_source_${i+1}`);
-        await signIn(page,'MANAGER');
+        await signInWithDiagnostics(page,'MANAGER',info,{clearSession:true});
         await approve(page,journal.id);
         record.journals.at(-1).status='APPROVED';
         save();
         await confirmLedger(page,map,journal);
         await screenshot(page,info,++step,`manager_approved_and_posted_${i+1}`);
-        await signIn(page,'ACCOUNTANT');
+        await signInWithDiagnostics(page,'ACCOUNTANT',info,{clearSession:true});
       }
       // Reconcile the delta created by this unique run against the PDF. Existing
       // production balances are intentionally excluded from this computation.
@@ -156,13 +145,13 @@ test.describe('Full solved accounting problem — production approval run', () =
       record.journals.push({...closing,sourceIndex:'CLOSE',status:'PENDING'});
       save();
       await screenshot(page,info,++step,'accountant_submits_pdf_closing_journal');
-      await signIn(page,'MANAGER');
+      await signInWithDiagnostics(page,'MANAGER',info,{clearSession:true});
       await approve(page,closing.id);
       record.journals.at(-1).status='APPROVED';
       save();
       await confirmLedger(page,map,closing);
       await screenshot(page,info,++step,'manager_approves_pdf_closing');
-      await signIn(page,'ADMIN');
+      await signInWithDiagnostics(page,'ADMIN',info,{clearSession:true});
       await page.goto('/pages/journal-detail.html?id='+closing.id);
       await expect(page.locator('#detailStatus')).toContainText('APPROVED');
       await expect(page.locator('#managerReview')).toBeHidden();
