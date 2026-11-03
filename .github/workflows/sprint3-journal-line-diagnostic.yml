@@ -1,0 +1,85 @@
+name: Sprint 3 Journal Line Diagnostic (Draft Only)
+on:
+  pull_request:
+    paths:
+      - 'tests/e2e/sprint3/journal-line-diagnostic.spec.mjs'
+      - 'tests/e2e/sprint3.journal-diagnostic.config.mjs'
+      - '.github/workflows/sprint3-journal-line-diagnostic.yml'
+  workflow_dispatch:
+    inputs:
+      confirm_draft:
+        description: 'Type CREATE ONE LIVE DRAFT; creates one unsubmitted financial draft and two lines on production'
+        required: true
+        default: 'NO'
+permissions:
+  contents: read
+concurrency:
+  group: sprint3-journal-diagnostic
+  cancel-in-progress: false
+jobs:
+  validate-code:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - name: Validate syntax without touching live accounts
+        run: |
+          node --check tests/e2e/sprint3/journal-line-diagnostic.spec.mjs
+          node --check tests/e2e/sprint3.journal-diagnostic.config.mjs
+          npm install --prefix tests/e2e --no-audit --no-fund
+          cd tests/e2e
+          npx playwright test --config=sprint3.journal-diagnostic.config.mjs --list
+  diagnose:
+    if: ${{ github.event_name == 'workflow_dispatch' && github.event.inputs.confirm_draft == 'CREATE ONE LIVE DRAFT' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    defaults:
+      run:
+        working-directory: tests/e2e
+    env:
+      BIGBUCKZ_SPRINT3_DIAG_CONSENT: ${{ github.event.inputs.confirm_draft }}
+      BIGBUCKZ_SPRINT3_STAGING_URL: https://bigbuckz-frontend.onrender.com
+      BIGBUCKZ_SPRINT3_STAGING_API_URL: https://bigbuckz.onrender.com
+      BIGBUCKZ_SPRINT3_ACCOUNTANT_USERNAME: ${{ secrets.BIGBUCKZ_SPRINT3_ACCOUNTANT_USERNAME || secrets.BIGBUCKZ_E2E_ACCOUNTANT_USERNAME }}
+      BIGBUCKZ_SPRINT3_ACCOUNTANT_PASSWORD: ${{ secrets.BIGBUCKZ_SPRINT3_ACCOUNTANT_PASSWORD || secrets.BIGBUCKZ_E2E_ACCOUNTANT_PASSWORD }}
+      BIGBUCKZ_SPRINT3_ACCOUNT_MAPPING_JSON: ${{ vars.BIGBUCKZ_SPRINT3_ACCOUNT_MAPPING_JSON }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - name: Confirm single unsubmitted production draft only
+        run: |
+          test "$BIGBUCKZ_SPRINT3_DIAG_CONSENT" = 'CREATE ONE LIVE DRAFT'
+          test -n "$BIGBUCKZ_SPRINT3_ACCOUNTANT_USERNAME"
+          test -n "$BIGBUCKZ_SPRINT3_ACCOUNTANT_PASSWORD"
+      - name: Install Chromium
+        run: |
+          npm install --no-audit --no-fund
+          npx playwright install --with-deps chromium
+      - name: Warm up Render without journal mutations
+        shell: bash
+        run: |
+          set -euo pipefail
+          for target in "$BIGBUCKZ_SPRINT3_STAGING_URL/" "$BIGBUCKZ_SPRINT3_STAGING_API_URL/api/auth/csrf"; do
+            success=0
+            for attempt in $(seq 1 20); do
+              status=$(curl -sSL --max-time 20 -o /dev/null -w '%{http_code}' "$target" || true)
+              echo "Warm-up attempt $attempt: HTTP $status"
+              if [[ "$status" =~ ^2[0-9][0-9]$ ]]; then success=1; break; fi
+              sleep 10
+            done
+            if [[ "$success" != 1 ]]; then echo "::error::Render not ready"; exit 1; fi
+          done
+      - name: Create one draft, save two lines, capture HTTP diagnostics
+        run: npx playwright test --config=sprint3.journal-diagnostic.config.mjs
+      - name: Upload draft ID, screenshots, and diagnostic report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: sprint3-draft-line-diagnostic-${{ github.run_number }}
+          path: tests/e2e/artifacts/sprint3/
+          retention-days: 14
+          if-no-files-found: warn
