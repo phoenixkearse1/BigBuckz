@@ -1,4 +1,5 @@
 import { api } from "../api.js";
+import { journalApi } from "../journal-api.js";
 import { getSession, requireSession } from "../auth.js";
 import { initializeLayout } from "../layout.js";
 import { setAlert } from "../validation.js";
@@ -173,3 +174,57 @@ react.addEventListener("click", async () => {
 	}
 });
 refresh();
+
+const emailTrigger = document.querySelector("#openAccountEmail");
+const emailDialog = document.querySelector("#accountEmailDialog");
+const emailForm = document.querySelector("#accountEmailForm");
+const emailError = document.querySelector("#accountEmailError");
+const emailSuccess = document.querySelector("#accountEmailSuccess");
+if (["ADMIN", "ACCOUNTANT"].includes(user?.role)) emailTrigger.classList.remove("hidden");
+emailTrigger.addEventListener("click", async () => {
+  emailError.classList.add("hidden");
+  emailSuccess.classList.add("hidden");
+  try {
+    const recipients = await journalApi.getEmailRecipients(id);
+    const select = document.querySelector("#accountEmailRecipient");
+    select.replaceChildren();
+    for (const r of recipients) {
+      const option = document.createElement("option");
+      option.value = String(r.userId);
+      option.textContent = r.firstName + " " + r.lastName + " (" + r.role + ")";
+      select.append(option);
+    }
+    document.querySelector("#sendAccountEmail").disabled = recipients.length === 0;
+    if (recipients.length === 0) {
+      emailError.textContent = "No eligible active recipients found.";
+      emailError.classList.remove("hidden");
+    }
+    emailDialog.showModal();
+  } catch (error) {
+    setAlert(alertBox, error.message || "Unable to load authorized recipients.");
+  }
+});
+document.querySelector("#closeAccountEmail").addEventListener("click", () => emailDialog.close());
+emailForm.addEventListener("submit", async event => {
+  event.preventDefault();
+  emailError.classList.add("hidden");
+  emailSuccess.classList.add("hidden");
+  const button = document.querySelector("#sendAccountEmail");
+  button.disabled = true;
+  try {
+    const recipientUserId = Number(document.querySelector("#accountEmailRecipient").value);
+    const subject = document.querySelector("#accountEmailSubject").value.trim();
+    const message = document.querySelector("#accountEmailMessage").value.trim();
+    if (!recipientUserId || !subject || !message) throw new Error("Recipient, subject, and message are required.");
+    const response = await journalApi.sendAccountEmail(id, { recipientUserId, subject, message });
+    emailSuccess.textContent = response?.message || "Email sent successfully.";
+    emailSuccess.classList.remove("hidden");
+    document.querySelector("#accountEmailSubject").value = "";
+    document.querySelector("#accountEmailMessage").value = "";
+  } catch (error) {
+    emailError.textContent = error.message || "Unable to send email.";
+    emailError.classList.remove("hidden");
+  } finally {
+    button.disabled = false;
+  }
+});
