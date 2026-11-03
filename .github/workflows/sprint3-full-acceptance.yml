@@ -1,5 +1,11 @@
 name: Sprint 3 Full Browser Acceptance + Demo
 on:
+  pull_request:
+    paths:
+      - 'frontend/**'
+      - 'tests/e2e/sprint3/**'
+      - 'tests/e2e/sprint3.playwright.config.mjs'
+      - '.github/workflows/sprint3-full-acceptance.yml'
   workflow_dispatch:
     inputs:
       confirm_staging:
@@ -12,7 +18,29 @@ concurrency:
 permissions:
   contents: read
 jobs:
+  test-catalog:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - name: Verify Sprint 3 JS syntax
+        run: |
+          node --check tests/e2e/sprint3/acceptance.spec.mjs
+          node --check tests/e2e/sprint3/staging.mjs
+          node --check tests/e2e/sprint3.playwright.config.mjs
+          node --check frontend/js/api.js
+          node --check frontend/js/pages/account-details.js
+      - name: Install Playwright test runner (no staging credentials required)
+        run: npm install --prefix tests/e2e --no-audit --no-fund
+      - name: Require at least 100 separately registered browser cases
+        run: |
+          cd tests/e2e
+          npx playwright test --config=sprint3.playwright.config.mjs --list | tee sprint3-test-catalog.txt
+          node --input-type=module -e "import fs from 'node:fs'; const s=fs.readFileSync('sprint3-test-catalog.txt','utf8'); const n=Number(s.match(/Total: (\\d+) tests? in/)?.[1]||0); console.log('Registered Sprint 3 tests:',n); if(n<100) process.exit(1);"
   acceptance:
+    if: ${{ github.event_name == 'workflow_dispatch' && github.event.inputs.confirm_staging == 'YES' }}
     if: ${{ github.event.inputs.confirm_staging == 'YES' }}
     runs-on: ubuntu-latest
     timeout-minutes: 90
