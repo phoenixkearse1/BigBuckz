@@ -54,7 +54,7 @@ class AccountServiceTest {
         List<Consumer<AccountRequest>> invalid = List.of(
             r -> r.setAccountName(null), r -> r.setAccountName(" "),
             r -> r.setAccountDescription(null), r -> r.setAccountDescription(" "),
-            r -> r.setAccountNumber(null), r -> r.setAccountNumber(0), r -> r.setAccountNumber(-1),
+            r -> r.setAccountNumber(null), r -> r.setAccountNumber(0L), r -> r.setAccountNumber(-1L),
             r -> r.setCategoryId(null), r -> r.setSubcategoryId(null),
             r -> r.setDisplayOrder(null), r -> r.setDisplayOrder(0), r -> r.setDisplayOrder(-1)
         );
@@ -159,7 +159,7 @@ class AccountServiceTest {
     void rejectsNonTenDigitAccountNumbersBeforeWriting(int accountNumber) throws Exception {
         stubCategory();
         AccountRequest request = validRequest();
-        request.setAccountNumber(accountNumber);
+        request.setAccountNumber((long) accountNumber);
         assertThatThrownBy(() -> service.createAccount(request, "admin"))
             .isInstanceOf(IllegalArgumentException.class)
             .hasMessageContaining("exactly ten digits");
@@ -243,7 +243,7 @@ class AccountServiceTest {
         AccountService spy = spy(service);
         doReturn(null).when(spy).getAccountById(21L);
         List<Consumer<AccountRequest>> mutations = List.of(
-            r -> r.setAccountName(" "), r -> r.setAccountNumber(0),
+            r -> r.setAccountName(" "), r -> r.setAccountNumber(0L),
             r -> r.setDisplayOrder(0), r -> r.setInitialBalance(new BigDecimal("0.001")),
             r -> r.setDebit(new BigDecimal("-0.01")), r -> r.setCredit(new BigDecimal("0.001")),
             r -> r.setBalance(new BigDecimal("10000000000000"))
