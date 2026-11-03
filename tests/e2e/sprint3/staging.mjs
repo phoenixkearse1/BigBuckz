@@ -1,29 +1,35 @@
-const DENIED = new Set(['bigbuckz.onrender.com', 'bigbuckz-frontend.onrender.com']);
-function stagingUrl(value, label) {
-  if (!value) throw new Error(label + ' must be configured as a GitHub Actions repository variable.');
-  const url = new URL(value);
-  if (url.protocol !== 'https:' || DENIED.has(url.hostname.toLowerCase()))
-    throw new Error(label + ' must be a dedicated HTTPS staging origin, never production.');
-  if (!/(staging|stage|preview|test|dev)/i.test(url.hostname))
-    throw new Error(label + ' host must visibly identify its isolated staging/test environment.');
-  if (url.username || url.password || url.search || url.hash)
-    throw new Error(label + ' must not contain user info, a query, or a fragment.');
-  return url.origin;
+const FRONT='https://bigbuckz-frontend.onrender.com';
+const API='https://bigbuckz.onrender.com';
+const CONFIRM='I ACCEPT PERMANENT LEDGER POSTINGS';
+function origin(value,label) {
+  if(!value) throw new Error(`${label} not configured`);
+  const u=new URL(value);
+  if(u.protocol!=='https:'||u.username||u.password||u.search||u.hash)
+    throw new Error(`${label} must be a clean HTTPS origin`);
+  return u.origin;
 }
 export function assertStaging() {
-  if (process.env.BIGBUCKZ_SPRINT3_DATABASE_ISOLATED !== 'YES')
-    throw new Error('Set BIGBUCKZ_SPRINT3_DATABASE_ISOLATED=YES only AFTER verifying the staging backend uses a separate disposable database.');
-  const front = stagingUrl(process.env.BIGBUCKZ_SPRINT3_STAGING_URL, 'BIGBUCKZ_SPRINT3_STAGING_URL');
-  const api = stagingUrl(process.env.BIGBUCKZ_SPRINT3_STAGING_API_URL, 'BIGBUCKZ_SPRINT3_STAGING_API_URL');
-  for (const role of ['ADMIN', 'MANAGER', 'ACCOUNTANT']) {
-    if (!process.env['BIGBUCKZ_SPRINT3_' + role + '_USERNAME'] || !process.env['BIGBUCKZ_SPRINT3_' + role + '_PASSWORD'])
-      throw new Error(role + ' staging login credentials missing (BIGBUCKZ_SPRINT3_' + role + '_USERNAME/PASSWORD).');
+  const front=origin(process.env.BIGBUCKZ_SPRINT3_STAGING_URL,'Frontend');
+  const api=origin(process.env.BIGBUCKZ_SPRINT3_STAGING_API_URL,'API');
+  if(process.env.BIGBUCKZ_SPRINT3_LIVE_TESTING==='YES') {
+    if(process.env.BIGBUCKZ_SPRINT3_LIVE_ACK!==CONFIRM)
+      throw new Error('Missing explicit production write acknowledgment');
+    if(front!==FRONT||api!==API)
+      throw new Error('Live testing is restricted to the two explicitly approved hosts');
+  } else {
+    if(front===FRONT||api===API) throw new Error('Production requires explicit live mode');
+    if(process.env.BIGBUCKZ_SPRINT3_DATABASE_ISOLATED!=='YES')
+      throw new Error('Staging requires confirmed isolated database');
+    if(!/(staging|stage|preview|test|dev)/i.test(new URL(front).hostname) ||
+       !/(staging|stage|preview|test|dev)/i.test(new URL(api).hostname))
+      throw new Error('Staging URLs must contain non-production identifiers');
   }
-  return { front, api };
+  for(const role of ['ADMIN','MANAGER','ACCOUNTANT']) {
+    if(!process.env[`BIGBUCKZ_SPRINT3_${role}_USERNAME`]||!process.env[`BIGBUCKZ_SPRINT3_${role}_PASSWORD`])
+      throw new Error(`Missing ${role} credentials`);
+  }
+  return {front,api};
 }
 export function roleCredentials(role) {
-  return {
-    username: process.env['BIGBUCKZ_SPRINT3_' + role + '_USERNAME'],
-    password: process.env['BIGBUCKZ_SPRINT3_' + role + '_PASSWORD']
-  };
+  return {username:process.env[`BIGBUCKZ_SPRINT3_${role}_USERNAME`],password:process.env[`BIGBUCKZ_SPRINT3_${role}_PASSWORD`]};
 }

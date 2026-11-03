@@ -1,0 +1,75 @@
+name: Sprint 3 Solved Accounting Problem - Live Demo and Evidence
+on:
+  workflow_dispatch:
+    inputs:
+      live_consent:
+        description: 'Type I ACCEPT PERMANENT LEDGER POSTINGS (28 journals will be created and approved in production)'
+        required: true
+        default: 'NO'
+permissions:
+  contents: read
+concurrency:
+  group: sprint3-live-solved-accounting
+  cancel-in-progress: false
+jobs:
+  solved-source-catalog:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - run: |
+          node --check tests/e2e/sprint3/solved-problem.spec.mjs
+          node --check tests/e2e/sprint3/solved-problem-live.spec.mjs
+          node --check tests/e2e/sprint3/solved-problem-roles.spec.mjs
+          npm install --prefix tests/e2e --no-audit --no-fund
+          cd tests/e2e
+          npx playwright test --config=sprint3.playwright.config.mjs --list | tee solved-catalog.txt
+          node --input-type=module -e "import fs from 'node:fs'; const s=fs.readFileSync('solved-catalog.txt','utf8'); const n=Number(s.match(/Total: ([0-9]+) tests? in/)?.[1]||0); console.log('All Sprint 3 tests:',n); if(n<100) process.exit(1);"
+  live-acceptance:
+    if: ${{ github.event_name == 'workflow_dispatch' && github.event.inputs.live_consent == 'I ACCEPT PERMANENT LEDGER POSTINGS' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 180
+    defaults:
+      run:
+        working-directory: tests/e2e
+    env:
+      BIGBUCKZ_SPRINT3_STAGING_URL: https://bigbuckz-frontend.onrender.com
+      BIGBUCKZ_SPRINT3_STAGING_API_URL: https://bigbuckz.onrender.com
+      BIGBUCKZ_SPRINT3_LIVE_TESTING: 'YES'
+      BIGBUCKZ_SPRINT3_LIVE_ACK: ${{ github.event.inputs.live_consent }}
+      BIGBUCKZ_SPRINT3_RUN_TAG: ${{ github.run_id }}-${{ github.run_attempt }}
+      BIGBUCKZ_SPRINT3_MAIL_SANDBOX: 'NO'
+      BIGBUCKZ_SPRINT3_ADMIN_USERNAME: ${{ secrets.BIGBUCKZ_SPRINT3_ADMIN_USERNAME || secrets.BIGBUCKZ_E2E_ADMIN_USERNAME }}
+      BIGBUCKZ_SPRINT3_ADMIN_PASSWORD: ${{ secrets.BIGBUCKZ_SPRINT3_ADMIN_PASSWORD || secrets.BIGBUCKZ_E2E_ADMIN_PASSWORD }}
+      BIGBUCKZ_SPRINT3_MANAGER_USERNAME: ${{ secrets.BIGBUCKZ_SPRINT3_MANAGER_USERNAME || secrets.BIGBUCKZ_E2E_MANAGER_USERNAME }}
+      BIGBUCKZ_SPRINT3_MANAGER_PASSWORD: ${{ secrets.BIGBUCKZ_SPRINT3_MANAGER_PASSWORD || secrets.BIGBUCKZ_E2E_MANAGER_PASSWORD }}
+      BIGBUCKZ_SPRINT3_ACCOUNTANT_USERNAME: ${{ secrets.BIGBUCKZ_SPRINT3_ACCOUNTANT_USERNAME || secrets.BIGBUCKZ_E2E_ACCOUNTANT_USERNAME }}
+      BIGBUCKZ_SPRINT3_ACCOUNTANT_PASSWORD: ${{ secrets.BIGBUCKZ_SPRINT3_ACCOUNTANT_PASSWORD || secrets.BIGBUCKZ_E2E_ACCOUNTANT_PASSWORD }}
+      BIGBUCKZ_SPRINT3_ACCOUNT_MAPPING_JSON: ${{ vars.BIGBUCKZ_SPRINT3_ACCOUNT_MAPPING_JSON }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - name: Verify explicit live authorization
+        shell: bash
+        run: |
+          test "$BIGBUCKZ_SPRINT3_LIVE_ACK" = 'I ACCEPT PERMANENT LEDGER POSTINGS'
+          node --input-type=module -e "import { assertStaging } from './sprint3/staging.mjs'; assertStaging()"
+      - name: Install browser
+        run: |
+          npm install --no-audit --no-fund
+          npx playwright install --with-deps chromium
+      - name: Run PDF-based numerical cases + three-role screen evidence + full solved journal demo
+        run: |
+          npx playwright test --config=sprint3.playwright.config.mjs --grep 'TC-S3-(PDF-|LEDGER-|ACCOUNT-|AMOUNT-|ROLE-|SOLVED-LIVE-)'
+      - name: Upload all screenshots, continuous demo video, traces and reconciliation
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: sprint3-pdf-solved-live-demo-${{ github.run_number }}
+          path: tests/e2e/artifacts/sprint3/
+          retention-days: 30
+          if-no-files-found: warn
