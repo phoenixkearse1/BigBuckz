@@ -36,7 +36,7 @@ jobs:
           node-version: '24'
       - name: Install browser
         run: |
-          npm ci --no-audit --no-fund
+          npm install --no-audit --no-fund
           npx playwright install --with-deps chromium
       - name: Login smoke for all 3 roles; no journal writes
         run: npx playwright test --config=sprint3.playwright.config.mjs sprint3/login-smoke.spec.mjs
