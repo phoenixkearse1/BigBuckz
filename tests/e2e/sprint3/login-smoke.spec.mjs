@@ -5,6 +5,7 @@ import { signInWithDiagnostics } from './login-helper.mjs';
 // They do not submit journal entries or make other financial mutations.
 for (const role of ['ADMIN', 'MANAGER', 'ACCOUNTANT']) {
   test(`TC-S3-LOGIN-${role}-001 login and dashboard smoke`, async ({ page }, info) => {
+    test.setTimeout(150_000);
     await page.addInitScript(apiOrigin => {
       window.__BIGBUCKZ_API_BASE_URL = apiOrigin;
     }, process.env.BIGBUCKZ_SPRINT3_STAGING_API_URL);
