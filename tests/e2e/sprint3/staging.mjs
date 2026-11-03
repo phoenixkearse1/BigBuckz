@@ -16,14 +16,14 @@ export function assertStaging() {
   const front = stagingUrl(process.env.BIGBUCKZ_SPRINT3_STAGING_URL, 'BIGBUCKZ_SPRINT3_STAGING_URL');
   const api = stagingUrl(process.env.BIGBUCKZ_SPRINT3_STAGING_API_URL, 'BIGBUCKZ_SPRINT3_STAGING_API_URL');
   for (const role of ['ADMIN', 'MANAGER', 'ACCOUNTANT']) {
-    if (!process.env['BIGBUCKZ_E2E_' + role + '_USERNAME'] || !process.env['BIGBUCKZ_E2E_' + role + '_PASSWORD'])
-      throw new Error(role + ' staging login credentials missing (BIGBUCKZ_E2E_' + role + '_USERNAME/PASSWORD).');
+    if (!process.env['BIGBUCKZ_SPRINT3_' + role + '_USERNAME'] || !process.env['BIGBUCKZ_SPRINT3_' + role + '_PASSWORD'])
+      throw new Error(role + ' staging login credentials missing (BIGBUCKZ_SPRINT3_' + role + '_USERNAME/PASSWORD).');
   }
   return { front, api };
 }
 export function roleCredentials(role) {
   return {
-    username: process.env['BIGBUCKZ_E2E_' + role + '_USERNAME'],
-    password: process.env['BIGBUCKZ_E2E_' + role + '_PASSWORD']
+    username: process.env['BIGBUCKZ_SPRINT3_' + role + '_USERNAME'],
+    password: process.env['BIGBUCKZ_SPRINT3_' + role + '_PASSWORD']
   };
 }
