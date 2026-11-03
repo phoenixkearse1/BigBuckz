@@ -25,6 +25,8 @@ async function login(page, role) {
   await expect(page).toHaveURL(/dashboard\.html/, { timeout: 30000 });
   await expect(page.locator('[data-user-role]')).toContainText(role);
   await expect(page.locator('#dashboardError')).toBeHidden({ timeout: 30000 });
+  const effectiveApi = await page.evaluate(async () => (await import('/js/api.js')).API_BASE_URL);
+  expect(effectiveApi).toBe(new URL(stage.api).origin);
 }
 async function changeRole(page, role) {
   await page.context().clearCookies();
@@ -115,8 +117,8 @@ for (const state of ['PENDING', 'APPROVED', 'REJECTED', 'DRAFT']) {
 }
 caseOf('journal All status tab resets active state', 'journals', async p => {
   await p.locator('[data-status="PENDING"]').click();
-  await p.locator('.journal-tabs button:not([data-status])').click();
-  await expect(p.locator('.journal-tabs button:not([data-status])')).toHaveClass(/active/);
+  await p.locator('.journal-tabs [data-status=""]').click();
+  await expect(p.locator('.journal-tabs [data-status=""]')).toHaveClass(/active/);
 });
 for (const field of ['journalFrom','journalTo','journalAccount','journalAmount']) {
   caseOf('journal ' + field + ' filter accepts input', 'journals', async p => {
@@ -210,6 +212,22 @@ caseOf('ledger clear resets filters', 'ledger', async p => {
 });
 caseOf('ledger has account details navigation', 'ledger', async p => expect(p.locator('#detailsLink')).toHaveAttribute('href', /account-details\.html\?id=/));
 
+// Account details, email authorization, and journal-to-ledger navigation.
+caseOf('account detail loads selected account', 'account-detail', async p => expect(p.locator('#detailAccountName')).not.toHaveText('—'));
+caseOf('account detail links to the selected ledger', 'account-detail', async p => expect(p.locator('#viewLedgerLink')).toHaveAttribute('href', /ledger\\.html\\?id=/));
+caseOf('account email button matches sender role', 'account-detail', async (p,r) => {
+  if (r === 'MANAGER') await expect(p.locator('#openAccountEmail')).toBeHidden();
+  else await expect(p.locator('#openAccountEmail')).toBeVisible();
+});
+caseOf('account email opens restricted recipient composer', 'account-detail', async (p,r) => {
+  if (r === 'MANAGER') return expect(p.locator('#openAccountEmail')).toBeHidden();
+  await p.locator('#openAccountEmail').click();
+  await expect(p.locator('#accountEmailDialog')).toBeVisible();
+  await expect(p.locator('#accountEmailError')).toBeHidden();
+});
+caseOf('account email subject is limited to 200 characters', 'account-detail', async p => expect(p.locator('#accountEmailSubject')).toHaveAttribute('maxlength','200'));
+caseOf('account email body is limited to 10000 characters', 'account-detail', async p => expect(p.locator('#accountEmailMessage')).toHaveAttribute('maxlength','10000'));
+
 for (const role of roles) {
   scenarios.forEach(({ name, category, run }, i) => {
     const id = 'TC-S3-' + role + '-' + String(i+1).padStart(3,'0');
@@ -222,6 +240,7 @@ for (const role of roles) {
       else if (category === 'entry' || category === 'calculator') await entry(page);
       else if (category === 'ledger') await ledger(page);
       else if (category === 'ledger-missing') await open(page,'ledger.html');
+      else if (category === 'account-detail') { const accountId = await firstAccount(page); await open(page,'account-details.html?id='+accountId); await expect(page.locator('#detailAccountName')).not.toHaveText('—',{timeout:30000}); }
       await run(page, role);
       await shot(page, info, 2, category + '_assertion_passed');
     });
