@@ -131,6 +131,26 @@ class JournalPostgresTest {
         return jdbc.queryForObject("SELECT COUNT(*) FROM public." + table,Integer.class);
     }
 
+    @org.junit.jupiter.params.ParameterizedTest
+    @org.junit.jupiter.params.provider.NullAndEmptySource
+    @org.junit.jupiter.params.provider.ValueSource(strings={"   ", " Test "})
+    void optionalDescriptionCanBeCreatedClearedAndPosted(String description) {
+        LocalDate date = LocalDate.of(2026,11,1);
+        long id = journals.create("author",new JournalCreateRequest(date,description)).journal().id();
+        String expected = description == null || description.isBlank() ? null : "Test";
+        assertEquals(expected,journals.get("author",id).journal().description());
+        journals.update("author",id,new JournalCreateRequest(date,"Existing"));
+        journals.update("author",id,new JournalCreateRequest(date,description));
+        assertEquals(expected,journals.get("author",id).journal().description());
+        journals.addLine("author",id,line(1,1,"DEBIT","10.00"));
+        journals.addLine("author",id,line(2,2,"CREDIT","10.00"));
+        journals.submit("author",id);
+        journals.approve("manager",id);
+        assertEquals(2,count("ledger_entries"));
+        assertEquals(expected,jdbc.queryForObject(
+            "SELECT description FROM public.ledger_entries WHERE journal_entry_id=? LIMIT 1",String.class,id));
+    }
+
     @Test void apiMessageSeedIsRepeatableAndPreservesExistingMessages() throws Exception {
         var catalog = new JournalErrorRepository(jdbc);
         var transaction = new TransactionTemplate(transactions);

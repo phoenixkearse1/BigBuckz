@@ -51,6 +51,13 @@ class JournalControllerSecurityTest {
         verify(service).create(eq("tester"), argThat(r -> r.description().equals("Test")));
     }
 
+    @ParameterizedTest @ValueSource(strings={"{}", "{\"description\":null}"})
+    void omittedOrNullDescriptionsReachCreate(String body) throws Exception {
+        mvc.perform(post("/api/journals").session(session("ACCOUNTANT")).with(csrf())
+            .contentType("application/json").content(body)).andExpect(status().isCreated());
+        verify(service).create(eq("tester"),argThat(r -> r.description() == null));
+    }
+
     @ParameterizedTest @ValueSource(strings={"ADMIN","MANAGER","ACCOUNTANT"})
     void allSupportedRolesCanRead(String role) throws Exception {
         mvc.perform(get("/api/journals").session(session(role))).andExpect(status().isOk());

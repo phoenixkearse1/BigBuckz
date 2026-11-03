@@ -29,13 +29,17 @@ public class JournalRepository {
     }
 
     public long createDraft(JournalCreateRequest request,long creatorId) {
-        if(request==null || request.description()==null || request.description().isBlank())
-            throw new IllegalArgumentException("Description required");
+        if(request==null)
+            throw new IllegalArgumentException("Request required");
         Long id=jdbc.queryForObject("""
             INSERT INTO public.journal_entries(entry_date,description,created_by_user_id)
             VALUES(COALESCE(?,CURRENT_DATE),?,?) RETURNING id
-            """,Long.class,request.entryDate(),request.description().trim(),creatorId);
+            """,Long.class,request.entryDate(),normalizeDescription(request.description()),creatorId);
         return java.util.Objects.requireNonNull(id);
+    }
+
+    public static String normalizeDescription(String description) {
+        return description == null || description.isBlank() ? null : description.trim();
     }
 
     public JournalResponse findById(long id) {
