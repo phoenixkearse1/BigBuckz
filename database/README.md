@@ -26,3 +26,7 @@ The [test instructions](../tests/README.md) runs the actual account SQL
 in unique schemas inside an explicitly disposable loopback database. Current local
 verification includes 42 PostgreSQL cases; it does not prove the deployed schema/data
 matches this branch. Coordinate shared schema/persistence verification with Phoenix.
+
+## Professor-confirmed ten-digit account numbers
+
+Account numbers now require ten digits (category prefix 1-5 followed by nine digits). The baseline schema uses BIGINT, and existing databases require the **manual** migration `migrations/20261103_ten_digit_account_numbers.sql` before deploying the backend/frontend update. See [controlled rollout](../docs/ten-digit-account-number-migration.md). Account IDs and ledger foreign keys do not change.
