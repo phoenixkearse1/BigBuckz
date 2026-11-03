@@ -214,7 +214,7 @@ caseOf('ledger has account details navigation', 'ledger', async p => expect(p.lo
 
 // Account details, email authorization, and journal-to-ledger navigation.
 caseOf('account detail loads selected account', 'account-detail', async p => expect(p.locator('#detailAccountName')).not.toHaveText('—'));
-caseOf('account detail links to the selected ledger', 'account-detail', async p => expect(p.locator('#viewLedgerLink')).toHaveAttribute('href', /ledger\\.html\\?id=/));
+caseOf('account detail links to the selected ledger', 'account-detail', async p => expect(p.locator('#viewLedgerLink')).toHaveAttribute('href', /ledger\.html\?id=/));
 caseOf('account email button matches sender role', 'account-detail', async (p,r) => {
   if (r === 'MANAGER') await expect(p.locator('#openAccountEmail')).toBeHidden();
   else await expect(p.locator('#openAccountEmail')).toBeVisible();
