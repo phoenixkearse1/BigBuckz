@@ -1,0 +1,57 @@
+name: Sprint 3 Full Browser Acceptance + Demo
+on:
+  workflow_dispatch:
+    inputs:
+      confirm_staging:
+        description: 'Type YES; tests create persistent financial test journals on isolated staging database'
+        required: true
+        default: 'NO'
+concurrency:
+  group: sprint3-acceptance-staging
+  cancel-in-progress: false
+permissions:
+  contents: read
+jobs:
+  acceptance:
+    if: ${{ github.event.inputs.confirm_staging == 'YES' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    defaults:
+      run:
+        working-directory: tests/e2e
+    env:
+      BIGBUCKZ_SPRINT3_STAGING_URL: ${{ vars.BIGBUCKZ_SPRINT3_STAGING_URL }}
+      BIGBUCKZ_SPRINT3_STAGING_API_URL: ${{ vars.BIGBUCKZ_SPRINT3_STAGING_API_URL }}
+      BIGBUCKZ_SPRINT3_DATABASE_ISOLATED: ${{ vars.BIGBUCKZ_SPRINT3_DATABASE_ISOLATED }}
+      BIGBUCKZ_SPRINT3_MAIL_SANDBOX: ${{ vars.BIGBUCKZ_SPRINT3_MAIL_SANDBOX }}
+      BIGBUCKZ_E2E_ADMIN_USERNAME: ${{ secrets.BIGBUCKZ_E2E_ADMIN_USERNAME }}
+      BIGBUCKZ_E2E_ADMIN_PASSWORD: ${{ secrets.BIGBUCKZ_E2E_ADMIN_PASSWORD }}
+      BIGBUCKZ_E2E_MANAGER_USERNAME: ${{ secrets.BIGBUCKZ_E2E_MANAGER_USERNAME }}
+      BIGBUCKZ_E2E_MANAGER_PASSWORD: ${{ secrets.BIGBUCKZ_E2E_MANAGER_PASSWORD }}
+      BIGBUCKZ_E2E_ACCOUNTANT_USERNAME: ${{ secrets.BIGBUCKZ_E2E_ACCOUNTANT_USERNAME }}
+      BIGBUCKZ_E2E_ACCOUNTANT_PASSWORD: ${{ secrets.BIGBUCKZ_E2E_ACCOUNTANT_PASSWORD }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - name: Refuse live environments or missing staging credentials
+        shell: bash
+        run: |
+          node --input-type=module -e "import { assertStaging } from './sprint3/staging.mjs'; assertStaging()"
+      - name: Install Playwright Chromium
+        run: |
+          npm ci --no-audit --no-fund || npm install --no-audit --no-fund
+          npx playwright install --with-deps chromium
+      - name: List registered acceptance test cases
+        run: npx playwright test --config=sprint3.playwright.config.mjs --list
+      - name: Execute all Sprint 3 browser tests and record demo
+        run: npx playwright test --config=sprint3.playwright.config.mjs
+      - name: Upload screenshots, full recordings, traces and reports
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: sprint3-full-browser-demo-${{ github.run_number }}
+          path: tests/e2e/artifacts/sprint3/
+          retention-days: 30
+          if-no-files-found: warn
