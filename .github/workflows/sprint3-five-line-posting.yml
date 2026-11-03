@@ -1,0 +1,89 @@
+name: Sprint 3 Five-Line Journal Posting Smoke
+on:
+  pull_request:
+    paths:
+      - 'tests/e2e/sprint3/five-line-posting.spec.mjs'
+      - 'tests/e2e/sprint3.five-line.config.mjs'
+      - '.github/workflows/sprint3-five-line-posting.yml'
+  workflow_dispatch:
+    inputs:
+      confirm_posting:
+        description: 'Type APPROVE ONE FIVE LINE JOURNAL to create and permanently post one live balanced five-line journal'
+        required: true
+        default: 'NO'
+permissions:
+  contents: read
+concurrency:
+  group: sprint3-financial-posting
+  cancel-in-progress: false
+jobs:
+  validate-code:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - name: Validate one Playwright case without writing financial records
+        run: |
+          node --check tests/e2e/sprint3/five-line-posting.spec.mjs
+          node --check tests/e2e/sprint3.five-line.config.mjs
+          npm install --prefix tests/e2e --no-audit --no-fund
+          cd tests/e2e
+          npx playwright test --config=sprint3.five-line.config.mjs --list
+  post-five-lines:
+    if: ${{ github.event_name == 'workflow_dispatch' && github.event.inputs.confirm_posting == 'APPROVE ONE FIVE LINE JOURNAL' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    defaults:
+      run:
+        working-directory: tests/e2e
+    env:
+      BIGBUCKZ_SPRINT3_FIVE_CONSENT: ${{ github.event.inputs.confirm_posting }}
+      BIGBUCKZ_SPRINT3_STAGING_URL: https://bigbuckz-frontend.onrender.com
+      BIGBUCKZ_SPRINT3_STAGING_API_URL: https://bigbuckz.onrender.com
+      BIGBUCKZ_SPRINT3_ACCOUNTANT_USERNAME: ${{ secrets.BIGBUCKZ_SPRINT3_ACCOUNTANT_USERNAME || secrets.BIGBUCKZ_E2E_ACCOUNTANT_USERNAME }}
+      BIGBUCKZ_SPRINT3_ACCOUNTANT_PASSWORD: ${{ secrets.BIGBUCKZ_SPRINT3_ACCOUNTANT_PASSWORD || secrets.BIGBUCKZ_E2E_ACCOUNTANT_PASSWORD }}
+      BIGBUCKZ_SPRINT3_MANAGER_USERNAME: ${{ secrets.BIGBUCKZ_SPRINT3_MANAGER_USERNAME || secrets.BIGBUCKZ_E2E_MANAGER_USERNAME }}
+      BIGBUCKZ_SPRINT3_MANAGER_PASSWORD: ${{ secrets.BIGBUCKZ_SPRINT3_MANAGER_PASSWORD || secrets.BIGBUCKZ_E2E_MANAGER_PASSWORD }}
+      BIGBUCKZ_SPRINT3_ACCOUNT_MAPPING_JSON: ${{ vars.BIGBUCKZ_SPRINT3_ACCOUNT_MAPPING_JSON }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - name: Verify the explicit permanent-posting confirmation
+        run: |
+          test "$BIGBUCKZ_SPRINT3_FIVE_CONSENT" = 'APPROVE ONE FIVE LINE JOURNAL'
+          test -n "$BIGBUCKZ_SPRINT3_ACCOUNTANT_USERNAME"
+          test -n "$BIGBUCKZ_SPRINT3_ACCOUNTANT_PASSWORD"
+          test -n "$BIGBUCKZ_SPRINT3_MANAGER_USERNAME"
+          test -n "$BIGBUCKZ_SPRINT3_MANAGER_PASSWORD"
+      - name: Install Chromium
+        run: |
+          npm install --no-audit --no-fund
+          npx playwright install --with-deps chromium
+      - name: Warm up frontend and backend without database writes
+        shell: bash
+        run: |
+          set -euo pipefail
+          for target in "$BIGBUCKZ_SPRINT3_STAGING_URL/" "$BIGBUCKZ_SPRINT3_STAGING_API_URL/api/auth/csrf"; do
+            success=0
+            for attempt in $(seq 1 20); do
+              status=$(curl -sSL --max-time 20 -o /dev/null -w '%{http_code}' "$target" || true)
+              echo "Warm-up attempt $attempt: HTTP $status"
+              if [[ "$status" =~ ^2[0-9][0-9]$ ]]; then success=1; break; fi
+              sleep 10
+            done
+            if [[ "$success" != 1 ]]; then echo "::error::Render service not ready"; exit 1; fi
+          done
+      - name: Create, submit, approve and reconcile exactly one live journal
+        run: npx playwright test --config=sprint3.five-line.config.mjs
+      - name: Upload screenshots and reconciliation report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: sprint3-five-line-posting-${{ github.run_number }}
+          path: tests/e2e/artifacts/sprint3/
+          retention-days: 30
+          if-no-files-found: warn
