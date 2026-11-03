@@ -1,0 +1,144 @@
+<!doctype html>
+<html lang="en">
+	<head>
+		<meta charset="utf-8">
+		<meta name="viewport" content="width=device-width, initial-scale=1">
+		<title>Journal Details | Big Buckz</title>
+		<link rel="stylesheet" href="../css/variables.css">
+		<link rel="stylesheet" href="../css/base.css">
+		<link rel="stylesheet" href="../css/components.css">
+		<link rel="stylesheet" href="../css/layout.css">
+		<link rel="stylesheet" href="../css/pages.css">
+		<link rel="stylesheet" href="../css/accounts.css">
+		<link rel="stylesheet" href="../css/journal.css">
+	</head>
+	<body>
+		<div class="app-shell">
+			<aside class="sidebar">
+				<div class="brand">
+					<span class="brand-mark">↗</span>
+					<span>Big Buckz</span>
+				</div>
+				<nav class="nav">
+					<a href="dashboard.html" data-page="dashboard">▦ Dashboard</a>
+					<a href="accounts.html" data-page="accounts">▤ Chart of Accounts</a>
+					<a href="journal-entry.html" data-page="journal">≡ Journalizing</a>
+					<a href="users.html" data-page="users">♙ User Management</a>
+					<a href="pending-requests.html" data-page="requests">◫ Pending Requests</a>
+					<a href="report-users.html" data-page="reports">▥ Reports</a>
+				</nav>
+				<div class="sidebar-bottom nav">
+					<a href="javascript:void(0)" data-logout>↪ Sign Out</a>
+				</div>
+			</aside>
+			<div class="main-shell">
+				<header class="topbar">
+					<button class="mobile-menu-btn" data-mobile-menu>☰</button>
+					<div>
+					</div>
+					<div class="user-menu">
+						<div class="avatar" data-user-avatar>BB</div>
+						<div class="user-meta">
+							<strong data-user-name>Big Buckz</strong>
+							<span data-user-role>User</span>
+						</div>
+					</div>
+				</header>
+				<main class="content">
+					<div class="page-heading">
+						<div>
+							<h1 id="detailHeading">Journal Details</h1>
+						</div>
+						<div class="actions">
+							<a class="btn btn-secondary" href="journals.html">Back to Journal Status</a>
+							<a class="btn btn-primary hidden" id="editJournalLink" href="#">Edit Journal</a>
+						</div>
+					</div>
+					<div id="detailError" class="journal-error hidden">
+					</div>
+					<div id="detailSuccess" class="journal-success hidden">
+					</div>
+					<section class="card card-pad">
+						<div class="journal-grid four">
+							<div>
+								<span class="small muted">Status</span>
+								<strong id="detailStatus">—</strong>
+							</div>
+							<div>
+								<span class="small muted">Entry Date</span>
+								<strong id="detailDate">—</strong>
+							</div>
+							<div>
+								<span class="small muted">Created By</span>
+								<strong id="detailCreator">—</strong>
+							</div>
+							<div>
+								<span class="small muted">Reviewed By</span>
+								<strong id="detailReviewer">—</strong>
+							</div>
+						</div>
+						<div class="mt-2">
+							<span class="small muted">Description</span>
+							<p id="detailDescription">—</p>
+						</div>
+						<div class="mt-2 hidden" id="rejectionBox">
+							<span class="small muted">Rejection Reason</span>
+							<p id="rejectionReason">
+							</p>
+						</div>
+					</section>
+					<section class="card mt-2">
+						<div class="table-wrap">
+							<table class="table">
+								<thead>
+									<tr>
+										<th>#</th>
+										<th>Account</th>
+										<th>Description</th>
+										<th>Debit</th>
+										<th>Credit</th>
+									</tr>
+								</thead>
+								<tbody id="detailLines">
+								</tbody>
+								<tfoot>
+									<tr class="journal-total-row">
+										<td colspan="3">Totals</td>
+										<td id="detailDebits">$0.00</td>
+										<td id="detailCredits">$0.00</td>
+									</tr>
+								</tfoot>
+							</table>
+						</div>
+					</section>
+					<section class="card card-pad mt-2 review-card hidden" id="managerReview">
+						<h2>Manager Review</h2>
+						<div class="journal-actions">
+							<button class="btn btn-success" id="approveJournal" type="button">Approve</button>
+							<button class="btn btn-danger" id="openReject" type="button">Reject</button>
+						</div>
+					</section>
+					<section class="card card-pad mt-2">
+						<h2>Supporting Documents</h2>
+						<div id="detailAttachments" class="attachment-list">
+						</div>
+					</section>
+					<dialog class="journal-dialog" id="rejectDialog">
+						<h2>Reject Journal</h2>
+						<div class="field">
+							<label for="rejectComment">Reason</label>
+							<textarea class="textarea" id="rejectComment" maxlength="2000">
+							</textarea>
+						</div>
+						<div class="journal-actions mt-2">
+							<button class="btn btn-danger" id="confirmReject" type="button">Reject Journal</button>
+							<button class="btn btn-secondary" id="cancelReject" type="button">Cancel</button>
+						</div>
+					</dialog>
+				</main>
+			</div>
+		</div>
+		<script type="module" src="../js/pages/journal-detail.js">
+		</script>
+	</body>
+</html>

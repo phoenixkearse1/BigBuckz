@@ -1,60 +1,94 @@
 <!doctype html>
 <html lang="en">
-<head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Access Requests Report | Big Buckz</title>
-  <link rel="stylesheet" href="../css/variables.css">
-  <link rel="stylesheet" href="../css/base.css">
-  <link rel="stylesheet" href="../css/components.css">
-  <link rel="stylesheet" href="../css/layout.css">
-  <link rel="stylesheet" href="../css/pages.css">
-</head>
-<body>
-<div class="app-shell">
-  <aside class="sidebar">
-    <div class="brand"><span class="brand-mark">↗</span><span>Big Buckz</span></div>
-    <nav class="nav">
-      <a href="dashboard.html">▦ Dashboard</a>
-      <a href="users.html">♙ User Management</a>
-      <a href="pending-requests.html">◫ Pending Requests</a>
-      <a href="report-users.html" class="active">▤ Reports</a>
-    </nav>
-    <div class="sidebar-bottom nav"><a href="javascript:void(0)" data-logout>↪ Sign Out</a></div>
-  </aside>
-  <div class="main-shell">
-    <header class="topbar">
-      <button class="mobile-menu-btn" data-mobile-menu>☰</button>
-      <div></div>
-      <div class="user-menu"><div class="avatar" data-user-avatar>BB</div><div class="user-meta"><strong data-user-name>Big Buckz</strong><span data-user-role>Administrator</span></div></div>
-    </header>
-    <main class="content">
-      <div class="page-heading">
-        <div><h1>Access Requests Report</h1><p class="muted">All account requests and their current review status.</p></div>
-        <div class="report-links">
-          <a class="btn btn-secondary" href="report-users.html">All Users</a>
-          <a class="btn btn-secondary" href="report-expired-passwords.html">Expired Passwords</a>
-          <a class="btn btn-secondary" href="report-passwords-expiring.html">Expiring Soon</a>
-        </div>
-      </div>
-      <div class="report-summary"><div class="card"><div class="small muted">Report Count</div><strong id="reportTotals">Loading...</strong></div></div>
-      <div class="report-toolbar">
-        <input class="input" id="reportSearch" placeholder="Filter by name or email...">
-        <select class="select" id="statusFilter">
-          <option value="">Status: All</option>
-          <option value="PENDING">Pending</option>
-          <option value="APPROVED">Approved</option>
-          <option value="REJECTED">Rejected</option>
-        </select>
-        <button class="btn btn-primary" id="printReport" type="button">Download / Print PDF</button>
-      </div>
-      <section class="card"><div class="table-wrap"><table class="table">
-        <thead><tr><th>Name</th><th>Email</th><th>Status</th><th>Created</th><th>Reviewed</th></tr></thead>
-        <tbody id="reportBody"></tbody>
-      </table></div></section>
-      <script type="module" src="../js/pages/report-requests.js"></script>
-    </main>
-  </div>
-</div>
-</body>
+	<head>
+		<meta charset="utf-8">
+		<meta name="viewport" content="width=device-width, initial-scale=1">
+		<title>Access Requests Report | Big Buckz</title>
+		<link rel="stylesheet" href="../css/variables.css">
+		<link rel="stylesheet" href="../css/base.css">
+		<link rel="stylesheet" href="../css/components.css">
+		<link rel="stylesheet" href="../css/layout.css">
+		<link rel="stylesheet" href="../css/pages.css">
+	</head>
+	<body>
+		<div class="app-shell">
+			<aside class="sidebar">
+				<div class="brand">
+					<span class="brand-mark">↗</span>
+					<span>Big Buckz</span>
+				</div>
+				<nav class="nav">
+					<a href="dashboard.html">▦ Dashboard</a>
+					<a href="users.html">♙ User Management</a>
+					<a href="pending-requests.html">◫ Pending Requests</a>
+					<a href="report-users.html" class="active">▤ Reports</a>
+				</nav>
+				<div class="sidebar-bottom nav">
+					<a href="javascript:void(0)" data-logout>↪ Sign Out</a>
+				</div>
+			</aside>
+			<div class="main-shell">
+				<header class="topbar">
+					<button class="mobile-menu-btn" data-mobile-menu>☰</button>
+					<div>
+					</div>
+					<div class="user-menu">
+						<div class="avatar" data-user-avatar>BB</div>
+						<div class="user-meta">
+							<strong data-user-name>Big Buckz</strong>
+							<span data-user-role>Administrator</span>
+						</div>
+					</div>
+				</header>
+				<main class="content">
+					<div class="page-heading">
+						<div>
+							<h1>Access Requests Report</h1>
+							<p class="muted">All account requests and their current review status.</p>
+						</div>
+						<div class="report-links">
+							<a class="btn btn-secondary" href="report-users.html">All Users</a>
+							<a class="btn btn-secondary" href="report-expired-passwords.html">Expired Passwords</a>
+							<a class="btn btn-secondary" href="report-passwords-expiring.html">Expiring Soon</a>
+						</div>
+					</div>
+					<div class="report-summary">
+						<div class="card">
+							<div class="small muted">Report Count</div>
+							<strong id="reportTotals">Loading...</strong>
+						</div>
+					</div>
+					<div class="report-toolbar">
+						<input class="input" id="reportSearch" placeholder="Filter by name or email...">
+						<select class="select" id="statusFilter">
+							<option value>Status: All</option>
+							<option value="PENDING">Pending</option>
+							<option value="APPROVED">Approved</option>
+							<option value="REJECTED">Rejected</option>
+						</select>
+						<button class="btn btn-primary" id="printReport" type="button">Download / Print PDF</button>
+					</div>
+					<section class="card">
+						<div class="table-wrap">
+							<table class="table">
+								<thead>
+									<tr>
+										<th>Name</th>
+										<th>Email</th>
+										<th>Status</th>
+										<th>Created</th>
+										<th>Reviewed</th>
+									</tr>
+								</thead>
+								<tbody id="reportBody">
+								</tbody>
+							</table>
+						</div>
+					</section>
+					<script type="module" src="../js/pages/report-requests.js">
+					</script>
+				</main>
+			</div>
+		</div>
+	</body>
 </html>

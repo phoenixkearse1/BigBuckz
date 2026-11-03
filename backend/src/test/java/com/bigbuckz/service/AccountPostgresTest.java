@@ -107,7 +107,7 @@ class AccountPostgresTest {
 
     @Test
     void lifecycleProducesUniqueEventsExactSnapshotsAndActors() {
-        AccountRequest request = account("Cash", 1000, "0.00");
+        AccountRequest request = account("Cash", 100, "0.00");
         AccountResponse created = create(request);
         assertThat(created.balance()).isEqualByComparingTo("0.00");
         request.setAccountDescription("Changed description");
@@ -161,19 +161,19 @@ class AccountPostgresTest {
 
     @Test
     void databaseRejectsDuplicatesOnCreateAndUpdateWithoutExtraEvents() {
-        AccountRequest cash = account("Cash", 1000, "0");
+        AccountRequest cash = account("Cash", 100, "0");
         AccountResponse created = create(cash);
-        assertThatThrownBy(() -> create(account(" cash ", 1001, "0")))
+        assertThatThrownBy(() -> create(account(" cash ", 101, "0")))
             .hasMessage("An account with this account name already exists.");
-        assertThatThrownBy(() -> create(account("Bank", 1000, "0")))
+        assertThatThrownBy(() -> create(account("Bank", 100, "0")))
             .hasMessage("An account with this account number already exists.");
-        AccountRequest bank = account("Bank", 1001, "0");
+        AccountRequest bank = account("Bank", 101, "0");
         AccountResponse second = create(bank);
         bank.setAccountName("CASH");
         assertThatThrownBy(() -> transaction.execute(status -> service.updateAccount(second.accountId(), bank, "admin")))
             .hasMessage("An account with this account name already exists.");
         bank.setAccountName("Bank");
-        bank.setAccountNumber(1000);
+        bank.setAccountNumber(100);
         assertThatThrownBy(() -> transaction.execute(status -> service.updateAccount(second.accountId(), bank, "admin")))
             .hasMessage("An account with this account number already exists.");
         transaction.execute(status -> service.updateAccount(created.accountId(), cash, "admin"));
@@ -183,13 +183,13 @@ class AccountPostgresTest {
 
     @Test
     void positiveBalanceCannotDeactivateAndFailedTransactionsLeaveNoAuditEvent() {
-        AccountResponse account = create(account("Cash", 1000, "10.01"));
+        AccountResponse account = create(account("Cash", 100, "10.01"));
         assertThatThrownBy(() -> transaction.execute(status -> service.deactivateAccount(account.accountId(), "admin")))
             .hasMessageContaining("balance is greater than zero");
         assertThat(service.getAccountById(account.accountId()).active()).isTrue();
         assertThat(service.getAccountEvents(account.accountId())).hasSize(1);
         assertThatThrownBy(() -> transaction.execute(status -> {
-            service.createAccount(account("Rolled back", 1001, "0"), "admin");
+            service.createAccount(account("Rolled back", 101, "0"), "admin");
             throw new IllegalStateException("Force rollback");
         })).isInstanceOf(IllegalStateException.class);
         assertThat(service.getAccounts("Rolled back", null, null, null, null, null)).isEmpty();
@@ -198,12 +198,12 @@ class AccountPostgresTest {
 
     @Test
     void filtersAreInclusiveAndMoneyPersistsWithoutRounding() {
-        create(account("Cash", 1000, "1.230"));
-        create(account("Bank", 1001, "2.34"));
+        create(account("Cash", 100, "1.230"));
+        create(account("Bank", 101, "2.34"));
         assertThat(service.getAccounts("cash", "asset", "current assets", true,
             new BigDecimal("1.23"), new BigDecimal("1.23")))
             .singleElement().satisfies(a -> assertThat(a.balance()).isEqualByComparingTo("1.23"));
-        assertThat(service.getAccounts("1001", null, null, null, null, null))
+        assertThat(service.getAccounts("101", null, null, null, null, null))
             .singleElement().satisfies(a -> assertThat(a.accountName()).isEqualTo("Bank"));
         assertThat(service.getAccounts(null, null, null, false, null, null)).isEmpty();
         assertThat(service.getAccounts("' OR 1=1 --", null, null, null, null, null)).isEmpty();
@@ -211,19 +211,19 @@ class AccountPostgresTest {
 
     @Test
     void individualFiltersBlankQueriesAndDisplayOrderingUseStoredValues() {
-        AccountRequest cash = account("Cash", 1000, "0");
+        AccountRequest cash = account("Cash", 100, "0");
         cash.setDisplayOrder(2);
         create(cash);
-        AccountRequest bank = account("Bank", 1001, "10.50");
+        AccountRequest bank = account("Bank", 101, "10.50");
         bank.setDisplayOrder(1);
         create(bank);
-        AccountRequest equipment = account("Equipment", 1002, "20.50");
+        AccountRequest equipment = account("Equipment", 102, "20.50");
         equipment.setSubcategoryId(jdbc.queryForObject(
             "SELECT id FROM account_subcategories WHERE subcategory_name = 'Non-Current Assets'", Short.class));
         equipment.setDisplayOrder(1);
         create(equipment);
         assertThat(service.getAccounts(" ", " ", " ", null, null, null))
-            .extracting(AccountResponse::accountNumber).containsExactly(1001, 1002, 1000);
+            .extracting(AccountResponse::accountNumber).containsExactly(101, 102, 100);
         assertThat(service.getAccounts("CASH", null, null, null, null, null)).hasSize(1);
         assertThat(service.getAccounts(null, "asset", null, null, null, null)).hasSize(3);
         assertThat(service.getAccounts(null, null, "current assets", null, null, null)).hasSize(2);
@@ -235,7 +235,7 @@ class AccountPostgresTest {
 
     @Test
     void categoryLookupAndRelationshipChecksRejectInvalidReferencesWithoutEvents() {
-        AccountRequest request = account("Cash", 1000, "0");
+        AccountRequest request = account("Cash", 100, "0");
         assertThat(service.getCategories()).hasSize(5);
         assertThat(service.getSubcategories(null)).hasSize(7);
         assertThat(service.getSubcategories(request.getCategoryId())).hasSize(2);
@@ -246,7 +246,7 @@ class AccountPostgresTest {
         request.setSubcategoryId((short) 999);
         assertThatThrownBy(() -> create(request)).hasMessageContaining("subcategory does not belong");
         assertThat(jdbc.queryForObject("SELECT count(*) FROM account_event_log", Integer.class)).isZero();
-        AccountResponse valid = create(account("Cash", 1000, "0"));
+        AccountResponse valid = create(account("Cash", 100, "0"));
         assertThat(valid.normalSide()).isEqualTo("DEBIT");
         assertThat(valid.statement()).isEqualTo("BS");
         Short expenseId = jdbc.queryForObject(
@@ -259,7 +259,7 @@ class AccountPostgresTest {
 
     @Test
     void monetaryFieldsPersistExactlyAtSchemaBoundariesOnCreateAndUpdate() {
-        AccountRequest request = account("Cash", 1000, "9999999999999.99");
+        AccountRequest request = account("Cash", 100, "9999999999999.99");
         request.setDebit(new BigDecimal("9999999999999.99"));
         request.setCredit(new BigDecimal("0.01"));
         request.setBalance(new BigDecimal("-9999999999999.99"));
@@ -281,8 +281,8 @@ class AccountPostgresTest {
 
     @Test
     void historyIsAccountScopedAndMissingAccountsFailWithoutWrites() {
-        AccountResponse cash = create(account("Cash", 1000, "0"));
-        AccountResponse bank = create(account("Bank", 1001, "0"));
+        AccountResponse cash = create(account("Cash", 100, "0"));
+        AccountResponse bank = create(account("Bank", 101, "0"));
         assertThat(service.getAccountEvents(cash.accountId())).singleElement().satisfies(event -> {
             assertThat(event.accountId()).isEqualTo(cash.accountId());
             assertThat(event.changedByUsername()).isEqualTo("admin");
@@ -292,7 +292,7 @@ class AccountPostgresTest {
             .satisfies(event -> assertThat(event.accountId()).isEqualTo(bank.accountId()));
         assertThatThrownBy(() -> service.getAccountEvents(999L)).hasMessage("Account not found.");
         assertThatThrownBy(() -> transaction.execute(status -> service.updateAccount(999L,
-            account("Unknown", 1002, "0"), "admin"))).hasMessage("Account not found.");
+            account("Unknown", 102, "0"), "admin"))).hasMessage("Account not found.");
         assertThat(jdbc.queryForObject("SELECT count(DISTINCT event_id) FROM account_event_log", Integer.class))
             .isEqualTo(2);
     }
@@ -302,11 +302,11 @@ class AccountPostgresTest {
         var mvc = MockMvcBuilders.standaloneSetup(new AccountController(service))
             .setControllerAdvice(new AccountExceptionHandler(), new GlobalExceptionHandler()).build();
         var actor = new TestingAuthenticationToken("admin", null, "ROLE_ADMIN");
-        String body = JsonMapper.builder().build().writeValueAsString(account("Cash", 1000, "0"));
+        String body = JsonMapper.builder().build().writeValueAsString(account("Cash", 100, "0"));
         String response = mvc.perform(post("/api/accounts").principal(actor)
             .contentType("application/json").content(body))
             .andExpect(status().isOk()).andExpect(jsonPath("$.accountName").value("Cash"))
-            .andExpect(jsonPath("$.accountNumber").value(1000))
+            .andExpect(jsonPath("$.accountNumber").value(100))
             .andExpect(jsonPath("$.createdByUsername").value("admin"))
             .andReturn().getResponse().getContentAsString();
         long id = JsonMapper.builder().build().readTree(response).get("accountId").asLong();
@@ -330,7 +330,7 @@ class AccountPostgresTest {
     @ParameterizedTest
     @CsvSource({"Liability,Current Liabilities,BS", "Revenue,Operating Revenue,IS"})
     void creditCategoryDefaultsAndExplicitNormalSideAreNormalized(String category, String subcategory, String statement) {
-        AccountRequest request = account("Credit account", category.equals("Liability") ? 2000 : 4000, "0");
+        AccountRequest request = account("Credit account", category.equals("Liability") ? 200 : 400, "0");
         request.setCategoryId(jdbc.queryForObject(
             "SELECT id FROM account_categories WHERE category_name = ?", Short.class, category));
         request.setSubcategoryId(jdbc.queryForObject(
@@ -354,7 +354,7 @@ class AccountPostgresTest {
     @CsvSource({"name,150,a", "description,1000,a", "comment,2000,a",
         "name,150,😀", "description,1000,😀", "comment,2000,😀"})
     void schemaLengthBoundariesPersistAndOverflowIsRejected(String field, int limit, String character) {
-        AccountRequest request = account("Cash", 1000, "0");
+        AccountRequest request = account("Cash", 100, "0");
         String boundary = character.repeat(limit);
         setText(request, field, boundary);
         AccountResponse created = create(request);
@@ -384,7 +384,7 @@ class AccountPostgresTest {
     @CsvSource({"account_number,0", "account_number,-1", "display_order,0", "display_order,-1",
         "debit,-0.01", "credit,-0.01"})
     void actualDatabaseConstraintsRejectInvalidValuesWithoutAuditChanges(String field, String value) {
-        AccountResponse created = create(account("Cash", 1000, "0"));
+        AccountResponse created = create(account("Cash", 100, "0"));
         // Column names come only from the fixed test allowlist; values remain bound parameters.
         assertThat(java.util.Set.of("account_number", "display_order", "debit", "credit")).contains(field);
         assertThatThrownBy(() -> transaction.execute(status -> jdbc.update(
@@ -396,7 +396,7 @@ class AccountPostgresTest {
     @ParameterizedTest
     @CsvSource({"0,1", "-1,1", "1,0", "1,-1", "999,1", "1,999"})
     void invalidCategoryIdentifiersCannotCreateAccounts(short category, short subcategory) {
-        AccountRequest request = account("Cash", 1000, "0");
+        AccountRequest request = account("Cash", 100, "0");
         request.setCategoryId(category);
         request.setSubcategoryId(subcategory);
         assertThatThrownBy(() -> create(request)).hasMessageContaining("subcategory does not belong");
@@ -406,7 +406,7 @@ class AccountPostgresTest {
 
     @Test
     void auditHistoryUsesEventIdAsTiebreakerForIdenticalTimestamps() {
-        AccountRequest request = account("Cash", 1000, "0");
+        AccountRequest request = account("Cash", 100, "0");
         AccountResponse created = create(request);
         transaction.executeWithoutResult(status -> {
             request.setAccountDescription("First change");
@@ -425,7 +425,7 @@ class AccountPostgresTest {
 
     @Test
     void lookupEndpointsPreserveCategorySubcategoryAndFilteredAccountResponses() throws Exception {
-        AccountRequest request = account("Cash", 1000, "0");
+        AccountRequest request = account("Cash", 100, "0");
         AccountResponse created = create(request);
         var mvc = MockMvcBuilders.standaloneSetup(new AccountController(service))
             .setControllerAdvice(new AccountExceptionHandler(), new GlobalExceptionHandler()).build();
@@ -453,14 +453,14 @@ class AccountPostgresTest {
 
     @Test
     void realDuplicateAndMissingAccountFailuresUseApprovedStatuses() throws Exception {
-        AccountResponse cash = create(account("Cash", 1000, "0"));
-        AccountResponse bank = create(account("Bank", 1001, "0"));
+        AccountResponse cash = create(account("Cash", 100, "0"));
+        AccountResponse bank = create(account("Bank", 101, "0"));
         var mvc = MockMvcBuilders.standaloneSetup(new AccountController(service))
             .setControllerAdvice(new AccountExceptionHandler(), new GlobalExceptionHandler()).build();
         var actor = new TestingAuthenticationToken("admin", null, "ROLE_ADMIN");
         var mapper = JsonMapper.builder().build();
         for (boolean duplicateName : java.util.List.of(true, false)) {
-            AccountRequest duplicate = account(duplicateName ? " cash " : "Other", duplicateName ? 1002 : 1000, "0");
+            AccountRequest duplicate = account(duplicateName ? " cash " : "Other", duplicateName ? 102 : 100, "0");
             String message = "An account with this account " + (duplicateName ? "name" : "number") + " already exists.";
             mvc.perform(post("/api/accounts").principal(actor).contentType("application/json")
                 .content(mapper.writeValueAsString(duplicate)))
@@ -475,7 +475,7 @@ class AccountPostgresTest {
             .andExpect(jsonPath("$.error").value("Account not found."));
         mvc.perform(get("/api/accounts/999/events")).andExpect(status().isNotFound());
         mvc.perform(put("/api/accounts/999").principal(actor).contentType("application/json")
-            .content(mapper.writeValueAsString(account("Missing", 1002, "0"))))
+            .content(mapper.writeValueAsString(account("Missing", 102, "0"))))
             .andExpect(status().isNotFound());
         mvc.perform(put("/api/accounts/999/deactivate").principal(actor)).andExpect(status().isNotFound());
         mvc.perform(put("/api/accounts/999/reactivate").principal(actor)).andExpect(status().isNotFound());
@@ -495,7 +495,7 @@ class AccountPostgresTest {
             .setControllerAdvice(new AccountExceptionHandler(), new GlobalExceptionHandler()).build();
         var actor = new TestingAuthenticationToken("admin", null, "ROLE_ADMIN");
         mvc.perform(post("/api/accounts").principal(actor).contentType("application/json")
-            .content(JsonMapper.builder().build().writeValueAsString(account("Cash", 1000, "0"))))
+            .content(JsonMapper.builder().build().writeValueAsString(account("Cash", 100, "0"))))
             .andExpect(status().isInternalServerError())
             .andExpect(jsonPath("$.error").value("Unable to save the account."))
             .andExpect(jsonPath("$.length()").value(1));
@@ -505,7 +505,7 @@ class AccountPostgresTest {
 
     @Test
     void removedSubcategoryIsRejectedAndFixtureRemovalIsRolledBack() {
-        AccountRequest request = account("Cash", 1000, "0");
+        AccountRequest request = account("Cash", 100, "0");
         transaction.executeWithoutResult(status -> {
             // Simulate a reference disappearing only in this disposable schema/transaction.
             jdbc.update("DELETE FROM account_subcategories WHERE id = ?", request.getSubcategoryId());
@@ -529,14 +529,14 @@ class AccountPostgresTest {
 
     @ParameterizedTest
     @CsvSource({"Asset,1", "Liability,2", "Equity,3", "Revenue,4", "Expense,5"})
-    void prefixRulesCoverCreateUpdateAndDoNotInventLengthOrSpacing(String category, int prefix) throws Exception {
-        AccountRequest request = account("Prefix test", prefix * 1000 + 17, "0");
+    void prefixRulesCoverThreeDigitCreateUpdateAndCategoryMismatch(String category, int prefix) throws Exception {
+        AccountRequest request = account("Prefix test", prefix * 100 + 17, "0");
         selectCategory(request, category);
         AccountResponse created = create(request);
-        request.setAccountNumber(prefix * 10000 + 23);
+        request.setAccountNumber(prefix * 100 + 23);
         transaction.execute(status -> service.updateAccount(created.accountId(), request, "admin"));
         int eventCount = jdbc.queryForObject("SELECT count(*) FROM account_event_log", Integer.class);
-        request.setAccountNumber((prefix == 1 ? 2 : 1) * 1000);
+        request.setAccountNumber((prefix == 1 ? 2 : 1) * 100);
         var mvc = MockMvcBuilders.standaloneSetup(new AccountController(service))
             .setControllerAdvice(new AccountExceptionHandler(), new GlobalExceptionHandler()).build();
         String json = JsonMapper.builder().build().writeValueAsString(request);
@@ -547,7 +547,7 @@ class AccountPostgresTest {
         mvc.perform(put("/api/accounts/" + created.accountId())
                 .principal(new TestingAuthenticationToken("admin", null)).contentType("application/json").content(json))
             .andExpect(status().isBadRequest());
-        assertThat(service.getAccountById(created.accountId()).accountNumber()).isEqualTo(prefix * 10000 + 23);
+        assertThat(service.getAccountById(created.accountId()).accountNumber()).isEqualTo(prefix * 100 + 23);
         assertThat(jdbc.queryForObject("SELECT count(*) FROM accounts", Integer.class)).isEqualTo(1);
         assertThat(jdbc.queryForObject("SELECT count(*) FROM account_event_log", Integer.class)).isEqualTo(eventCount);
     }
@@ -556,27 +556,27 @@ class AccountPostgresTest {
     void groupsCategoriesBeforePerCategoryOrderAndPreservesFilters() {
         String[] categories = {"Asset", "Liability", "Equity", "Revenue", "Expense"};
         for (int i = 4; i >= 0; i--) {
-            AccountRequest second = account(categories[i] + " second", (i + 1) * 1000, "0");
+            AccountRequest second = account(categories[i] + " second", (i + 1) * 100, "0");
             selectCategory(second, categories[i]);
             second.setDisplayOrder(2);
             create(second);
-            AccountRequest first = account(categories[i] + " first", (i + 1) * 1000 + 17, "0");
+            AccountRequest first = account(categories[i] + " first", (i + 1) * 100 + 17, "0");
             selectCategory(first, categories[i]);
             first.setDisplayOrder(1);
             create(first);
         }
         assertThat(service.getAccounts(null, null, null, null, null, null))
             .extracting(AccountResponse::accountNumber)
-            .containsExactly(1017, 1000, 2017, 2000, 3017, 3000, 4017, 4000, 5017, 5000);
+            .containsExactly(117, 100, 217, 200, 317, 300, 417, 400, 517, 500);
         assertThat(service.getAccounts(null, "asset", null, true, null, null))
-            .extracting(AccountResponse::accountNumber).containsExactly(1017, 1000);
+            .extracting(AccountResponse::accountNumber).containsExactly(117, 100);
         assertThat(service.getAccounts("first", null, null, null, null, null))
-            .extracting(AccountResponse::accountNumber).containsExactly(1017, 2017, 3017, 4017, 5017);
+            .extracting(AccountResponse::accountNumber).containsExactly(117, 217, 317, 417, 517);
     }
 
     @Test
     void categoryChangeRequiresMatchingNumberAndLeavesNoPartialWriteOnFailure() {
-        AccountRequest request = account("Category change", 1017, "0");
+        AccountRequest request = account("Category change", 117, "0");
         AccountResponse created = create(request);
         selectCategory(request, "Expense");
         assertThatThrownBy(() -> transaction.execute(status ->
@@ -584,17 +584,17 @@ class AccountPostgresTest {
             .hasMessage("Account number must start with 5 for Expense accounts.");
         assertThat(service.getAccountById(created.accountId()).category()).isEqualTo("Asset");
         assertThat(service.getAccountEvents(created.accountId())).hasSize(1);
-        request.setAccountNumber(5017);
+        request.setAccountNumber(517);
         AccountResponse updated = transaction.execute(status ->
             service.updateAccount(created.accountId(), request, "admin"));
         assertThat(updated.category()).isEqualTo("Expense");
-        assertThat(updated.accountNumber()).isEqualTo(5017);
+        assertThat(updated.accountNumber()).isEqualTo(517);
         assertThat(service.getAccountEvents(created.accountId())).hasSize(2);
     }
 
     @Test
     void allRequiredAccountsCanBeAddedIndividuallyThroughApiWithoutAutomaticProvisioning() throws Exception {
-        // Synthetic numbers test current prefixes/initial spacing, not an approved digit count.
+        // Three-digit fixture numbers follow the current category prefix rule.
         String[][] names = {
             {"Cash", "Accounts Receivable", "Prepaid Rent", "Prepaid Insurance", "Supplies",
                 "Office Equipment", "Accumulated Depreciation, Equipment"},
@@ -613,7 +613,7 @@ class AccountPostgresTest {
         assertThat(jdbc.queryForObject("SELECT count(*) FROM accounts", Integer.class)).isZero();
         for (int category = 0; category < categories.length; category++) {
             for (int order = 0; order < names[category].length; order++) {
-                AccountRequest request = account(names[category][order], (category + 1) * 10000 + order * 50, "0");
+                AccountRequest request = account(names[category][order], (category + 1) * 100 + order * 10, "0");
                 selectCategory(request, categories[category]);
                 // Non-asset positions are fixture inputs, not an enforced professor policy.
                 request.setDisplayOrder(order + 1);
@@ -627,7 +627,7 @@ class AccountPostgresTest {
             var stored = service.getAccounts(null, categories[category], null, null, null, null);
             assertThat(stored).extracting(AccountResponse::accountName).containsExactly(names[category]);
             for (int n = 1; n < stored.size(); n++) {
-                assertThat(stored.get(n).accountNumber() - stored.get(n - 1).accountNumber()).isEqualTo(50);
+                assertThat(stored.get(n).accountNumber() - stored.get(n - 1).accountNumber()).isEqualTo(10);
             }
             for (var entry : stored) {
                 assertThat(service.getAccountEvents(entry.accountId())).singleElement().satisfies(event -> {

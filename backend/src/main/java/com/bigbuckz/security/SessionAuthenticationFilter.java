@@ -30,6 +30,8 @@ public class SessionAuthenticationFilter
     private static final Set<String> ROLES = Set.of("ADMIN", "MANAGER", "ACCOUNTANT");
 
     private final UserRepository userRepository;
+    @org.springframework.beans.factory.annotation.Autowired
+    private org.springframework.beans.factory.ObjectProvider<com.bigbuckz.exception.JournalExceptionHandler> sprint3Errors;
 
     public SessionAuthenticationFilter(UserRepository userRepository) {
         this.userRepository = userRepository;
@@ -57,6 +59,13 @@ public class SessionAuthenticationFilter
                 } catch (DataAccessException ex) {
                     // Fail closed without logging SQL/credentials or destroying a valid session.
                     logger.error("Session validation failed ({})", ex.getClass().getSimpleName());
+                    if (com.bigbuckz.exception.JournalExceptionHandler.isSprint3(request) && sprint3Errors != null) {
+                        var handler = sprint3Errors.getIfAvailable();
+                        if (handler != null) {
+                            handler.write(response, org.springframework.http.HttpStatus.SERVICE_UNAVAILABLE, "SESSION_UNAVAILABLE");
+                            return;
+                        }
+                    }
                     response.setStatus(HttpServletResponse.SC_SERVICE_UNAVAILABLE);
                     response.setContentType("application/json");
                     response.getWriter().write(

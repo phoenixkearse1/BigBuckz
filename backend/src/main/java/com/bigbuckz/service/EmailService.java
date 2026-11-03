@@ -4,6 +4,7 @@ import com.bigbuckz.model.EmailLog;
 import com.bigbuckz.model.User;
 import com.bigbuckz.repository.EmailLogRepository;
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.mail.SimpleMailMessage;
 import org.springframework.mail.javamail.JavaMailSender;
 import org.springframework.stereotype.Service;
@@ -12,13 +13,14 @@ import java.net.URI;
 import java.net.http.HttpClient;
 import java.net.http.HttpRequest;
 import java.net.http.HttpResponse;
+import java.time.Duration;
 
 @Service
 public class EmailService {
 
     private final JavaMailSender mailSender;
     private final EmailLogRepository emailLogRepository;
-    private final HttpClient httpClient = HttpClient.newHttpClient();
+    private final HttpClient httpClient;
 
     @Value("${RESEND_API_KEY:}")
     private String resendApiKey;
@@ -26,12 +28,18 @@ public class EmailService {
     @Value("${RESEND_FROM_EMAIL:BigBuckz <onboarding@resend.dev>}")
     private String resendFromEmail;
 
+    @Autowired
     public EmailService(
         JavaMailSender mailSender,
         EmailLogRepository emailLogRepository
     ) {
+        this(mailSender, emailLogRepository, HttpClient.newBuilder().connectTimeout(Duration.ofSeconds(5)).build());
+    }
+
+    EmailService(JavaMailSender mailSender, EmailLogRepository emailLogRepository, HttpClient httpClient) {
         this.mailSender = mailSender;
         this.emailLogRepository = emailLogRepository;
+        this.httpClient = httpClient;
     }
 
     public void sendEmail(
@@ -41,6 +49,10 @@ public class EmailService {
         String subject,
         String body
     ) {
+        sendEmail(user,emailType,recipient,subject,body,null);
+    }
+
+    public void sendEmail(User user, String emailType, String recipient, String subject, String body, String idempotencyKey) {
 
         EmailLog log = new EmailLog();
         log.setUser(user);
@@ -50,7 +62,7 @@ public class EmailService {
 
         try {
             if (resendApiKey != null && !resendApiKey.isBlank()) {
-                sendWithResend(recipient, subject, body);
+                sendWithResend(recipient, subject, body, idempotencyKey);
             } else {
                 sendWithSmtp(recipient, subject, body);
             }
@@ -87,7 +99,8 @@ public class EmailService {
     private void sendWithResend(
         String recipient,
         String subject,
-        String body
+        String body,
+        String idempotencyKey
     ) throws Exception {
 
         String requestBody =
@@ -98,9 +111,10 @@ public class EmailService {
             "\"text\":" + jsonString(body) +
             "}";
 
-        HttpRequest request =
+        HttpRequest.Builder builder =
             HttpRequest.newBuilder()
                 .uri(URI.create("https://api.resend.com/emails"))
+                .timeout(Duration.ofSeconds(20))
                 .header(
                     "Authorization",
                     "Bearer " + resendApiKey
@@ -113,8 +127,9 @@ public class EmailService {
                     HttpRequest.BodyPublishers.ofString(
                         requestBody
                     )
-                )
-                .build();
+                );
+        if (idempotencyKey != null) builder.header("Idempotency-Key",idempotencyKey);
+        HttpRequest request = builder.build();
 
         HttpResponse<String> response =
             httpClient.send(
@@ -128,9 +143,7 @@ public class EmailService {
         ) {
             throw new IllegalStateException(
                 "Resend email API returned HTTP " +
-                response.statusCode() +
-                ": " +
-                response.body()
+                response.statusCode()
             );
         }
     }

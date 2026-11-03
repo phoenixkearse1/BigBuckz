@@ -241,6 +241,8 @@ END $$;
 DROP TRIGGER IF EXISTS trg_bb_s3_guard_line ON public.journal_entry_lines;
 CREATE TRIGGER trg_bb_s3_guard_line BEFORE INSERT OR UPDATE OR DELETE
 ON public.journal_entry_lines FOR EACH ROW EXECUTE FUNCTION public.bb_s3_guard_journal_line();
+-- Retire the legacy DRAFT-only guard after installing its Sprint 3 replacement.
+DROP TRIGGER IF EXISTS trg_journal_lines_draft ON public.journal_entry_lines;
 
 -- 6. Audit header + lines. Backend can SET LOCAL app.user_id = '<users.id>' in transaction.
 CREATE OR REPLACE FUNCTION public.bb_s3_audit()

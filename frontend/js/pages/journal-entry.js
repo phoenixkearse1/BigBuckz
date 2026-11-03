@@ -1,0 +1,252 @@
+import { api } from "../api.js";
+import { getSession, requireSession } from "../auth.js";
+import { initializeLayout } from "../layout.js";
+import { journalApi } from "../journal-api.js";
+requireSession();
+initializeLayout("journal");
+const user = getSession();
+const params = new URLSearchParams(location.search);
+let journalId = params.get("id"), detail = null, accounts = [], editingLineId = null;
+const canCreate = ["MANAGER", "ACCOUNTANT"].includes(user?.role);
+const errorBox = document.querySelector("#journalError"), successBox = document.querySelector("#journalSuccess");
+const money = v => `$${Number(v ?? 0).toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+function showError(e) { errorBox.textContent = e?.message || "Unable to complete the request."; errorBox.classList.remove("hidden"); successBox.classList.add("hidden"); }
+function showSuccess(m) { successBox.textContent = m; successBox.classList.remove("hidden"); errorBox.classList.add("hidden"); }
+function own() { return detail?.journal && Number(detail.journal.createdByUserId) === Number(user?.userId); }
+function editable() { return ["DRAFT", "REJECTED"].includes(detail?.journal?.status); }
+function accountDisplay(a) { return `${a.accountNumber} — ${a.accountName}`; }
+function resolveAccount(v) { const n = v.trim().toLowerCase(); return accounts.find(a => accountDisplay(a).toLowerCase() === n || String(a.accountId) === n || String(a.accountNumber) === n); }
+function accountName(id) { const a = accounts.find(x => Number(x.accountId) === Number(id)); return a ? accountDisplay(a) : `Account ID ${id}`; }
+function nextLineNumber() { return Math.max(0, ...(detail?.lines || []).map(l => Number(l.lineNumber) || 0)) + 1; }
+async function loadAccounts() { accounts = await api.getAccounts({ active: "true" }); document.querySelector("#accountOptions").innerHTML = accounts.map(a => `<option value="${accountDisplay(a).replaceAll('"', '&quot;')}"></option>`).join(""); }
+function render() {
+	const j = detail?.journal, lines = detail?.lines || [], debits = lines.filter(l => l.side === "DEBIT"), credits = lines.filter(l => l.side === "CREDIT"), ordered = [...debits, ...credits];
+	document.querySelector("#journalHeading").textContent = j ? `Journal Entry #${j.id}` : "Create Journal Entry";
+	document.querySelector("#draftStatus").textContent = j ? `Status: ${j.status}` : "Draft has not been created.";
+	if (j) {
+		document.querySelector("#entryDate").value = j.entryDate || "";
+		document.querySelector("#journalDescription").value = j.description || "";
+	}
+	const canEdit = Boolean(j && own() && editable());
+	document.querySelector("#lineSection").disabled = !canEdit;
+	document.querySelector("#attachmentFiles").disabled = !canEdit;
+	document.querySelector("#uploadAttachments").disabled = !canEdit;
+	document.querySelector("#resetJournal").disabled = !(canEdit && j.status === "DRAFT");
+	document.querySelector("#journalLines").innerHTML = ordered.length ? ordered.map(l => `<tr><td>${l.lineNumber}</td><td>${accountName(l.accountId)}</td><td>${l.description || "—"}</td><td class="money">${l.side === "DEBIT" ? money(l.amount) : ""}</td><td class="money">${l.side === "CREDIT" ? money(l.amount) : ""}</td><td>${canEdit ? `<button class="btn btn-secondary btn-sm" data-edit-line="${l.id}" type="button">Edit</button> <button class="btn btn-danger btn-sm" data-delete-line="${l.id}" type="button">Remove</button>` : "—"}</td></tr>`).join("") : '<tr><td colspan="6"><div class="empty-state">No journal lines yet.</div></td></tr>';
+	document.querySelector("#debitTotal").textContent = money(j?.totalDebits);
+	document.querySelector("#creditTotal").textContent = money(j?.totalCredits);
+	const valid = Boolean(j?.balanced) && debits.length > 0 && credits.length > 0;
+	document.querySelector("#balanceState").textContent = valid ? "Balanced" : "Not balanced";
+	document.querySelector("#submitJournal").disabled = !(canEdit && valid);
+}
+async function loadAttachments() {
+	const list = document.querySelector("#attachmentList");
+	if (!journalId) {
+		list.innerHTML = '<div class="muted">Save the draft before uploading documents.</div>';
+		return;
+	}
+	const items = await journalApi.getAttachments(journalId);
+	list.innerHTML = items.length ? items.map(f => `<div class="attachment-item"><div><strong>${f.originalFilename}</strong><div class="small muted">${Math.ceil(Number(f.fileSizeBytes || 0) / 1024)} KB</div></div><button class="btn btn-secondary btn-sm" data-download="${f.id}" data-name="${f.originalFilename}" type="button">Download</button></div>`).join("") : '<div class="muted">No supporting documents attached.</div>';
+}
+async function refresh() {
+	if (!journalId) {
+		detail = null;
+		render();
+		return;
+	}
+	detail = await journalApi.getJournal(journalId);
+	await loadAttachments();
+	render();
+}
+document.querySelector("#journalHeaderForm").addEventListener("submit", async (e) => {
+	e.preventDefault();
+	if (!canCreate)
+		return showError(new Error("Administrators cannot create journal entries."));
+	try {
+		const payload = { entryDate: document.querySelector("#entryDate").value, description: document.querySelector("#journalDescription").value.trim() };
+		detail = journalId ? await journalApi.updateJournal(journalId, payload) : await journalApi.createJournal(payload);
+		journalId = detail.journal.id;
+		history.replaceState(null, "", `journal-entry.html?id=${journalId}`);
+		showSuccess("Draft saved.");
+		await refresh();
+	}
+	catch (err) {
+		showError(err);
+	}
+});
+document.querySelector("#lineForm").addEventListener("submit", async (e) => {
+	e.preventDefault();
+	const a = resolveAccount(document.querySelector("#lineAccount").value), amount = document.querySelector("#lineAmount").value.trim();
+	if (!a)
+		return showError(new Error("Choose an active account from the Chart of Accounts."));
+	if (!/^\d+(\.\d{1,2})?$/.test(amount) || Number(amount) <= 0)
+		return showError(new Error("Enter a positive amount with no more than two decimal places."));
+	const existing = editingLineId ? detail.lines.find(l => Number(l.id) === Number(editingLineId)) : null, payload = { lineNumber: existing?.lineNumber || nextLineNumber(), accountId: a.accountId, side: document.querySelector("#lineSide").value, amount, description: document.querySelector("#lineDescription").value.trim() || null };
+	try {
+		detail = editingLineId ? await journalApi.updateLine(journalId, editingLineId, payload) : await journalApi.addLine(journalId, payload);
+		editingLineId = null;
+		document.querySelector("#lineForm").reset();
+		document.querySelector("#lineSide").value = "DEBIT";
+		document.querySelector("#saveLine").textContent = "Add Line";
+		render();
+	}
+	catch (err) {
+		showError(err);
+	}
+});
+document.querySelector("#journalLines").addEventListener("click", async (e) => {
+	const editId = e.target.dataset.editLine, deleteId = e.target.dataset.deleteLine;
+	if (editId) {
+		const l = detail.lines.find(x => Number(x.id) === Number(editId));
+		if (!l)
+			return;
+		editingLineId = l.id;
+		document.querySelector("#lineSide").value = l.side;
+		document.querySelector("#lineAccount").value = accountName(l.accountId);
+		document.querySelector("#lineAmount").value = Number(l.amount).toFixed(2);
+		document.querySelector("#lineDescription").value = l.description || "";
+		document.querySelector("#saveLine").textContent = "Update Line";
+	}
+	if (deleteId) {
+		try {
+			detail = await journalApi.deleteLine(journalId, deleteId);
+			render();
+		}
+		catch (err) {
+			showError(err);
+		}
+	}
+});
+document.querySelector("#resetJournal").addEventListener("click", async () => {
+	if (!journalId || !confirm("Remove all lines from this draft?"))
+		return;
+	try {
+		detail = await journalApi.resetJournal(journalId);
+		render();
+	}
+	catch (e) {
+		showError(e);
+	}
+});
+document.querySelector("#submitJournal").addEventListener("click", async () => {
+	try {
+		detail = await journalApi.submitJournal(journalId);
+		showSuccess("Journal submitted for manager approval.");
+		render();
+	}
+	catch (e) {
+		showError(e);
+	}
+});
+document.querySelector("#cancelJournal").addEventListener("click", () => location.href = "journals.html");
+document.querySelector("#uploadAttachments").addEventListener("click", async () => {
+	const input = document.querySelector("#attachmentFiles");
+	if (!journalId || !input.files.length)
+		return;
+	try {
+		for (const file of input.files)
+			await journalApi.uploadAttachment(journalId, file);
+		input.value = "";
+		showSuccess("Supporting documents uploaded.");
+		await loadAttachments();
+	}
+	catch (e) {
+		showError(e);
+	}
+});
+document.querySelector("#attachmentList").addEventListener("click", async (e) => {
+	const id = e.target.dataset.download;
+	if (!id)
+		return;
+	try {
+		const r = await journalApi.downloadAttachment(journalId, id), url = URL.createObjectURL(r.blob), a = document.createElement("a");
+		a.href = url;
+		a.download = e.target.dataset.name || "attachment";
+		a.click();
+		URL.revokeObjectURL(url);
+	}
+	catch (err) {
+		showError(err);
+	}
+});
+const dialog = document.querySelector("#calculatorDialog"), display = document.querySelector("#calcDisplay");
+let current = "0", stored = null, operation = null;
+function parseCents(t) {
+	const m = String(t).match(/^(-?)(\d+)(?:\.(\d*))?$/);
+	if (!m)
+		throw new Error("Invalid number");
+	const sign = m[1] === "-" ? -1n : 1n, whole = BigInt(m[2]), d = (m[3] || "").padEnd(3, "0");
+	let cents = whole * 100n + BigInt(d.slice(0, 2) || "0");
+	if (Number(d[2] || "0") >= 5)
+		cents += 1n;
+	return sign * cents;
+}
+function formatCents(c) { const neg = c < 0n, v = neg ? -c : c; return `${neg ? "-" : ""}${v / 100n}.${String(v % 100n).padStart(2, "0")}`; }
+function roundedDivide(a, b) {
+	if (b === 0n)
+		throw new Error("Cannot divide by zero");
+	const neg = (a < 0n) !== (b < 0n);
+	let x = a < 0n ? -a : a, y = b < 0n ? -b : b, q = x / y;
+	if ((x % y) * 2n >= y)
+		q += 1n;
+	return neg ? -q : q;
+}
+function calc(a, b, op) {
+	if (op === "+")
+		return a + b;
+	if (op === "-")
+		return a - b;
+	if (op === "*")
+		return roundedDivide(a * b, 100n);
+	if (op === "/")
+		return roundedDivide(a * 100n, b);
+	return b;
+}
+function updateDisplay() { display.value = current.includes(".") ? current : formatCents(parseCents(current)); }
+document.querySelector("#openCalculator").addEventListener("click", () => dialog.showModal());
+document.querySelector("#closeCalculator").addEventListener("click", () => dialog.close());
+document.querySelector("#calcKeys").addEventListener("click", e => {
+	const key = e.target.dataset.calc;
+	if (!key)
+		return;
+	try {
+		if (/^\d$/.test(key))
+			current = current === "0" ? key : current + key;
+		else if (key === "." && !current.includes("."))
+			current += ".";
+		else if (key === "C") {
+			current = "0";
+			stored = null;
+			operation = null;
+		}
+		else if (["+", "-", "*", "/"].includes(key)) {
+			stored = parseCents(current);
+			operation = key;
+			current = "0";
+		}
+		else if (key === "=" && stored !== null && operation) {
+			current = formatCents(calc(stored, parseCents(current), operation));
+			stored = null;
+			operation = null;
+		}
+		updateDisplay();
+	}
+	catch (err) {
+		display.value = err.message;
+		current = "0";
+		stored = null;
+		operation = null;
+	}
+});
+(async () => {
+	document.querySelector("#entryDate").value = new Date().toISOString().slice(0, 10);
+	if (!canCreate)
+		showError(new Error("Administrators may view journals and ledgers but cannot create journal entries."));
+	try {
+		await loadAccounts();
+		await refresh();
+	}
+	catch (e) {
+		showError(e);
+	}
+})();
