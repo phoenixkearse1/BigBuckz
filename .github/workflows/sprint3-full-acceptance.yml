@@ -38,10 +38,9 @@ jobs:
         run: |
           cd tests/e2e
           npx playwright test --config=sprint3.playwright.config.mjs --list | tee sprint3-test-catalog.txt
-          node --input-type=module -e "import fs from 'node:fs'; const s=fs.readFileSync('sprint3-test-catalog.txt','utf8'); const n=Number(s.match(/Total: (\\d+) tests? in/)?.[1]||0); console.log('Registered Sprint 3 tests:',n); if(n<100) process.exit(1);"
+          node --input-type=module -e "import fs from 'node:fs'; const s=fs.readFileSync('sprint3-test-catalog.txt','utf8'); const n=Number(s.match(/Total: ([0-9]+) tests? in/)?.[1]||0); console.log('Registered Sprint 3 tests:',n); if(n<100) process.exit(1);"
   acceptance:
     if: ${{ github.event_name == 'workflow_dispatch' && github.event.inputs.confirm_staging == 'YES' }}
-    if: ${{ github.event.inputs.confirm_staging == 'YES' }}
     runs-on: ubuntu-latest
     timeout-minutes: 90
     defaults:
