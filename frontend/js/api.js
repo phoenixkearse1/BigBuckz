@@ -5,9 +5,14 @@ const isLocalhost = window.location.hostname === "localhost" ||
 	window.location.hostname === "127.0.0.1";
 // Local development keeps using localhost. Hosted builds use the Render API
 // service URL. If the Render service gets a different name, update this URL.
-export const API_BASE_URL = isLocalhost
-	? "http://localhost:8080"
-	: "https://bigbuckz.onrender.com";
+// Optional staging override, injected before modules load by the browser acceptance runner.
+// Default deployed behavior is unchanged; do not add secrets or credentials here.
+const configuredApiUrl = typeof window.__BIGBUCKZ_API_BASE_URL === "string"
+  && /^https?:\/\//.test(window.__BIGBUCKZ_API_BASE_URL)
+  ? window.__BIGBUCKZ_API_BASE_URL.replace(/\/$/, "") : null;
+export const API_BASE_URL = configuredApiUrl || (isLocalhost
+  ? "http://localhost:8080"
+  : "https://bigbuckz.onrender.com");
 const delay = (ms = 250) => new Promise(resolve => setTimeout(resolve, ms));
 function jsonHeaders() {
 	return { "Content-Type": "application/json" };
