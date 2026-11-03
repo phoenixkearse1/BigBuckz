@@ -10,6 +10,7 @@
 		<link rel="stylesheet" href="../css/layout.css">
 		<link rel="stylesheet" href="../css/pages.css">
 		<link rel="stylesheet" href="../css/accounts.css">
+		<link rel="stylesheet" href="../css/journal.css">
 	</head>
 	<body>
 		<div class="app-shell">
@@ -51,6 +52,7 @@
 						<div class="actions">
 							<a class="btn btn-secondary" href="accounts.html">Back to Accounts</a>
 							<a class="btn btn-secondary" id="viewLedgerLink" href="#">View Ledger</a>
+							<button class="btn btn-secondary hidden" id="openAccountEmail" type="button">Email Account</button>
 							<a class="btn btn-primary admin-only" id="editAccountLink" href="#">Edit Account</a>
 						</div>
 					</div>
@@ -147,6 +149,24 @@
 							</table>
 						</div>
 					</section>
+					<dialog class="journal-dialog" id="accountEmailDialog">
+						<h2>Email about this account</h2>
+						<p class="muted">Only authorized active recipients are listed.</p>
+						<div id="accountEmailError" class="journal-error hidden" role="alert"></div>
+						<div id="accountEmailSuccess" class="journal-success hidden" role="status"></div>
+						<form id="accountEmailForm">
+							<div class="field"><label for="accountEmailRecipient">Recipient</label>
+							<select class="select" id="accountEmailRecipient" required></select></div>
+							<div class="field"><label for="accountEmailSubject">Subject</label>
+							<input class="input" id="accountEmailSubject" maxlength="200" required></div>
+							<div class="field"><label for="accountEmailMessage">Message</label>
+							<textarea class="textarea" id="accountEmailMessage" maxlength="10000" required></textarea></div>
+							<div class="journal-actions mt-2">
+								<button class="btn btn-primary" id="sendAccountEmail" type="submit">Send Email</button>
+								<button class="btn btn-secondary" id="closeAccountEmail" type="button">Close</button>
+							</div>
+						</form>
+					</dialog>
 				</main>
 			</div>
 		</div>
