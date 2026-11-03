@@ -319,6 +319,44 @@ test.describe('Sprint 3 cross-role acceptance and full-demo recordings', () => {
     const filename = await page.locator('#attachmentList [data-download]').first().getAttribute('data-name');
     expect(filename).toBe('sprint3-test-evidence.csv');
   });
+  test('TC-S3-FLOW-007 accountant removes a line and resets the draft without deleting its header', async ({ page }, info) => {
+    const id = await draft(page, newTitle('draft reset'));
+    const [a,b] = await accountsForLines(page);
+    await addLine(page,a,'DEBIT','5.10');
+    await addLine(page,b,'CREDIT','5.10');
+    await expect(page.locator('#journalLines tr')).toHaveCount(2);
+    await shot(page,info,1,'two_original_lines');
+    await page.locator('#journalLines [data-delete-line]').last().click();
+    await expect(page.locator('#journalLines tr')).toHaveCount(1);
+    await expect(page.locator('#balanceState')).toHaveText('Not balanced');
+    await shot(page,info,2,'credit_line_deleted');
+    page.once('dialog', dialog => dialog.accept());
+    await page.locator('#resetJournal').click();
+    await expect(page.locator('#journalLines')).toContainText('No journal lines yet');
+    await expect(page.locator('#draftStatus')).toContainText('DRAFT');
+    await shot(page,info,3,'draft_reset_retains_header_'+id);
+  });
+  test('TC-S3-FLOW-008 manager self-approval rejected by server even with direct API call', async ({ page }, info) => {
+    await changeRole(page,'MANAGER');
+    const id = await draft(page, newTitle('self approval denied'));
+    const [a,b] = await accountsForLines(page);
+    await addLine(page,a,'DEBIT','6.25');
+    await addLine(page,b,'CREDIT','6.25');
+    await page.locator('#submitJournal').click();
+    await expect(page.locator('#draftStatus')).toContainText('PENDING');
+    await shot(page,info,1,'manager_own_journal_pending');
+    const status = await page.evaluate(async id => {
+      const api = (await import('/js/api.js')).API_BASE_URL;
+      const csrf = await fetch(api+'/api/auth/csrf', { credentials:'include', cache:'no-store' }).then(r=>r.json());
+      return (await fetch(api+'/api/journals/'+id+'/approve', {
+        method:'PUT', credentials:'include', headers: { [csrf.headerName]:csrf.token }
+      })).status;
+    }, id);
+    expect(status).toBe(403);
+    await open(page,'journal-detail.html?id='+id);
+    await expect(page.locator('#detailStatus')).toContainText('PENDING');
+    await shot(page,info,2,'server_self_approval_forbidden_without_posting');
+  });
   test('TC-S3-FLOW-006 FULL DEMO accountant creates, manager rejects/approves, admin audits posted ledger', async ({ page }, info) => {
     test.setTimeout(360_000);
     const id = await draft(page,newTitle('complete acceptance lifecycle'));
