@@ -70,6 +70,23 @@ test('TC-S3-FIVE-001 five-line source journal through accountant, manager, and l
       line.label=found[0];
     }
     report.accountMapping=Object.fromEntries(lines.map(x=>[x.name,x.label]));save();
+    // Abort a GitHub job re-run if this run ID already created the same journal.
+    // Search by date in bounded pages, and fail closed if we cannot exhaust results.
+    const existing=await page.evaluate(async ({title,day})=>{
+      const {journalApi}=await import('/js/journal-api.js');
+      let checked=0;
+      for(let offset=0;offset<5000;offset+=500){
+        const rows=await journalApi.getJournals({from:day,to:day,limit:500,offset});
+        if(!Array.isArray(rows))throw new Error('Unexpected journal search response');
+        if(rows.some(x=>x.description===title))return {duplicate:true,checked:checked+rows.length};
+        checked+=rows.length;
+        if(rows.length<500)return {duplicate:false,checked};
+      }
+      throw new Error('Existing-journal scan exceeded 5000 entries; refusing to post');
+    },{title,day:'2010-'+day});
+    report.duplicatePreflight=existing;save();
+    if(existing.duplicate)throw new Error('Existing journal with this run ID already exists. Do not rerun this posting job.');
+
     await screenshot('all_five_accounts_verified');
     await page.locator('#entryDate').fill('2010-'+day);
     await page.locator('#journalDescription').fill(title);
