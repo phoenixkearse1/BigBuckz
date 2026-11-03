@@ -25,9 +25,18 @@ BEGIN
   THEN RAISE EXCEPTION 'Migration refused: existing numbers do not match account categories';
   END IF;
   IF EXISTS (SELECT 1 FROM account_categories
-      WHERE (number_range_start IS NOT NULL AND number_range_start > 599)
-         OR (number_range_end IS NOT NULL AND number_range_end > 599))
+      WHERE (number_range_start IS NOT NULL AND number_range_start NOT BETWEEN 100 AND 599)
+         OR (number_range_end IS NOT NULL AND number_range_end NOT BETWEEN 100 AND 599))
   THEN RAISE EXCEPTION 'Migration refused: existing category ranges require manual review';
+  END IF;
+  IF EXISTS (SELECT 1 FROM account_categories
+    WHERE (number_range_start IS NOT NULL AND LEFT(number_range_start::text, 1) <> CASE category_name
+      WHEN 'Asset' THEN '1' WHEN 'Liability' THEN '2' WHEN 'Equity' THEN '3'
+      WHEN 'Revenue' THEN '4' WHEN 'Expense' THEN '5' ELSE 'INVALID' END)
+    OR (number_range_end IS NOT NULL AND LEFT(number_range_end::text, 1) <> CASE category_name
+      WHEN 'Asset' THEN '1' WHEN 'Liability' THEN '2' WHEN 'Equity' THEN '3'
+      WHEN 'Revenue' THEN '4' WHEN 'Expense' THEN '5' ELSE 'INVALID' END))
+  THEN RAISE EXCEPTION 'Migration refused: category number ranges do not match category prefix';
   END IF;
 END $$;
 
