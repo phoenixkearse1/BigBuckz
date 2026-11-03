@@ -16,7 +16,7 @@ concurrency:
 jobs:
   three-role-login:
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 25
     defaults:
       run:
         working-directory: tests/e2e
@@ -38,6 +38,28 @@ jobs:
         run: |
           npm install --no-audit --no-fund
           npx playwright install --with-deps chromium
+      - name: Warm up Render frontend and backend (read-only)
+        shell: bash
+        run: |
+          set -euo pipefail
+          for target in "frontend|$BIGBUCKZ_SPRINT3_STAGING_URL/" "backend|$BIGBUCKZ_SPRINT3_STAGING_API_URL/api/auth/csrf"; do
+            name="${target%%|*}"
+            url="${target#*|}"
+            ready=0
+            for attempt in $(seq 1 24); do
+              http_code=$(curl -sSL --max-time 20 -o /dev/null -w '%{http_code}' "$url" || true)
+              echo "$name warm-up attempt $attempt: HTTP $http_code"
+              if [[ "$http_code" =~ ^2[0-9][0-9]$ ]]; then
+                ready=1
+                break
+              fi
+              sleep 10
+            done
+            if [[ "$ready" != "1" ]]; then
+              echo "::error::$name did not become ready after warm-up"
+              exit 1
+            fi
+          done
       - name: Login smoke for all 3 roles; no journal writes
         run: npx playwright test --config=sprint3.playwright.config.mjs sprint3/login-smoke.spec.mjs
       - name: Upload sanitized diagnostics and screenshots
