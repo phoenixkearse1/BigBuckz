@@ -87,10 +87,12 @@ class AccountPostgresTest {
         }
     }
 
+    private static long ten(int threeDigits) { return threeDigits * 10_000_000L; }
+
     private AccountRequest account(String name, int number, String balance) {
         AccountRequest request = new AccountRequest();
         request.setAccountName(name);
-        request.setAccountNumber(number);
+        request.setAccountNumber(ten(number));
         request.setAccountDescription("Isolated test account");
         request.setCategoryId(jdbc.queryForObject(
             "SELECT id FROM account_categories WHERE category_name = 'Asset'", Short.class));
@@ -173,7 +175,7 @@ class AccountPostgresTest {
         assertThatThrownBy(() -> transaction.execute(status -> service.updateAccount(second.accountId(), bank, "admin")))
             .hasMessage("An account with this account name already exists.");
         bank.setAccountName("Bank");
-        bank.setAccountNumber(100);
+        bank.setAccountNumber(ten(100));
         assertThatThrownBy(() -> transaction.execute(status -> service.updateAccount(second.accountId(), bank, "admin")))
             .hasMessage("An account with this account number already exists.");
         transaction.execute(status -> service.updateAccount(created.accountId(), cash, "admin"));
@@ -223,7 +225,7 @@ class AccountPostgresTest {
         equipment.setDisplayOrder(1);
         create(equipment);
         assertThat(service.getAccounts(" ", " ", " ", null, null, null))
-            .extracting(AccountResponse::accountNumber).containsExactly(101, 102, 100);
+            .extracting(AccountResponse::accountNumber).containsExactly(ten(101), ten(102), ten(100));
         assertThat(service.getAccounts("CASH", null, null, null, null, null)).hasSize(1);
         assertThat(service.getAccounts(null, "asset", null, null, null, null)).hasSize(3);
         assertThat(service.getAccounts(null, null, "current assets", null, null, null)).hasSize(2);
@@ -306,7 +308,7 @@ class AccountPostgresTest {
         String response = mvc.perform(post("/api/accounts").principal(actor)
             .contentType("application/json").content(body))
             .andExpect(status().isOk()).andExpect(jsonPath("$.accountName").value("Cash"))
-            .andExpect(jsonPath("$.accountNumber").value(100))
+            .andExpect(jsonPath("$.accountNumber").value(ten(100)))
             .andExpect(jsonPath("$.createdByUsername").value("admin"))
             .andReturn().getResponse().getContentAsString();
         long id = JsonMapper.builder().build().readTree(response).get("accountId").asLong();
@@ -529,14 +531,14 @@ class AccountPostgresTest {
 
     @ParameterizedTest
     @CsvSource({"Asset,1", "Liability,2", "Equity,3", "Revenue,4", "Expense,5"})
-    void prefixRulesCoverThreeDigitCreateUpdateAndCategoryMismatch(String category, int prefix) throws Exception {
+    void prefixRulesCoverTenDigitCreateUpdateAndCategoryMismatch(String category, int prefix) throws Exception {
         AccountRequest request = account("Prefix test", prefix * 100 + 17, "0");
         selectCategory(request, category);
         AccountResponse created = create(request);
-        request.setAccountNumber(prefix * 100 + 23);
+        request.setAccountNumber(ten(prefix * 100 + 23));
         transaction.execute(status -> service.updateAccount(created.accountId(), request, "admin"));
         int eventCount = jdbc.queryForObject("SELECT count(*) FROM account_event_log", Integer.class);
-        request.setAccountNumber((prefix == 1 ? 2 : 1) * 100);
+        request.setAccountNumber(ten((prefix == 1 ? 2 : 1) * 100));
         var mvc = MockMvcBuilders.standaloneSetup(new AccountController(service))
             .setControllerAdvice(new AccountExceptionHandler(), new GlobalExceptionHandler()).build();
         String json = JsonMapper.builder().build().writeValueAsString(request);
@@ -547,7 +549,7 @@ class AccountPostgresTest {
         mvc.perform(put("/api/accounts/" + created.accountId())
                 .principal(new TestingAuthenticationToken("admin", null)).contentType("application/json").content(json))
             .andExpect(status().isBadRequest());
-        assertThat(service.getAccountById(created.accountId()).accountNumber()).isEqualTo(prefix * 100 + 23);
+        assertThat(service.getAccountById(created.accountId()).accountNumber()).isEqualTo(ten(prefix * 100 + 23));
         assertThat(jdbc.queryForObject("SELECT count(*) FROM accounts", Integer.class)).isEqualTo(1);
         assertThat(jdbc.queryForObject("SELECT count(*) FROM account_event_log", Integer.class)).isEqualTo(eventCount);
     }
@@ -567,11 +569,11 @@ class AccountPostgresTest {
         }
         assertThat(service.getAccounts(null, null, null, null, null, null))
             .extracting(AccountResponse::accountNumber)
-            .containsExactly(117, 100, 217, 200, 317, 300, 417, 400, 517, 500);
+            .containsExactly(ten(117), ten(100), ten(217), ten(200), ten(317), ten(300), ten(417), ten(400), ten(517), ten(500));
         assertThat(service.getAccounts(null, "asset", null, true, null, null))
-            .extracting(AccountResponse::accountNumber).containsExactly(117, 100);
+            .extracting(AccountResponse::accountNumber).containsExactly(ten(117), ten(100));
         assertThat(service.getAccounts("first", null, null, null, null, null))
-            .extracting(AccountResponse::accountNumber).containsExactly(117, 217, 317, 417, 517);
+            .extracting(AccountResponse::accountNumber).containsExactly(ten(117), ten(217), ten(317), ten(417), ten(517));
     }
 
     @Test
@@ -584,17 +586,17 @@ class AccountPostgresTest {
             .hasMessage("Account number must start with 5 for Expense accounts.");
         assertThat(service.getAccountById(created.accountId()).category()).isEqualTo("Asset");
         assertThat(service.getAccountEvents(created.accountId())).hasSize(1);
-        request.setAccountNumber(517);
+        request.setAccountNumber(ten(517));
         AccountResponse updated = transaction.execute(status ->
             service.updateAccount(created.accountId(), request, "admin"));
         assertThat(updated.category()).isEqualTo("Expense");
-        assertThat(updated.accountNumber()).isEqualTo(517);
+        assertThat(updated.accountNumber()).isEqualTo(ten(517));
         assertThat(service.getAccountEvents(created.accountId())).hasSize(2);
     }
 
     @Test
     void allRequiredAccountsCanBeAddedIndividuallyThroughApiWithoutAutomaticProvisioning() throws Exception {
-        // Three-digit fixture numbers follow the current category prefix rule.
+        // Ten-digit fixture numbers follow the current category prefix rule.
         String[][] names = {
             {"Cash", "Accounts Receivable", "Prepaid Rent", "Prepaid Insurance", "Supplies",
                 "Office Equipment", "Accumulated Depreciation, Equipment"},
@@ -627,7 +629,7 @@ class AccountPostgresTest {
             var stored = service.getAccounts(null, categories[category], null, null, null, null);
             assertThat(stored).extracting(AccountResponse::accountName).containsExactly(names[category]);
             for (int n = 1; n < stored.size(); n++) {
-                assertThat(stored.get(n).accountNumber() - stored.get(n - 1).accountNumber()).isEqualTo(10);
+                assertThat(stored.get(n).accountNumber() - stored.get(n - 1).accountNumber()).isEqualTo(ten(10));
             }
             for (var entry : stored) {
                 assertThat(service.getAccountEvents(entry.accountId())).singleElement().satisfies(event -> {
