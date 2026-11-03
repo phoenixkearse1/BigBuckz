@@ -135,10 +135,12 @@ test('TC-S3-FIVE-001 five-line source journal through accountant, manager, and l
     await expect(page.locator('#detailStatus')).toContainText('APPROVED',{timeout:30000});
     report.status='APPROVED_POSTING_PERMANENT';save();await screenshot('manager_approved');
 
+    const ledgerLinks=await page.locator('#detailLines a.account-ledger-link').evaluateAll(nodes =>
+      nodes.map(n=>({label:n.textContent.trim(),href:n.getAttribute('href')})));
     for(const line of lines){
-      const accountId=new URLSearchParams(new URL(
-        await page.locator('#detailLines a.account-ledger-link').filter({hasText:line.name}).first().getAttribute('href'),
-        FRONT+'/pages/').search).get('id');
+      const match=ledgerLinks.filter(x=>x.label.toLowerCase()===line.label.toLowerCase());
+      if(match.length!==1)throw new Error('Expected one journal ledger link for '+line.name+', found '+match.length);
+      const accountId=new URL(match[0].href,FRONT+'/pages/').searchParams.get('id');
       if(!/^\d+$/.test(String(accountId)))throw new Error('Missing ledger link for '+line.name);
       await page.goto('/pages/ledger.html?id='+accountId);
       await page.locator('#ledgerFrom').fill('2010-04-01');
