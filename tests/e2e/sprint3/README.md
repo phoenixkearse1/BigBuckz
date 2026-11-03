@@ -15,11 +15,11 @@ In GitHub repository **Settings → Secrets and variables → Actions**, configu
 - `BIGBUCKZ_SPRINT3_MAIL_SANDBOX`: `YES` only if staging SMTP is pointed to a real testing mail sink and recipient accounts are test addresses (enables an actual email send test; otherwise that **one** test is intentionally skipped)
 
 Configure **Actions secrets** for **staging** login accounts:
-- `BIGBUCKZ_E2E_ADMIN_USERNAME` and `BIGBUCKZ_E2E_ADMIN_PASSWORD`
-- `BIGBUCKZ_E2E_MANAGER_USERNAME` and `BIGBUCKZ_E2E_MANAGER_PASSWORD`
-- `BIGBUCKZ_E2E_ACCOUNTANT_USERNAME` and `BIGBUCKZ_E2E_ACCOUNTANT_PASSWORD`
+- `BIGBUCKZ_SPRINT3_ADMIN_USERNAME` and `BIGBUCKZ_SPRINT3_ADMIN_PASSWORD`
+- `BIGBUCKZ_SPRINT3_MANAGER_USERNAME` and `BIGBUCKZ_SPRINT3_MANAGER_PASSWORD`
+- `BIGBUCKZ_SPRINT3_ACCOUNTANT_USERNAME` and `BIGBUCKZ_SPRINT3_ACCOUNTANT_PASSWORD`
 
-> Note: if these secrets currently belong to **production** accounts, replace them with staging-only users before running Sprint 3 tests. A separate set of Sprint 3-specific role secrets is preferable if you also need to preserve the Sprint 2 workflow.
+> Note: if these secrets currently belong to **production** accounts, replace them with staging-only users before running Sprint 3 tests. These Sprint 3-specific secrets are intentionally separate from Sprint 2 credentials.
 
 ## Run the workflow
 
