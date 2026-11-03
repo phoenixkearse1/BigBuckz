@@ -9,6 +9,7 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.ValueSource;
+import org.junit.jupiter.params.provider.NullAndEmptySource;
 import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.util.List;
@@ -43,6 +44,28 @@ class JournalServiceTest {
         var order = inOrder(journals);
         order.verify(journals).setAuditActor(7);
         order.verify(journals).createDraft(request, 7);
+    }
+
+    @ParameterizedTest @NullAndEmptySource @ValueSource(strings={"   ", " Test "})
+    void optionalDescriptionsAreAcceptedOnCreateAndUpdate(String description) {
+        var request = new JournalCreateRequest(LocalDate.of(2026,11,1), description);
+        when(journals.createDraft(request,7)).thenReturn(1L);
+        when(journals.updateDraft(eq(1L),any(),nullable(String.class))).thenReturn(1);
+        service.create("author",request);
+        service.update("author",1,request);
+        verify(journals).createDraft(request,7);
+        verify(journals).updateDraft(1,request.entryDate(),
+            description == null || description.isBlank() ? null : "Test");
+    }
+
+    @Test void oversizedDescriptionsAndMissingBodiesAreRejected() {
+        var oversized = new JournalCreateRequest(LocalDate.now(),"x".repeat(2001));
+        assertThrows(JournalOperationException.class, () -> service.create("author",oversized));
+        assertThrows(JournalOperationException.class, () -> service.update("author",1,oversized));
+        assertThrows(JournalOperationException.class, () -> service.create("author",null));
+        assertThrows(JournalOperationException.class, () -> service.update("author",1,null));
+        verify(journals,never()).createDraft(any(),anyLong());
+        verify(journals,never()).updateDraft(anyLong(),any(),any());
     }
 
     @Test void anotherAuthorsDraftCannotBeChanged() {
