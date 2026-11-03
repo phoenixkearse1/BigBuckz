@@ -38,8 +38,8 @@ public class AccountRequest {
     }
 
     // Convenience for existing Java callers; API validation still requires ten digits.
-    public void setAccountNumber(Integer accountNumber) {
-        this.accountNumber = accountNumber == null ? null : accountNumber.longValue();
+    public void setAccountNumber(int accountNumber) {
+        this.accountNumber = (long) accountNumber;
     }
 
     public String getAccountDescription() {
