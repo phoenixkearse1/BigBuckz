@@ -26,6 +26,21 @@ team acceptance evidence.
 - [Account API and CSRF contract](docs/sprint-2-account-api.md)
 - [Isolated backend verification](tests/README.md)
 
+## Professor feedback and sprint planning
+
+The project objectives include accurate journalizing, manager approval, account ledgers,
+**adjusted trial balance** and **post-closing trial balance** reconciliation,
+and downloadable reports. The Sprint 3 Playwright run verifies the solved source
+data and ledger workflows; individual report screens require separate UI verification.
+
+- [Professor feedback response tracker](docs/professor-feedback-response.md)
+- [Overlapping high-level and detailed Gantt planning views](docs/sprint-feedback-gantt.md)
+
+Account numbers currently use the validated three-digit category-based format in
+the Sprint 2 application. The October 22 feedback mentions ten digits **or the format
+specified in sprint documentation**; do not migrate existing production account
+numbers without confirming the authoritative course requirement.
+
 ## Team
 
 - Phoenix Kearse — Team Lead, Database Design & Project Coordination
