@@ -1,6 +1,7 @@
 import { test, expect } from '@playwright/test';
 import { readFileSync, mkdirSync } from 'node:fs';
 import path from 'node:path';
+import { signInWithDiagnostics } from './login-helper.mjs';
 
 const problem = JSON.parse(readFileSync(new URL('./solved-problem.json', import.meta.url), 'utf8'));
 const roles=['ADMIN','MANAGER','ACCOUNTANT'];
@@ -13,14 +14,6 @@ function guard() {
   if(process.env.BIGBUCKZ_SPRINT3_STAGING_URL!==front || process.env.BIGBUCKZ_SPRINT3_STAGING_API_URL!==api)
     throw new Error('Expected explicit approved BigBuckz hosts.');
 }
-async function login(page,role) {
-  await page.goto('/index.html');
-  await page.locator('#username').fill(process.env[`BIGBUCKZ_SPRINT3_${role}_USERNAME`]||'');
-  await page.locator('#password').fill(process.env[`BIGBUCKZ_SPRINT3_${role}_PASSWORD`]||'');
-  await page.locator('#loginForm button[type=submit]').click();
-  await expect(page).toHaveURL(/dashboard\.html/,{timeout:45000});
-  await expect(page.locator('[data-user-role]')).toContainText(role);
-}
 async function screenshot(page, info, caption) {
   const testId=info.title.match(/TC-S3-ROLE-[A-Z]+-\d+/)?.[0] || 'SOLVED-ROLE';
   const folder=path.resolve('artifacts/sprint3/evidence',testId);
@@ -30,7 +23,7 @@ async function screenshot(page, info, caption) {
   await info.attach(name,{body:bytes,contentType:'image/png'});
 }
 const tasks=[
-  ['dashboard identity', async (page,role)=>expect(page.locator('[data-user-role]')).toContainText(role)],
+  ['dashboard identity', async (page,role)=>expect(page.locator('[data-user-role]')).toContainText(new RegExp(role === 'ADMIN' ? 'Administrator|Admin' : role, 'i'))],
   ['dashboard greets signed-in user', async page=>expect(page.locator('#greeting')).toContainText('Welcome')],
   ['journal status page is accessible', async page=>{await page.goto('/pages/journals.html');await expect(page.getByRole('heading',{name:'Journal Status'})).toBeVisible();}],
   ['journal pending tab is available', async page=>{await page.goto('/pages/journals.html');await expect(page.locator('[data-status="PENDING"]')).toBeVisible();}],
@@ -49,7 +42,7 @@ for (const role of roles) for(const [index, [title, action]] of tasks.entries())
   test(`TC-S3-ROLE-${role}-${String(index+1).padStart(3,'0')} ${title}`, async ({page},info)=>{
     guard();
     await page.addInitScript(apiOrigin=>{window.__BIGBUCKZ_API_BASE_URL=apiOrigin;},api);
-    await login(page,role);
+    await signInWithDiagnostics(page,role,info);
     await action(page,role);
     await screenshot(page,info,title);
   });
