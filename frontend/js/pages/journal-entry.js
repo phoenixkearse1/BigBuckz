@@ -138,6 +138,18 @@ document.querySelector("#submitJournal").addEventListener("click", async () => {
 		showError(e);
 	}
 });
+document.querySelector("#clearJournalHeader").addEventListener("click", () => {
+  // Clear the unsaved header inputs only. Existing saved journal data is unchanged.
+  document.querySelector("#entryDate").value = "";
+  document.querySelector("#journalDescription").value = "";
+});
+document.querySelector("#clearLineInputs").addEventListener("click", () => {
+  // A Clear All click never removes previously saved journal lines.
+  document.querySelector("#lineForm").reset();
+  document.querySelector("#lineSide").value = "DEBIT";
+  editingLineId = null;
+  document.querySelector("#saveLine").textContent = "Add Line";
+});
 document.querySelector("#cancelJournal").addEventListener("click", () => location.href = "journals.html");
 document.querySelector("#uploadAttachments").addEventListener("click", async () => {
 	const input = document.querySelector("#attachmentFiles");
