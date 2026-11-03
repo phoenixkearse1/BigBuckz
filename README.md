@@ -9,7 +9,7 @@ Sprint 1 covers authentication, user administration, account requests, password 
 The current Sprint 2 work adds Chart of Accounts backend validation, category prefixes
 (Asset 1, Liability 2, Equity 3, Revenue 4, Expense 5), search/filtering, current-session
 role/status checks, account-only CSRF protection, readable errors, and verified PostgreSQL
-audit triggers. No fixed account-number digit count or universal 50-point rule is imposed;
+audit triggers. The professor has now confirmed exactly ten account-number digits; no universal 50-point rule is imposed;
 the initial manually entered accounts must be spaced by 50.
 
 Latest recorded local verification (2026-10-17): **225 backend tests passed** on Java 21
@@ -36,10 +36,9 @@ data and ledger workflows; individual report screens require separate UI verific
 - [Professor feedback response tracker](docs/professor-feedback-response.md)
 - [Overlapping high-level and detailed Gantt planning views](docs/sprint-feedback-gantt.md)
 
-Account numbers currently use the validated three-digit category-based format in
-the Sprint 2 application. The October 22 feedback mentions ten digits **or the format
-specified in sprint documentation**; do not migrate existing production account
-numbers without confirming the authoritative course requirement.
+The professor confirmed exactly ten digits. Use the guarded [ten-digit migration](docs/ten-digit-account-number-migration.md)
+with a database backup and coordinated backend/frontend deployment. The migration
+preserves account IDs and journal/ledger relationships; do not rerun live journal tests.
 
 ## Team
 
