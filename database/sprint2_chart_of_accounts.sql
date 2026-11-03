@@ -9,8 +9,8 @@ CREATE TABLE IF NOT EXISTS account_categories (
     category_name VARCHAR(100) NOT NULL UNIQUE,
     default_normal_side VARCHAR(10),
     default_statement VARCHAR(10),
-    number_range_start INTEGER,
-    number_range_end INTEGER,
+    number_range_start BIGINT,
+    number_range_end BIGINT,
     created_at TIMESTAMPTZ NOT NULL DEFAULT CURRENT_TIMESTAMP,
     CONSTRAINT chk_category_normal_side
         CHECK (
@@ -32,7 +32,7 @@ CREATE TABLE IF NOT EXISTS account_subcategories (
 CREATE TABLE IF NOT EXISTS accounts (
     id BIGSERIAL PRIMARY KEY,
     account_name VARCHAR(150) NOT NULL,
-    account_number INTEGER NOT NULL,
+    account_number BIGINT NOT NULL,
     account_description VARCHAR(1000) NOT NULL,
     normal_side VARCHAR(10) NOT NULL,
     category_id SMALLINT NOT NULL
