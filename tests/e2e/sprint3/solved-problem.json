@@ -1,0 +1,48 @@
+{
+  "title": "Addams & Family Inc. Accounting Cycle",
+  "period": "April 2010",
+  "regular": [
+    ["04-04","Cash:10000;Accounts Receivable:1500;Supplies:1250;Office Equipment:7500;Contributed Capital:-20250"],
+    ["04-04","Prepaid Rent:4500;Cash:-4500"],
+    ["04-04","Prepaid Insurance:1800;Cash:-1800"],
+    ["04-06","Cash:3000;Unearned Revenue:-3000"],
+    ["04-07","Office Equipment:1800;Accounts Payable:-1800"],
+    ["04-08","Cash:800;Accounts Receivable:-800"],
+    ["04-11","Advertising Expense:120;Cash:-120"],
+    ["04-12","Accounts Payable:800;Cash:-800"],
+    ["04-15","Accounts Receivable:2250;Service Revenue:-2250"],
+    ["04-15","Salaries Expense:400;Cash:-400"],
+    ["04-15","Cash:3175;Service Revenue:-3175"],
+    ["04-18","Supplies:750;Cash:-750"],
+    ["04-22","Accounts Receivable:1100;Service Revenue:-1100"],
+    ["04-22","Cash:1850;Service Revenue:-1850"],
+    ["04-25","Cash:1600;Accounts Receivable:-1600"],
+    ["04-27","Salaries Expense:400;Cash:-400"],
+    ["04-28","Telephone Expense:130;Cash:-130"],
+    ["04-29","Utilities Expense:200;Cash:-200"],
+    ["04-29","Cash:2050;Service Revenue:-2050"],
+    ["04-29","Accounts Receivable:1000;Service Revenue:-1000"],
+    ["04-29","Salaries Expense:4500;Cash:-4500"]
+  ],
+  "adjustments": [
+    ["04-30","Insurance Expense:150;Prepaid Insurance:-150"],
+    ["04-30","Supplies Expense:980;Supplies:-980"],
+    ["04-30","Depreciation Expense:500;Accumulated Depreciation:-500"],
+    ["04-30","Salaries Expense:20;Salaries Payable:-20"],
+    ["04-30","Rent Expense:1500;Prepaid Rent:-1500"],
+    ["04-30","Unearned Revenue:2000;Service Revenue:-2000"]
+  ],
+  "balances": "Cash:8875;Accounts Receivable:3450;Prepaid Rent:3000;Prepaid Insurance:1650;Supplies:1020;Office Equipment:9300;Accumulated Depreciation:-500;Accounts Payable:-1000;Salaries Payable:-20;Unearned Revenue:-1000;Contributed Capital:-20250;Retained Earnings:0;Dividends Declared:0;Service Revenue:-13425;Insurance Expense:150;Depreciation Expense:500;Rent Expense:1500;Supplies Expense:980;Salaries Expense:5320;Telephone Expense:130;Utilities Expense:200;Advertising Expense:120",
+  "closing": "Service Revenue:13425;Insurance Expense:-150;Depreciation Expense:-500;Rent Expense:-1500;Supplies Expense:-980;Salaries Expense:-5320;Telephone Expense:-130;Utilities Expense:-200;Advertising Expense:-120;Retained Earnings:-4525",
+  "expected": {
+    "adjustedTrialBalance": 36195,
+    "revenue": 13425,
+    "expenses": 8900,
+    "netIncome": 4525,
+    "retainedEarnings": 4525,
+    "assets": 26795,
+    "liabilities": 2020,
+    "equity": 24775,
+    "postClosingTrialBalance": 27295
+  }
+}
