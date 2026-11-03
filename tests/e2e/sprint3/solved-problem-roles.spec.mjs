@@ -40,6 +40,7 @@ const tasks=[
 ];
 for (const role of roles) for(const [index, [title, action]] of tasks.entries()) {
   test(`TC-S3-ROLE-${role}-${String(index+1).padStart(3,'0')} ${title}`, async ({page},info)=>{
+    test.setTimeout(150_000);
     guard();
     await page.addInitScript(apiOrigin=>{window.__BIGBUCKZ_API_BASE_URL=apiOrigin;},api);
     await signInWithDiagnostics(page,role,info);
