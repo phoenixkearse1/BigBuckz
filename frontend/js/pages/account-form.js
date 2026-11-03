@@ -53,7 +53,7 @@ function updateCategoryGuidance() {
 	const end = item.number_range_end ?? item.numberRangeEnd;
 	const name = categoryName(item);
 	if (start != null && end != null) {
-		accountNumberHint.textContent = `${name} accounts use numbers ${start}–${end}.`;
+		accountNumberHint.textContent = `${name} accounts use ten-digit numbers beginning with ${String(start)[0]}.`;
 	}
 	else {
 		const prefixes = { Asset: 1, Liability: 2, Equity: 3, Revenue: 4, Expense: 5 };
@@ -132,7 +132,7 @@ function validateCategoryNumber() {
 	if (!item)
 		return true;
 	const raw = form.accountNumber.value.trim();
-	if (!/^[1-5][0-9]{2}$/.test(raw)) {
+	if (!/^[1-5][0-9]{9}$/.test(raw)) {
 		setAlert(alertBox, "Account number must be exactly ten digits, starting with 1–5.");
 		return false;
 	}
