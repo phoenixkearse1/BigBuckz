@@ -126,6 +126,84 @@ async function confirmLedger(page, map, journal) {
   await expect(page.locator('#ledgerBody')).toContainText(journal.id,{timeout:45000});
 }
 
+
+const REUSED_FIRST_JOURNAL={
+  id:8,
+  title:'SP FIVE LINE 41717617940 - SOURCE 01 - PERMANENT POSTING',
+  sourceRunId:'41717617940'
+};
+async function validateReusedFirstJournal(page,map) {
+  // Verify the exact approved journal from the successful five-line smoke run.
+  // Do not rely on a matching description alone; journal ID and all line amounts must match.
+  const expected=parse(source.regular[0][1]);
+  const check=await page.evaluate(async ({id,expected,title,map})=>{
+    const {journalApi}=await import('/js/journal-api.js');
+    const detail=await journalApi.getJournal(id);
+    const journal=detail?.journal;
+    if(!journal || Number(journal.id)!==id || journal.description!==title ||
+       journal.status!=='APPROVED' || journal.entryDate!=='2010-04-04')
+      throw new Error('Existing first journal identity/status/date mismatch; refusing to create additional journals.');
+    if(!Array.isArray(detail.lines) || detail.lines.length!==expected.length)
+      throw new Error('Existing first journal line count mismatch.');
+    const actual=detail.lines.map(x=>({
+      id:Number(x.accountId),side:String(x.side).toUpperCase(),
+      cents:Math.round(Number(x.amount)*100)
+    })).sort((a,b)=>a.id-b.id || a.side.localeCompare(b.side) || a.cents-b.cents);
+    const target=expected.map(x=>({
+      id:Number(map[x.accountName].id),side:x.signedCents>0?'DEBIT':'CREDIT',
+      cents:Math.abs(x.signedCents)
+    })).sort((a,b)=>a.id-b.id || a.side.localeCompare(b.side) || a.cents-b.cents);
+    if(JSON.stringify(actual)!==JSON.stringify(target))
+      throw new Error('Existing approved journal line amounts/sides/accounts differ from solved problem.');
+    const ledgerChecks=[];
+    for(const item of expected){
+      const account=map[item.accountName], required=Math.abs(item.signedCents);
+      let matching=[];
+      for(let offset=0;offset<5000;offset+=500){
+        const ledger=await journalApi.getLedger(account.id,{
+          from:'2010-04-01',to:'2010-04-30',limit:500,offset
+        });
+        if(!Array.isArray(ledger?.entries))throw new Error('Unexpected ledger response for '+item.accountName);
+        matching.push(...ledger.entries.filter(row=>String(row?.posting?.postReference)===String(id)));
+        if(ledger.entries.length<500)break;
+        if(offset===4500)throw new Error('Ledger pagination limit reached for '+item.accountName);
+      }
+      if(matching.length!==1)throw new Error('Expected exactly one first-journal ledger posting for '+item.accountName+'; got '+matching.length);
+      const posting=matching[0].posting;
+      const dr=Math.round(Number(posting.debit||0)*100),cr=Math.round(Number(posting.credit||0)*100);
+      if(dr!==(item.signedCents>0?required:0) || cr!==(item.signedCents<0?required:0))
+        throw new Error('Posted debit/credit mismatch for '+item.accountName);
+      ledgerChecks.push({account:item.accountName,accountId:account.id,postingFound:true,debitCents:dr,creditCents:cr});
+    }
+    return {id,status:journal.status,description:journal.description,ledgerChecks};
+  },{id:REUSED_FIRST_JOURNAL.id,title:REUSED_FIRST_JOURNAL.title,expected,map});
+  return check;
+}
+async function assertNoOtherSolvedJournalExists(page) {
+  // Fail closed before any new writes if a past full demonstration already started
+  // source entries 2-27 or the closing journal, even if they remain DRAFT.
+  return page.evaluate(async()=>{
+    const {journalApi}=await import('/js/journal-api.js');
+    let inspected=0,found=[];
+    for(let offset=0;offset<5000;offset+=500){
+      const rows=await journalApi.getJournals({from:'2010-04-01',to:'2010-04-30',limit:500,offset});
+      if(!Array.isArray(rows))throw new Error('Unable to enumerate existing April journals safely');
+      for(const row of rows){
+        const name=String(row.description||'');
+        if(/^SP [0-9]+-[0-9]+ (?:0[2-9]|1[0-9]|2[0-7])\/27$/.test(name) ||
+           /^SP [0-9]+-[0-9]+ CLOSING$/.test(name)){
+          found.push({id:row.id,status:row.status,description:name});
+        }
+      }
+      inspected+=rows.length;
+      if(rows.length<500)break;
+      if(offset===4500)throw new Error('April journal scan too large; refusing to create duplicate entries.');
+    }
+    if(found.length)throw new Error('Prior full-demo source 02-27 or closing entries already exist: '+JSON.stringify(found.slice(0,10)));
+    return {inspected,existingRemainingEntries:0};
+  });
+}
+
 test.describe('Full solved accounting problem — production approval run', () => {
   test.describe.configure({ retries:0, mode:'serial' });
   test('TC-S3-SOLVED-LIVE-001 full April journalizing, adjustments, manager approvals and close', async ({page},info) => {
@@ -133,7 +211,7 @@ test.describe('Full solved accounting problem — production approval run', () =
     approveGate();
     const runTag=process.env.BIGBUCKZ_SPRINT3_RUN_TAG || String(Date.now());
     // One browser context => one continuous video of the complete demonstration.
-    const record={runTag,source:source.title,mode:'LIVE',status:'IN_PROGRESS',expected:source.expected,journals:[],errors:[]};
+    const record={runTag,source:source.title,mode:'LIVE_REUSE_APPROVED_SOURCE_01',status:'IN_PROGRESS',expected:source.expected,journals:[],errors:[]};
     mkdirSync(ROOT,{recursive:true});
     const save=()=>writeFileSync(path.join(ROOT,'live-reconciliation.json'),JSON.stringify(record,null,2));
     let step=0;
@@ -144,8 +222,21 @@ test.describe('Full solved accounting problem — production approval run', () =
       record.accountMapping=Object.fromEntries(Object.entries(map).map(([n,x])=>[n,x.id]));
       save();
       await screenshot(page,info,++step,'account_mapping_preflight_passed');
-      // All 21 source journals and six source adjustments, exactly as in the PDF.
-      for(let i=0;i<allRows.length;i++) {
+      // Verify journal #8 from the earlier five-line test before creating anything.
+      // This approved posting counts as source journal 1 in the final trial balance.
+      const reused=await validateReusedFirstJournal(page,map);
+      record.reusedFirstJournal=reused;
+      record.journals.push({
+        id:String(REUSED_FIRST_JOURNAL.id),
+        sourceIndex:1, status:'APPROVED', reused:true,
+        sourceRunId:REUSED_FIRST_JOURNAL.sourceRunId,
+        lines:parse(source.regular[0][1]), date:'2010-04-04'
+      });
+      record.duplicatePreflight=await assertNoOtherSolvedJournalExists(page);
+      save();
+      await screenshot(page,info,++step,'journal_8_approved_and_all_five_ledger_postings_verified');
+      // Source journal 1 was already approved; create only 2-27, then closing.
+      for(let i=1;i<allRows.length;i++) {
         const prefix=`SP ${runTag} ${String(i+1).padStart(2,'0')}/${allRows.length}`;
         const journal=await createAndSubmit(page,allRows[i],map,prefix, progress => {
           record.inProgressDraft = {...progress, sourceIndex:i+1, runTag};
