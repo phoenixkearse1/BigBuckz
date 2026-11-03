@@ -48,7 +48,16 @@ const escapeHtml = value => String(value)
 	.replaceAll(">", "&gt;")
 	.replaceAll('"', "&quot;")
 	.replaceAll("'", "&#039;");
-function prettyEventData(value) {
+function changedKeys(beforeValue, afterValue) {
+  try {
+    const before=typeof beforeValue==='string'?JSON.parse(beforeValue):beforeValue;
+    const after=typeof afterValue==='string'?JSON.parse(afterValue):afterValue;
+    if(!before || !after || typeof before!=='object' || typeof after!=='object')return [];
+    return [...new Set([...Object.keys(before),...Object.keys(after)])]
+      .filter(key=>JSON.stringify(before[key]??null)!==JSON.stringify(after[key]??null));
+  }catch{return [];}
+}
+function prettyEventData(value, changes=[]) {
 	if (!value)
 		return '<div class="muted">—</div>';
 	let data;
@@ -114,13 +123,13 @@ function events(rows) {
 				<td>
 					<details>
 						<summary>View</summary>
-						<div class="event-data">${prettyEventData(event.beforeData)}</div>
+						<div class="event-data">${prettyEventData(event.beforeData, changedKeys(event.beforeData,event.afterData))}</div>
 					</details>
 				</td>
 				<td>
 					<details>
 						<summary>View</summary>
-						<div class="event-data">${prettyEventData(event.afterData)}</div>
+						<div class="event-data">${prettyEventData(event.afterData, changedKeys(event.beforeData,event.afterData))}</div>
 					</details>
 				</td>
 			</tr>
