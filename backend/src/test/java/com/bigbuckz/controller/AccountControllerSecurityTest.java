@@ -75,7 +75,7 @@ class AccountControllerSecurityTest {
     private MockHttpServletRequestBuilder route(String route) {
         String[] parts = route.split(" ", 2);
         return request(HttpMethod.valueOf(parts[0]), parts[1]).with(csrf())
-            .contentType("application/json").content("{\"accountNumber\":1000}");
+            .contentType("application/json").content("{\"accountNumber\":1000000000}");
     }
 
     @ParameterizedTest
@@ -103,7 +103,7 @@ class AccountControllerSecurityTest {
 
     @ParameterizedTest
     @ValueSource(strings = {"1000.5", "1000.0", "1e3", "\"abc\"", "\"12abc\"",
-        "\"1000.5\"", "2147483648", "true", "[]", "{}"})
+        "\"1000.5\"", "9223372036854775808", "true", "[]", "{}"})
     void invalidNumberFormatsAreRejectedOnCreateAndUpdate(String value) throws Exception {
         for (String route : List.of("POST /api/accounts", "PUT /api/accounts/1")) {
             mvc.perform(route(route).session(session("ADMIN"))
@@ -117,9 +117,9 @@ class AccountControllerSecurityTest {
     @Test
     void digitStringsRemainCompatibleAndActorComesFromSession() throws Exception {
         mvc.perform(post("/api/accounts").with(csrf()).session(session("ADMIN"))
-            .contentType("application/json").content("{\"accountNumber\":\"1000\"}"))
+            .contentType("application/json").content("{\"accountNumber\":\"1000000000\"}"))
             .andExpect(status().isOk());
-        verify(service).createAccount(argThat(r -> r.getAccountNumber() == 1000), eq("tester"));
+        verify(service).createAccount(argThat(r -> r.getAccountNumber() == 1000000000L), eq("tester"));
     }
 
     @ParameterizedTest

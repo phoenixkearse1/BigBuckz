@@ -53,12 +53,12 @@ function updateCategoryGuidance() {
 	const end = item.number_range_end ?? item.numberRangeEnd;
 	const name = categoryName(item);
 	if (start != null && end != null) {
-		accountNumberHint.textContent = `${name} accounts use numbers ${start}–${end}.`;
+		accountNumberHint.textContent = `${name} accounts use ten-digit numbers beginning with ${String(start)[0]}.`;
 	}
 	else {
 		const prefixes = { Asset: 1, Liability: 2, Equity: 3, Revenue: 4, Expense: 5 };
 		accountNumberHint.textContent = prefixes[name]
-			? `${name} account numbers must be exactly three digits and start with ${prefixes[name]}.`
+			? `${name} account numbers must be exactly ten digits and start with ${prefixes[name]}.`
 			: "Use an account number allowed by the selected category.";
 	}
 	const normalSide = categoryDefaultNormalSide(item);
@@ -132,15 +132,15 @@ function validateCategoryNumber() {
 	if (!item)
 		return true;
 	const raw = form.accountNumber.value.trim();
-	if (!/^[1-5][0-9]{2}$/.test(raw)) {
-		setAlert(alertBox, "Account number must be exactly three digits, starting with 1–5.");
+	if (!/^[1-5][0-9]{9}$/.test(raw)) {
+		setAlert(alertBox, "Account number must be exactly ten digits, starting with 1–5.");
 		return false;
 	}
 	const value = Number(form.accountNumber.value);
 	const rawStart = item.number_range_start ?? item.numberRangeStart;
 	const rawEnd = item.number_range_end ?? item.numberRangeEnd;
-	const start = rawStart == null ? null : Number(rawStart);
-	const end = rawEnd == null ? null : Number(rawEnd);
+	const start = rawStart == null ? null : Number(rawStart) < 1000 ? Number(rawStart) * 10_000_000 : Number(rawStart);
+	const end = rawEnd == null ? null : Number(rawEnd) < 1000 ? Number(rawEnd) * 10_000_000 + 9_999_999 : Number(rawEnd);
 	const name = categoryName(item);
 	if (start != null && end != null && Number.isFinite(start) && Number.isFinite(end) && (value < start || value > end)) {
 		setAlert(alertBox, `Account number must be between ${start} and ${end} for ${name} accounts.`);

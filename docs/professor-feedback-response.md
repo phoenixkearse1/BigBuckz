@@ -26,7 +26,7 @@ Source: `Big_Buckz_Sprint_Feedback_Template (1).pdf`, presentations on Oct 6, Oc
 | Chart of Accounts loaded in website | Implemented in code | `frontend/pages/accounts.html` fetches account list; verify expected seed accounts on hosted instance |
 | Users prepared before presentation | Operational | Create/verify demo Administrator, Manager, Accountant accounts; don't store credentials in repo |
 | Upload chart accounts plus account numbers | Requires verification | Accounts UI/backend present, seed list completeness not demonstrated by code alone |
-| Account number to 10 digits or sprint spec | **Needs clarification** | Current account form requires 3-digit 1xx–5xx numbers and README states no fixed digit count; do NOT silently migrate production IDs until authoritative sprint specification is agreed |
+| Account number to 10 digits or sprint spec | **Confirmed: ten digits** | New implementation and guarded one-time migration in PR #52; do not mark deployed until SQL conversion and backend/frontend rollout verified |
 | Show account detail changes in another color | Proposed in feedback UI PR | Highlight fields changed between before/after audit events |
 | Friendly pop-up dialogs | Outstanding | Native confirm() used for sensitive actions; replace only with an accessible custom confirmation component and regression tests |
 | Gray out unavailable manager/accountant actions | Partially implemented | Existing role-only controls hidden in several screens; CSS now makes disabled controls more visibly unavailable; must validate permission rules for every screen |

@@ -5,7 +5,7 @@ import java.time.OffsetDateTime;
 
 public record AccountResponse(
     Long accountId,
-    Integer accountNumber,
+    Long accountNumber,
     String accountName,
     String accountDescription,
     Short categoryId,

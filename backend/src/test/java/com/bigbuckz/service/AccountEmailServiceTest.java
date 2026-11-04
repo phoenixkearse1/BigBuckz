@@ -18,7 +18,7 @@ class AccountEmailServiceTest {
     AccountService accounts = mock(AccountService.class);
     EmailService email = mock(EmailService.class);
     AccountEmailService service = new AccountEmailService(users,accounts,email);
-    AccountResponse account = new AccountResponse(1L,100,"Cash",null,null,null,null,null,null,null,null,null,null,null,null,null,
+    AccountResponse account = new AccountResponse(1L,1_000_000_000L,"Cash",null,null,null,null,null,null,null,null,null,null,null,null,null,
         null,null,null,null,null,null,null,null,null,null,null);
 
     private User user(long id,String role) {
@@ -32,7 +32,7 @@ class AccountEmailServiceTest {
         User sender = user(7,senderRole), recipient = user(8,recipientRole);
         when(users.findByUsername("sender")).thenReturn(Optional.of(sender)); when(users.findById(8L)).thenReturn(Optional.of(recipient));
         service.send("sender",1,new AccountEmailRequest(8L,"Question","Please review"));
-        verify(email).sendEmail(eq(recipient),eq("ACCOUNT_MESSAGE"),eq("user8@example.test"),eq("Account 100: Question"),contains("Sent by user7"));
+        verify(email).sendEmail(eq(recipient),eq("ACCOUNT_MESSAGE"),eq("user8@example.test"),eq("Account 1000000000: Question"),contains("Sent by user7"));
     }
 
     @Test void managerCannotInitiateAccountMessages() {

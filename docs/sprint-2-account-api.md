@@ -165,7 +165,7 @@ The PostgreSQL database is responsible for:
 
 The following remain configurable until professor clarification is received:
 
-- exact account number starting values/ranges
+- exact account number starter allocation and positions
 - approval of non-asset starter order values
 - starter provisioning fields/target (the required 22-account list is now supplied)
 
@@ -185,8 +185,8 @@ group by `displayOrder` and account number. Search/filter behavior and response 
 remain unchanged. This does not enforce named-account positions on arbitrary future accounts.
 
 Initial starter allocation must use 50-point spacing, but no universal modulo-50 rule
-is applied to future additions. Required digit count and actual starter numbers remain
-unconfirmed; no fixed length or starter rows have been introduced. The complete 22-account
+is applied to future additions. The professor confirmed exactly ten digits; starter numbers must use
+numbers from 1000000000 through 5999999999 with category prefixes. Actual starter numbers must still be reviewed; no fixed length or starter rows have been introduced. The complete 22-account
 list comes from the solved problem supplied by the team; non-asset positions remain
 PDF-grounded presentation proposals. The team enters accounts manually; no provisioning
 script is required.

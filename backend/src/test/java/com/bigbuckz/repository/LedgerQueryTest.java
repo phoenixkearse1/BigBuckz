@@ -25,7 +25,7 @@ class LedgerQueryTest {
             "jdbc:h2:mem:ledger_queries;MODE=PostgreSQL;DB_CLOSE_DELAY=-1", "sa", ""));
         jdbc.execute("DROP ALL OBJECTS");
         jdbc.execute("""
-            CREATE TABLE accounts(id BIGINT PRIMARY KEY,account_number INT,account_name VARCHAR(100),
+            CREATE TABLE accounts(id BIGINT PRIMARY KEY,account_number BIGINT,account_name VARCHAR(100),
                 normal_side VARCHAR(10),initial_balance NUMERIC(15,2))
             """);
         jdbc.execute("""
@@ -34,8 +34,8 @@ class LedgerQueryTest {
                 debit NUMERIC(18,2),credit NUMERIC(18,2),posted_at TIMESTAMP WITH TIME ZONE)
             """);
         jdbc.update("""
-            INSERT INTO accounts VALUES(1,100,'Cash','DEBIT',1000),(2,400,'Revenue','CREDIT',200),
-                (3,101,'Unused','DEBIT',50)
+            INSERT INTO accounts VALUES(1,1000000000,'Cash','DEBIT',1000),(2,4000000000,'Revenue','CREDIT',200),
+                (3,1010000000,'Unused','DEBIT',50)
             """);
         jdbc.update("""
             INSERT INTO ledger_entries VALUES
