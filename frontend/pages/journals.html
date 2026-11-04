@@ -20,7 +20,13 @@
 			.report-filter-grid { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:1rem; }
 			@media (max-width:1100px) { .report-summary,.report-filter-grid { grid-template-columns:repeat(2,minmax(0,1fr)); } }
 			@media (max-width:700px) { .report-summary,.report-filter-grid { grid-template-columns:1fr; } }
+			.journal-row-actions { display:flex; flex-direction:column; align-items:stretch; gap:10px; min-width:116px; }
+			.journal-row-actions .btn { display:flex; justify-content:center; align-items:center; min-height:36px; white-space:nowrap; }
+			.journal-action-notice { position:sticky; bottom:12px; z-index:20; padding:12px 16px; border-radius:8px; margin-top:12px; font-weight:600; box-shadow:0 4px 16px #0002; }
+			.journal-notice-error { background:#fff0f0; color:#8e2020; border:1px solid #d99191; }
+			.journal-notice-success { background:#edf9ef; color:#195c31; border:1px solid #92c49d; }
 			@media print {
+				.journal-action-notice { display:none !important; }
 				.sidebar,.topbar,.journal-actions,.journal-tabs,.report-downloads,#createJournalLink { display:none !important; }
 				.main-shell,.content { margin:0 !important; padding:0 !important; }
 				.card { box-shadow:none !important; border:1px solid #ccc !important; }
@@ -69,6 +75,7 @@
 					</div>
 
 					<div id="journalListError" class="journal-error hidden"></div>
+                    <div id="journalActionNotice" class="journal-action-notice hidden" role="status" aria-live="polite"></div>
 
 					<section class="report-summary mt-2" aria-label="Journal report summary">
 						<div class="card"><span class="muted">Entries</span><strong id="summaryEntries">0</strong></div>
