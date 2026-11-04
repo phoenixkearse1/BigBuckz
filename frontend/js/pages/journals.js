@@ -81,9 +81,33 @@ function render(rows) {
 		<td>${money(r.totalCredits)}</td>
 		<td>${r.balanced ? "Yes" : "No"}</td>
 		<td>${r.postedAt ? "Yes" : "No"}</td>
-		<td><a class="btn btn-secondary btn-sm" href="journal-detail.html?id=${r.id}">View</a></td>
+		<td>
+			<a class="btn btn-secondary btn-sm" href="journal-detail.html?id=${r.id}">View</a>
+			${r.status === "DRAFT" && user?.role !== "ADMIN" && Number(user?.userId) === Number(r.createdByUserId)
+				? `<button type="button" class="btn btn-secondary btn-sm" data-delete-draft="${r.id}" title="Permanently delete this draft">Delete Draft</button>`
+				: ""}
+		</td>
 	</tr>`).join("") : '<tr><td colspan="12"><div class="empty-state">No journal entries match these report filters.</div></td></tr>';
 }
+
+body.addEventListener("click", async event => {
+    const button = event.target.closest("[data-delete-draft]");
+    if (!button) return;
+    const id = Number(button.dataset.deleteDraft);
+    const draft = currentRows.find(row => Number(row.id) === id);
+    if (!draft || draft.status !== "DRAFT" || Number(draft.createdByUserId) !== Number(user?.userId)) return;
+    if (!window.confirm(`Permanently delete draft #${id} and all its journal lines? This cannot be undone.`)) return;
+    button.disabled = true;
+    errorBox.classList.add("hidden");
+    try {
+        await journalApi.deleteDraft(id);
+        await load();
+    } catch (error) {
+        errorBox.textContent = error.message || "Unable to delete draft.";
+        errorBox.classList.remove("hidden");
+        button.disabled = false;
+    }
+});
 
 async function load() {
 	errorBox.classList.add("hidden");

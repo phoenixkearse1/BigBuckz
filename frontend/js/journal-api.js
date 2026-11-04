@@ -58,6 +58,7 @@ export const journalApi = {
 	addLine(journalId, data) { return journalRequest(`/api/journals/${journalId}/lines`, { method: "POST", body: JSON.stringify(data) }); },
 	updateLine(journalId, lineId, data) { return journalRequest(`/api/journals/${journalId}/lines/${lineId}`, { method: "PUT", body: JSON.stringify(data) }); },
 	deleteLine(journalId, lineId) { return journalRequest(`/api/journals/${journalId}/lines/${lineId}`, { method: "DELETE" }); },
+	deleteDraft(id) { return journalRequest(`/api/journals/${id}`, { method: "DELETE" }); },
 	resetJournal(id) { return journalRequest(`/api/journals/${id}/reset`, { method: "PUT" }); },
 	submitJournal(id) { return journalRequest(`/api/journals/${id}/submit`, { method: "PUT" }); },
 	approveJournal(id) { return journalRequest(`/api/journals/${id}/approve`, { method: "PUT" }); },

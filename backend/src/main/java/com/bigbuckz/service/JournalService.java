@@ -101,6 +101,16 @@ public class JournalService {
     }
 
     @Transactional
+    public void deleteDraft(String username, long id) {
+        // Reuse the locked, owner-only DRAFT authorization path.
+        editable(username, id, true);
+        if (journals.hasDeletionDependencies(id))
+            throw failure(HttpStatus.CONFLICT, "DRAFT_HAS_ATTACHMENTS_OR_NOTIFICATIONS");
+        journals.deleteDraftLines(id);
+        changed(journals.deleteDraft(id));
+    }
+
+    @Transactional
     public JournalDetailResponse reset(String username, long id) {
         editable(username, id, true);
         lines.resetDraft(id);

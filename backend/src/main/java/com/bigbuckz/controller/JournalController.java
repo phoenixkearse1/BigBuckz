@@ -65,6 +65,12 @@ public class JournalController {
         return service.deleteLine(auth.getName(), id, lineId);
     }
 
+    @DeleteMapping("/{id}")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    public void deleteDraft(Authentication auth, @PathVariable long id) {
+        service.deleteDraft(auth.getName(), id);
+    }
+
     @PutMapping("/{id}/reset")
     public JournalDetailResponse reset(Authentication auth, @PathVariable long id) {
         return service.reset(auth.getName(), id);
