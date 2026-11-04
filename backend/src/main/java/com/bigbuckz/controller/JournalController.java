@@ -9,6 +9,7 @@ import org.springframework.web.bind.annotation.*;
 import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.util.List;
+import java.util.Map;
 
 @RestController
 @RequestMapping("/api/journals")
@@ -23,6 +24,12 @@ public class JournalController {
             @RequestParam(required=false) String accountName, @RequestParam(required=false) BigDecimal amount,
             @RequestParam(defaultValue="100") int limit, @RequestParam(defaultValue="0") int offset) {
         return service.search(auth.getName(), status, from, to, accountName, amount, limit, offset);
+    }
+
+    @GetMapping("/account-summaries")
+    public Map<Long, Map<String, List<String>>> accountSummaries(
+            Authentication auth, @RequestParam List<Long> ids) {
+        return service.accountSummaries(auth.getName(), ids);
     }
 
     @GetMapping("/{id}")
