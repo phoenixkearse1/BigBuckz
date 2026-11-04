@@ -9,6 +9,9 @@ import java.sql.SQLException;
 import java.time.LocalDate;
 import java.time.OffsetDateTime;
 import java.util.List;
+import java.util.Map;
+import java.util.LinkedHashMap;
+import java.util.ArrayList;
 
 /** Persistence only. Services must enforce authorization and @Transactional boundaries. */
 @Repository
@@ -85,6 +88,36 @@ public class JournalRepository {
             ORDER BY j.entry_date DESC,j.journal_entry_id DESC LIMIT ? OFFSET ?
             """, JournalRepository::map, status,status,from,from,to,to,
             accountName,accountName,amount,amount,limit,offset);
+    }
+
+    /**
+     * One batch lookup for the journal register. Each entry can reference several
+     * debit and credit accounts, so never display only the first account.
+     */
+    public Map<Long, Map<String, List<String>>> findAccountSummaries(List<Long> ids) {
+        Map<Long, Map<String, List<String>>> result = new LinkedHashMap<>();
+        if (ids.isEmpty()) return result;
+        String placeholders = String.join(",", java.util.Collections.nCopies(ids.size(), "?"));
+        jdbc.query("""
+            SELECT l.journal_entry_id, l.side, a.account_number, a.account_name
+            FROM public.journal_entry_lines l
+            JOIN public.accounts a ON a.id = l.account_id
+            WHERE l.journal_entry_id IN (""" + placeholders + """)
+            GROUP BY l.journal_entry_id, l.side, a.account_number, a.account_name
+            ORDER BY l.journal_entry_id, l.side, a.account_number, a.account_name
+            """, rs -> {
+                long id = rs.getLong("journal_entry_id");
+                String side = rs.getString("side");
+                String display = rs.getString("account_number") + " — " + rs.getString("account_name");
+                Map<String, List<String>> groups = result.computeIfAbsent(id, ignored -> {
+                    Map<String, List<String>> map = new LinkedHashMap<>();
+                    map.put("DEBIT", new ArrayList<>());
+                    map.put("CREDIT", new ArrayList<>());
+                    return map;
+                });
+                groups.computeIfAbsent(side, ignored -> new ArrayList<>()).add(display);
+            }, ids.toArray());
+        return result;
     }
 
     public List<JournalResponse> findPending(int limit) {
