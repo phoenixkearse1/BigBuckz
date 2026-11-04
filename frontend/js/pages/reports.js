@@ -1,0 +1,1 @@
+import { requireSession, getSession } from "../auth.js";import { initializeLayout } from "../layout.js";requireSession();initializeLayout("reports");if(getSession()?.role!=="ADMIN")document.querySelector("#adminReports")?.remove();
