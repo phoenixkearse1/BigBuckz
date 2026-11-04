@@ -134,6 +134,32 @@ public class JournalRepository {
             """,date,description,id);
     }
 
+    public boolean hasDeletionDependencies(long id) {
+        Boolean result = jdbc.queryForObject("""
+            SELECT EXISTS (
+                SELECT 1 FROM public.journal_source_documents WHERE journal_entry_id=?
+                UNION ALL
+                SELECT 1 FROM public.journal_notification_outbox WHERE journal_entry_id=?
+                UNION ALL
+                SELECT 1 FROM public.ledger_entries WHERE journal_entry_id=?
+            )
+            """, Boolean.class, id, id, id);
+        return Boolean.TRUE.equals(result);
+    }
+
+    public int deleteDraftLines(long id) {
+        return jdbc.update("""
+            DELETE FROM public.journal_entry_lines
+            WHERE journal_entry_id=? AND EXISTS (
+                SELECT 1 FROM public.journal_entries
+                WHERE id=? AND status='DRAFT')
+            """, id, id);
+    }
+
+    public int deleteDraft(long id) {
+        return jdbc.update("DELETE FROM public.journal_entries WHERE id=? AND status='DRAFT'", id);
+    }
+
     public int submit(long id) {
         return jdbc.update("""
             UPDATE public.journal_entries SET status='PENDING'
