@@ -11,6 +11,7 @@ import org.springframework.transaction.annotation.Transactional;
 import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.util.List;
+import java.util.Map;
 import java.util.Locale;
 import java.util.Set;
 
@@ -44,6 +45,14 @@ public class JournalService {
         }
         return journals.search(normalized, from, to,
             accountName == null || accountName.isBlank() ? null : accountName.trim(), amount, limit, offset);
+    }
+
+    public Map<Long, Map<String, List<String>>> accountSummaries(String username, List<Long> ids) {
+        actor(username, false);
+        if (ids == null || ids.isEmpty() || ids.size() > 500 ||
+                ids.stream().anyMatch(id -> id == null || id <= 0))
+            throw failure(HttpStatus.BAD_REQUEST, "INVALID_FILTER");
+        return journals.findAccountSummaries(ids.stream().distinct().toList());
     }
 
     public JournalDetailResponse get(String username, long id) {
