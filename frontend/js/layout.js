@@ -24,7 +24,7 @@ export function initializeLayout(activePage = "") {
 			<a href="event-logs.html" data-page="events">◷ Event Logs</a>
 			<a href="trial-balance.html" data-page="trial">▤ Trial Balance</a>
 			<a href="users.html" data-page="users" data-admin-only>♙ User Management</a>
-			<a href="pending-requests.html" data-page="requests" data-admin-only>◫ Pending Requests</a>`
+			<a href="pending-requests.html" data-page="requests" data-admin-only>◫ Pending Requests</a>`;
 	}
 	// Keep administrator tools off manager/accountant menus.
 	if (user?.role !== "ADMIN") primaryNav?.querySelectorAll("[data-admin-only]").forEach(link => link.remove());
@@ -106,7 +106,7 @@ export function initializeLayout(activePage = "") {
 				</section>
 				<section>
 					<h3>Reports</h3>
-					<p>Use report pages to filter data and print or save reports as PDF from the browser print dialog.</p>
+					<p>Use the Reports hub for journal entries, account ledgers, the chart of accounts and event logs. Filter, download CSV/JSON, or print reports to PDF.</p>
 				</section>
 				<section>
 					<h3>Journalizing</h3>
