@@ -1,0 +1,19 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Reports | Big Buckz</title>
+<link rel="stylesheet" href="../css/variables.css"><link rel="stylesheet" href="../css/base.css"><link rel="stylesheet" href="../css/components.css">
+<link rel="stylesheet" href="../css/layout.css"><link rel="stylesheet" href="../css/pages.css"><link rel="stylesheet" href="../css/journal.css">
+<style>.report-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:1rem}.report-buttons{display:flex;gap:.65rem;flex-wrap:wrap}.report-cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:1rem}.report-cards .card{padding:1.2rem}.report-cards p{margin:.6rem 0} .report-cards a{display:inline-block}.report-number{font-variant-numeric:tabular-nums;white-space:nowrap}.report-small{font-size:.82rem;color:var(--muted)}.report-detail{max-width:420px;white-space:pre-wrap;overflow-wrap:anywhere;font-size:.78rem}.report-scroll{max-width:100%;overflow-x:auto} @media print{.sidebar,.topbar,.report-controls,.report-buttons,.actions{display:none!important}.main-shell,.content{margin:0!important;padding:0!important}.card{box-shadow:none!important}.report-detail{max-width:unset}}</style>
+</head><body><div class="app-shell">
+<aside class="sidebar"><div class="brand"><span class="brand-mark">↗</span><span>Big Buckz</span></div><nav class="nav"></nav><div class="sidebar-bottom nav"><a href="javascript:void(0)" data-logout>↪ Sign Out</a></div></aside>
+<div class="main-shell"><header class="topbar"><button class="mobile-menu-btn" data-mobile-menu type="button">☰</button><div></div><div class="user-menu"><div class="avatar" data-user-avatar>BB</div><div class="user-meta"><strong data-user-name>Big Buckz</strong><span data-user-role>User</span></div></div></header>
+<main class="content"><div class="page-heading"><div><h1>Reports</h1><p class="muted">Choose an accounting or administrative report.</p></div></div>
+
+<section class="report-cards mt-2">
+<div class="card"><h2>Journal Entries Report</h2><p>Entry status, account names, debit/credit totals, date filters, CSV and JSON exports.</p><a class="btn btn-primary" href="journals.html">Open Journal Report</a></div>
+<div class="card"><h2>General Ledger Report</h2><p>Posted debits, credits, running balances and journal references across all accounts.</p><a class="btn btn-primary" href="report-ledger.html">Open Ledger Report</a></div>
+<div class="card"><h2>Chart of Accounts</h2><p>Find accounts by number, name, category and financial balances.</p><a class="btn btn-secondary" href="report-accounts.html">Open Account Report</a></div>
+<div class="card"><h2>Accounting Event Logs</h2><p>Track changes to accounts and journals as well as ledger posting events.</p><a class="btn btn-secondary" href="event-logs.html">Open Event Logs</a></div>
+<div class="card"><h2>Trial Balance</h2><p>This report is planned for the next sprint and is not implemented yet.</p><a class="btn btn-secondary" href="trial-balance.html">View Placeholder</a></div>
+<div class="card" id="adminReports"><h2>Administrative Reports</h2><p>Users, password expiration and access-request reports.</p><a class="btn btn-secondary" href="report-users.html">Open User Reports</a></div>
+</section></main></div></div><script type="module" src="../js/pages/reports.js"></script></body></html>
