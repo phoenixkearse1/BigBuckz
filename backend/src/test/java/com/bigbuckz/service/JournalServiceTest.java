@@ -105,6 +105,38 @@ class JournalServiceTest {
         assertEquals(409, ex.getStatus().value());
     }
 
+    @Test void ownerCanDeleteOwnDraftAndItsLines() {
+        when(journals.deleteDraft(1)).thenReturn(1);
+        service.deleteDraft("author", 1);
+        var order = inOrder(journals);
+        order.verify(journals).lock(1);
+        order.verify(journals).findById(1);
+        order.verify(journals).setAuditActor(7);
+        order.verify(journals).hasDeletionDependencies(1);
+        order.verify(journals).deleteDraftLines(1);
+        order.verify(journals).deleteDraft(1);
+    }
+
+    @Test void anotherUsersDraftCannotBeDeleted() {
+        when(journals.findById(1)).thenReturn(journal("DRAFT", 99));
+        assertThrows(JournalOperationException.class, () -> service.deleteDraft("author", 1));
+        verify(journals, never()).deleteDraft(anyLong());
+    }
+
+    @ParameterizedTest @ValueSource(strings={"PENDING", "APPROVED", "REJECTED"})
+    void onlyDraftCanBeDeleted(String status) {
+        when(journals.findById(1)).thenReturn(journal(status, 7));
+        assertThrows(JournalOperationException.class, () -> service.deleteDraft("author", 1));
+        verify(journals, never()).deleteDraft(anyLong());
+    }
+
+    @Test void draftWithDependenciesCannotBeDeleted() {
+        when(journals.hasDeletionDependencies(1)).thenReturn(true);
+        assertThrows(JournalOperationException.class, () -> service.deleteDraft("author", 1));
+        verify(journals, never()).deleteDraftLines(anyLong());
+        verify(journals, never()).deleteDraft(anyLong());
+    }
+
     @Test void resetClearsDraftLinesWithoutDeletingHeader() {
         service.reset("author",1);
         verify(lines).resetDraft(1);
