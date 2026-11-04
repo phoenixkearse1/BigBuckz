@@ -83,7 +83,7 @@ function render(rows) {
 		<td>${r.postedAt ? "Yes" : "No"}</td>
 		<td>
 			<a class="btn btn-secondary btn-sm" href="journal-detail.html?id=${r.id}">View</a>
-			${r.status === "DRAFT" && user?.role !== "ADMIN" && Number(user?.id) === Number(r.createdByUserId)
+			${r.status === "DRAFT" && user?.role !== "ADMIN" && Number(user?.userId) === Number(r.createdByUserId)
 				? `<button type="button" class="btn btn-secondary btn-sm" data-delete-draft="${r.id}" title="Permanently delete this draft">Delete Draft</button>`
 				: ""}
 		</td>
@@ -95,7 +95,7 @@ body.addEventListener("click", async event => {
     if (!button) return;
     const id = Number(button.dataset.deleteDraft);
     const draft = currentRows.find(row => Number(row.id) === id);
-    if (!draft || draft.status !== "DRAFT" || Number(draft.createdByUserId) !== Number(user?.id)) return;
+    if (!draft || draft.status !== "DRAFT" || Number(draft.createdByUserId) !== Number(user?.userId)) return;
     if (!window.confirm(`Permanently delete draft #${id} and all its journal lines? This cannot be undone.`)) return;
     button.disabled = true;
     errorBox.classList.add("hidden");
