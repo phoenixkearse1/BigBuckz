@@ -18,11 +18,17 @@ export function initializeLayout(activePage = "") {
 			<a href="dashboard.html" data-page="dashboard">▦ Dashboard</a>
 			<a href="accounts.html" data-page="accounts">▤ Chart of Accounts</a>
 			<a href="journal-entry.html" data-page="journal">≡ Journalizing</a>
-			<a href="users.html" data-page="users">♙ User Management</a>
-			<a href="pending-requests.html" data-page="requests">◫ Pending Requests</a>
-			<a href="report-users.html" data-page="reports">▥ Reports</a>
-		`;
+			<a href="journals.html" data-page="journals">▥ Journal Entries</a>
+			<a href="report-ledger.html" data-page="ledger">▤ Ledger Report</a>
+			<a href="reports.html" data-page="reports">▥ Reports</a>
+			<a href="event-logs.html" data-page="events">◷ Event Logs</a>
+			<a href="trial-balance.html" data-page="trial">▤ Trial Balance</a>
+			<a href="users.html" data-page="users" data-admin-only>♙ User Management</a>
+			<a href="pending-requests.html" data-page="requests" data-admin-only>◫ Pending Requests</a>`
 	}
+	// Keep administrator tools off manager/accountant menus.
+	if (user?.role !== "ADMIN") primaryNav?.querySelectorAll("[data-admin-only]").forEach(link => link.remove());
+
 	// Jagged market-style Big Buckz mark.
 	document.querySelectorAll(".brand-mark").forEach(mark => {
 		mark.innerHTML = `
@@ -239,7 +245,7 @@ export function initializeLayout(activePage = "") {
 		}
 	}
 	document.querySelectorAll(".nav a[data-page]").forEach(link => {
-		if (link.dataset.page === activePage)
+		if (link.dataset.page === activePage || (activePage === "journals" && link.dataset.page === "journals"))
 			link.classList.add("active");
 	});
 	document.querySelectorAll("[data-logout]").forEach(btn => {
