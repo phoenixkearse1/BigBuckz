@@ -98,14 +98,14 @@ public class JournalRepository {
         Map<Long, Map<String, List<String>>> result = new LinkedHashMap<>();
         if (ids.isEmpty()) return result;
         String placeholders = String.join(",", java.util.Collections.nCopies(ids.size(), "?"));
-        jdbc.query("""
+        jdbc.query(("""
             SELECT l.journal_entry_id, l.side, a.account_number, a.account_name
             FROM public.journal_entry_lines l
             JOIN public.accounts a ON a.id = l.account_id
-            WHERE l.journal_entry_id IN (""" + placeholders + """)
+            WHERE l.journal_entry_id IN (%s)
             GROUP BY l.journal_entry_id, l.side, a.account_number, a.account_name
             ORDER BY l.journal_entry_id, l.side, a.account_number, a.account_name
-            """, rs -> {
+            """).formatted(placeholders), rs -> {
                 long id = rs.getLong("journal_entry_id");
                 String side = rs.getString("side");
                 String display = rs.getString("account_number") + " — " + rs.getString("account_name");
