@@ -11,6 +11,11 @@ const errorBox = document.querySelector("#journalListError");
 let status = "";
 let currentRows = [];
 
+const escapeHtml = value => String(value ?? "").replace(/[&<>"']/g, character => ({
+	"&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+})[character]);
+const accountGroups = r => r.accounts || { DEBIT: [], CREDIT: [] };
+const accountText = (r, side) => (accountGroups(r)[side] || []).join("; ");
 const money = v => `$${Number(v ?? 0).toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
 const numberValue = selector => {
 	const raw = document.querySelector(selector).value;
@@ -67,7 +72,9 @@ function render(rows) {
 	body.innerHTML = rows.length ? rows.map(r => `<tr>
 		<td>#${r.id}</td>
 		<td>${r.entryDate || "—"}</td>
-		<td>${r.description || "—"}</td>
+		<td>${escapeHtml(r.description || "—")}</td>
+		<td>${escapeHtml(accountText(r, "DEBIT") || "—")}</td>
+		<td>${escapeHtml(accountText(r, "CREDIT") || "—")}</td>
 		<td><span class="journal-status ${r.status}">${r.status}</span></td>
 		<td>${r.lineCount}</td>
 		<td>${money(r.totalDebits)}</td>
@@ -75,7 +82,7 @@ function render(rows) {
 		<td>${r.balanced ? "Yes" : "No"}</td>
 		<td>${r.postedAt ? "Yes" : "No"}</td>
 		<td><a class="btn btn-secondary btn-sm" href="journal-detail.html?id=${r.id}">View</a></td>
-	</tr>`).join("") : '<tr><td colspan="10"><div class="empty-state">No journal entries match these report filters.</div></td></tr>';
+	</tr>`).join("") : '<tr><td colspan="12"><div class="empty-state">No journal entries match these report filters.</div></td></tr>';
 }
 
 async function load() {
@@ -90,7 +97,12 @@ async function load() {
 			limit: 500,
 			offset: 0
 		});
-		render(applyLocalFilters(rows));
+		const filteredRows = applyLocalFilters(rows);
+		if (filteredRows.length) {
+			const summaries = await journalApi.getAccountSummaries(filteredRows.map(r => r.id));
+			filteredRows.forEach(r => { r.accounts = summaries[String(r.id)] || { DEBIT: [], CREDIT: [] }; });
+		}
+		render(filteredRows);
 	} catch (e) {
 		errorBox.textContent = e.message || "Unable to load journal entries.";
 		errorBox.classList.remove("hidden");
@@ -107,6 +119,8 @@ function reportRows() {
 		"Journal ID": r.id,
 		"Entry Date": r.entryDate || "",
 		"Description": r.description || "",
+		"Debit Accounts": accountText(r, "DEBIT"),
+		"Credit Accounts": accountText(r, "CREDIT"),
 		"Status": r.status || "",
 		"Line Count": r.lineCount ?? 0,
 		"Total Debits": Number(r.totalDebits ?? 0).toFixed(2),
