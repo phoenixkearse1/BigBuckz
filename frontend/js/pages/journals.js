@@ -82,12 +82,22 @@ function render(rows) {
 		<td>${r.balanced ? "Yes" : "No"}</td>
 		<td>${r.postedAt ? "Yes" : "No"}</td>
 		<td>
-			<a class="btn btn-secondary btn-sm" href="journal-detail.html?id=${r.id}">View</a>
-			${r.status === "DRAFT" && user?.role !== "ADMIN" && Number(user?.userId) === Number(r.createdByUserId)
-				? `<button type="button" class="btn btn-secondary btn-sm" data-delete-draft="${r.id}" title="Permanently delete this draft">Delete Draft</button>`
-				: ""}
+			<div class="journal-row-actions">
+				<a class="btn btn-secondary btn-sm" href="journal-detail.html?id=${r.id}">View</a>
+				${r.status === "DRAFT" && user?.role !== "ADMIN" && Number(user?.userId) === Number(r.createdByUserId)
+					? `<button type="button" class="btn btn-secondary btn-sm" data-delete-draft="${r.id}" title="Permanently delete this draft">Delete Draft</button>`
+					: ""}
+			</div>
 		</td>
 	</tr>`).join("") : '<tr><td colspan="12"><div class="empty-state">No journal entries match these report filters.</div></td></tr>';
+}
+
+function notifyDraftAction(message, isError = false) {
+    const notice = document.querySelector("#journalActionNotice");
+    notice.textContent = message;
+    notice.classList.toggle("journal-notice-error", isError);
+    notice.classList.toggle("journal-notice-success", !isError);
+    notice.classList.remove("hidden");
 }
 
 body.addEventListener("click", async event => {
@@ -95,17 +105,33 @@ body.addEventListener("click", async event => {
     if (!button) return;
     const id = Number(button.dataset.deleteDraft);
     const draft = currentRows.find(row => Number(row.id) === id);
-    if (!draft || draft.status !== "DRAFT" || Number(draft.createdByUserId) !== Number(user?.userId)) return;
-    if (!window.confirm(`Permanently delete draft #${id} and all its journal lines? This cannot be undone.`)) return;
+    if (!draft || draft.status !== "DRAFT") {
+        notifyDraftAction("This entry is no longer an eligible draft. Refresh the report.", true);
+        return;
+    }
+    if (Number(draft.createdByUserId) !== Number(user?.userId)) {
+        notifyDraftAction("Only the accountant or manager who created this draft can delete it.", true);
+        return;
+    }
+    if (!window.confirm(`Delete draft #${id} permanently? Its journal lines will also be deleted. This cannot be undone.`)) return;
+
     button.disabled = true;
+    const original = button.textContent;
+    button.textContent = "Deleting…";
     errorBox.classList.add("hidden");
     try {
         await journalApi.deleteDraft(id);
         await load();
+        notifyDraftAction(`Draft #${id} was deleted successfully.`);
     } catch (error) {
-        errorBox.textContent = error.message || "Unable to delete draft.";
-        errorBox.classList.remove("hidden");
+        let message = error.message || "Unable to delete draft.";
+        if (error.status === 403) message = "Permission denied: only the draft's creator can delete it.";
+        else if (error.status === 404) message = "Delete endpoint not found. Confirm the backend deployment includes the draft-delete API.";
+        else if (error.status === 409) message = "Draft deletion was blocked. Check for attachments or related records.";
+        else if (error.status >= 500) message = "The server could not delete the draft. Verify that the Supabase delete_draft_journal_migration.sql migration was run. Details: " + message;
+        notifyDraftAction(message, true);
         button.disabled = false;
+        button.textContent = original;
     }
 });
 
