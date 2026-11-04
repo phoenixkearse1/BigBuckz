@@ -51,6 +51,7 @@ function buildQuery(filters, allowed) {
 }
 export const journalApi = {
 	getJournals(filters = {}) { const q = buildQuery(filters, ["status", "from", "to", "accountName", "amount", "limit", "offset"]); return journalRequest(`/api/journals${q ? `?${q}` : ""}`); },
+	getAccountSummaries(ids) { const q = new URLSearchParams(); ids.forEach(id => q.append("ids", String(id))); return journalRequest(`/api/journals/account-summaries?${q}`); },
 	getJournal(id) { return journalRequest(`/api/journals/${id}`); },
 	createJournal(data) { return journalRequest("/api/journals", { method: "POST", body: JSON.stringify(data) }); },
 	updateJournal(id, data) { return journalRequest(`/api/journals/${id}`, { method: "PUT", body: JSON.stringify(data) }); },
