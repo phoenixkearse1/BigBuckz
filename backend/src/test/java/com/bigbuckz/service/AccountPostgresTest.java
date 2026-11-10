@@ -223,7 +223,7 @@ class AccountPostgresTest {
         equipment.setDisplayOrder(1);
         create(equipment);
         assertThat(service.getAccounts(" ", " ", " ", null, null, null))
-            .extracting(AccountResponse::accountNumber).containsExactly(101, 102, 100);
+            .extracting(AccountResponse::accountNumber).containsExactly(1010000000L, 1020000000L, 1000000000L);
         assertThat(service.getAccounts("CASH", null, null, null, null, null)).hasSize(1);
         assertThat(service.getAccounts(null, "asset", null, null, null, null)).hasSize(3);
         assertThat(service.getAccounts(null, null, "current assets", null, null, null)).hasSize(2);
@@ -567,11 +567,11 @@ class AccountPostgresTest {
         }
         assertThat(service.getAccounts(null, null, null, null, null, null))
             .extracting(AccountResponse::accountNumber)
-            .containsExactly(117, 100, 217, 200, 317, 300, 417, 400, 517, 500);
+            .containsExactly(1170000000L, 1000000000L, 2170000000L, 2000000000L, 3170000000L, 3000000000L, 4170000000L, 4000000000L, 5170000000L, 5000000000L);
         assertThat(service.getAccounts(null, "asset", null, true, null, null))
-            .extracting(AccountResponse::accountNumber).containsExactly(117, 100);
+            .extracting(AccountResponse::accountNumber).containsExactly(1170000000L, 1000000000L);
         assertThat(service.getAccounts("first", null, null, null, null, null))
-            .extracting(AccountResponse::accountNumber).containsExactly(117, 217, 317, 417, 517);
+            .extracting(AccountResponse::accountNumber).containsExactly(1170000000L, 2170000000L, 3170000000L, 4170000000L, 5170000000L);
     }
 
     @Test
