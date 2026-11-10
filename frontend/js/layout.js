@@ -24,7 +24,8 @@ export function initializeLayout(activePage = "") {
 			<a href="event-logs.html" data-page="events">◷ Event Logs</a>
 			<a href="trial-balance.html" data-page="trial">▤ Trial Balance</a>
 			<a href="users.html" data-page="users" data-admin-only>♙ User Management</a>
-			<a href="pending-requests.html" data-page="requests" data-admin-only>◫ Pending Requests</a>`;
+			<a href="pending-requests.html" data-page="requests" data-admin-only>◫ Pending Requests</a>
+			<a href="email-user.html" data-page="email" data-admin-only>✉ Email Users</a>`;
 	}
 	// Keep administrator tools off manager/accountant menus.
 	if (user?.role !== "ADMIN") primaryNav?.querySelectorAll("[data-admin-only]").forEach(link => link.remove());
