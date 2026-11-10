@@ -1,4 +1,5 @@
 import { api } from "../api.js";
+import { requestConfirmation } from "../confirm-dialog.js";
 import { getSession, requireSession } from "../auth.js";
 import { initializeLayout } from "../layout.js";
 import { journalApi } from "../journal-api.js";
@@ -55,7 +56,7 @@ async function refresh() {
 	}
 }
 document.querySelector("#approveJournal").addEventListener("click", async () => {
-	if (!confirm("Approve this journal and post it to the ledgers?"))
+	if (!(await requestConfirmation({ title: "Approve journal?", message: "Approve this journal and post it to the ledgers? This action updates account balances.", confirmLabel: "Approve and Post" })))
 		return;
 	try {
 		detail = await journalApi.approveJournal(id);
