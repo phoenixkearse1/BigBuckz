@@ -25,9 +25,9 @@ WHERE n.nspname = 'public' AND c.relname = 'v_account_ledger' AND c.relkind = 'v
 
 -- Do not CASCADE: an unlisted dependent object should abort and roll back.
 DROP VIEW IF EXISTS public.v_bb_s3_ledger;
+DROP VIEW public.v_account_ledger;
 DROP VIEW IF EXISTS public.v_account_event_log;
 DROP VIEW IF EXISTS public.v_chart_of_accounts;
-DROP VIEW public.v_account_ledger;
 
 ALTER TABLE public.account_categories
     ALTER COLUMN number_range_start TYPE BIGINT USING number_range_start::BIGINT,
