@@ -708,7 +708,7 @@ public class AccountService {
     ) throws SQLException {
         return new AccountResponse(
             rs.getLong("account_id"),
-            rs.getInt("account_number"),
+            rs.getLong("account_number"),
             rs.getString("account_name"),
             rs.getString("account_description"),
             rs.getShort("category_id"),
