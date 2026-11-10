@@ -533,10 +533,10 @@ class AccountPostgresTest {
         AccountRequest request = account("Prefix test", prefix * 100 + 17, "0");
         selectCategory(request, category);
         AccountResponse created = create(request);
-        request.setAccountNumber(prefix * 100 + 23);
+        request.setAccountNumber((long) (prefix * 100 + 23) * 10_000_000L);
         transaction.execute(status -> service.updateAccount(created.accountId(), request, "admin"));
         int eventCount = jdbc.queryForObject("SELECT count(*) FROM account_event_log", Integer.class);
-        request.setAccountNumber((prefix == 1 ? 2 : 1) * 100);
+        request.setAccountNumber((long) (prefix == 1 ? 2 : 1) * 1_000_000_000L);
         var mvc = MockMvcBuilders.standaloneSetup(new AccountController(service))
             .setControllerAdvice(new AccountExceptionHandler(), new GlobalExceptionHandler()).build();
         String json = JsonMapper.builder().build().writeValueAsString(request);
@@ -584,7 +584,7 @@ class AccountPostgresTest {
             .hasMessage("Account number must start with 5 for Expense accounts.");
         assertThat(service.getAccountById(created.accountId()).category()).isEqualTo("Asset");
         assertThat(service.getAccountEvents(created.accountId())).hasSize(1);
-        request.setAccountNumber(517);
+        request.setAccountNumber(5170000000L);
         AccountResponse updated = transaction.execute(status ->
             service.updateAccount(created.accountId(), request, "admin"));
         assertThat(updated.category()).isEqualTo("Expense");
