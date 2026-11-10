@@ -8,9 +8,31 @@ const $ = id => document.getElementById(id);
 let rows = [], displayed = [], offset = 0, hasMore = false;
 const pageSize = 500;
 function filters() { return { source: $("sourceFilter").value, from: $("fromFilter").value, to: $("toFilter").value, offset, limit: pageSize }; }
-function displaySnapshot(data) {
-	if (!data) return "—";
-	try { return JSON.stringify(JSON.parse(data), null, 2); } catch { return String(data); }
+function parseSnapshot(data) {
+  if (data == null || data === "") return null;
+  try { return typeof data === "string" ? JSON.parse(data) : data; }
+  catch { return null; }
+}
+export function changedSnapshotKeys(beforeRaw, afterRaw) {
+  const before = parseSnapshot(beforeRaw), after = parseSnapshot(afterRaw);
+  if (!before || !after || Array.isArray(before) || Array.isArray(after) ||
+      typeof before !== "object" || typeof after !== "object") return [];
+  return [...new Set([...Object.keys(before), ...Object.keys(after)])]
+    .filter(key => JSON.stringify(before[key]) !== JSON.stringify(after[key]));
+}
+function displaySnapshot(data, keys = [], side = "before") {
+  if (data == null || data === "") return "—";
+  const obj = parseSnapshot(data);
+  if (!obj || Array.isArray(obj) || typeof obj !== "object")
+    return escapeHtml(typeof data === "string" ? data : JSON.stringify(data, null, 2));
+  return Object.entries(obj).map(([key,value]) => {
+    const json = JSON.stringify(value, null, 2) ?? "null";
+    const valueHtml = escapeHtml(json);
+    const contents = escapeHtml(JSON.stringify(key)) + ": " + valueHtml;
+    return keys.includes(key)
+      ? `<span class="audit-value-${side}">${contents}</span>`
+      : `<span class="audit-value-unchanged">${contents}</span>`;
+  }).join("");
 }
 function render() {
 	const action = $("actionFilter").value.trim().toLowerCase();
@@ -29,8 +51,8 @@ function render() {
 		<td>${escapeHtml(r.entityType)} #${escapeHtml(r.entityId)}</td>
 		<td>${escapeHtml(r.changedByUsername || r.changedByUserId || "—")}</td>
 		<td>${r.journalId ? `<a href="journal-detail.html?id=${encodeURIComponent(r.journalId)}">#${escapeHtml(r.journalId)}</a>` : "—"}</td>
-		<td><details><summary>Before</summary><pre class="report-detail">${escapeHtml(displaySnapshot(r.beforeData))}</pre></details></td>
-		<td><details><summary>After</summary><pre class="report-detail">${escapeHtml(displaySnapshot(r.afterData))}</pre></details></td>
+		<td><details><summary>Before</summary><pre class="report-detail">${displaySnapshot(r.beforeData, changedSnapshotKeys(r.beforeData, r.afterData), "before")}</pre></details></td>
+		<td><details><summary>After</summary><pre class="report-detail">${displaySnapshot(r.afterData, changedSnapshotKeys(r.beforeData, r.afterData), "after")}</pre></details></td>
 	</tr>`).join("") : '<tr><td colspan="9">No events match these filters.</td></tr>';
 	$("summary").textContent = `${displayed.length} displayed event(s)${hasMore ? " | More available" : ""}`;
 	$("more").classList.toggle("hidden", !hasMore);
