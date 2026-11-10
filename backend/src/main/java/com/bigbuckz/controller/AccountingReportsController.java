@@ -43,7 +43,7 @@ public class AccountingReportsController {
     }
 
     public record LedgerReportRow(
-            long ledgerEntryId, long accountId, int accountNumber, String accountName,
+            long ledgerEntryId, long accountId, long accountNumber, String accountName,
             long journalId, LocalDate transactionDate, String description,
             BigDecimal debit, BigDecimal credit, BigDecimal balance, OffsetDateTime postedAt) {}
 
@@ -72,7 +72,7 @@ public class AccountingReportsController {
                 LIMIT ? OFFSET ?
                 """, (rs, row) -> new LedgerReportRow(
                     rs.getLong("ledger_entry_id"), rs.getLong("account_id"),
-                    rs.getInt("account_number"), rs.getString("account_name"),
+                    rs.getLong("account_number"), rs.getString("account_name"),
                     rs.getLong("post_reference"), rs.getObject("transaction_date", LocalDate.class),
                     rs.getString("description"), rs.getBigDecimal("debit"), rs.getBigDecimal("credit"),
                     rs.getBigDecimal("balance"), rs.getObject("posted_at", OffsetDateTime.class)
