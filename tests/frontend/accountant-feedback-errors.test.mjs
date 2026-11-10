@@ -34,3 +34,10 @@ test('draft deletion guard diagnostics do not change production data', () => {
   assert.match(sql, /pg_get_functiondef/);
   assert.doesNotMatch(sql, /\b(?:UPDATE|INSERT|DELETE FROM|ALTER|DROP|CREATE|TRUNCATE)\s+(?:TABLE\s+)?public\./i);
 });
+
+test('saved drafts have a direct route from journalizing', () => {
+  const journal = read('../../frontend/pages/journal-entry.html');
+  const register = read('../../frontend/js/pages/journals.js');
+  assert.match(journal, /href="journals\.html\?status=DRAFT"/);
+  assert.match(register, /get\("status"\) === "DRAFT"/);
+});
