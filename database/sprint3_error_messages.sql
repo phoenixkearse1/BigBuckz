@@ -9,6 +9,7 @@ INSERT INTO public.journal_error_messages(error_code,message,active) VALUES
  ('CONFLICT','The record changed or the requested operation is no longer allowed.',true),
  ('UNAVAILABLE','Unable to process the request. Please try again.',true),
  ('SELF_APPROVAL','A manager cannot approve a journal they created.',true),
+ ('JRN011','Each account can appear only once in a journal entry. Combine amounts for the same account into one line.',true),
  ('ATTACHMENT_TYPE','Provide a valid PDF, Word, Excel, UTF-8 CSV, JPG or PNG source document.',true),
  ('ATTACHMENT_SIZE','Source documents must be no larger than 10 MiB.',true),
  ('STORAGE_UNAVAILABLE','Unable to access the source document. Please try again.',true),
