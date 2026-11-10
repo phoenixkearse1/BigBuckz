@@ -472,3 +472,30 @@ a.role-disabled {
 .bb-confirm-body p { margin: 0; line-height: 1.5; }
 .bb-confirm-actions { display: flex; gap: .75rem; justify-content: flex-end; margin-top: 1.5rem; }
 .bb-confirm-actions .btn:focus-visible { outline: 3px solid #78aef0; outline-offset: 2px; }
+
+/* Errors remain easy to locate even after long journal forms. */
+.alert-error, .journal-error, .journal-notice-error, [id$="Error"]:not(.hidden) {
+  scroll-margin-top: 105px;
+}
+.bb-error-dismiss {
+  float: right;
+  border: 0;
+  background: transparent;
+  font-size: 1.35rem;
+  font-weight: 700;
+  margin: -.25rem -.25rem .2rem .8rem;
+  color: inherit;
+  opacity: .75;
+  cursor: pointer;
+  line-height: 1.2;
+}
+.bb-error-dismiss:hover { opacity: 1; }
+.bb-error-dismiss:focus-visible { outline: 2px solid currentColor; outline-offset: 2px; }
+.audit-value-before { background: #f0f1f3; border-left: 3px solid #919aa6; }
+.audit-value-after { background: #e9f8ed; border-left: 3px solid #29965f; }
+.audit-value-before, .audit-value-after {
+  border-radius: 4px;
+  display: block;
+  margin: .15rem 0;
+  padding: .2rem .45rem;
+}
