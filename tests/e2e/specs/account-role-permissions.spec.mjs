@@ -52,9 +52,13 @@ for (const role of roles) {
       await expect(page.locator('#accountForm input[name="accountNumber"]')).toBeEnabled();
       await capture(page, info, 6, 'admin_create_form_enabled');
     } else {
-      await expect(addAccount).toBeHidden();
+      await expect(addAccount).toBeVisible();
+      await expect(addAccount).toHaveAttribute('aria-disabled', 'true');
+      await expect(addAccount).not.toHaveAttribute('href', /.+/);
       await expect(editLinks).toHaveCount(0);
-      await capture(page, info, 5, 'create_and_edit_not_available');
+      const disabledEdits = page.locator('#accountsBody .role-disabled[aria-disabled="true"]');
+      await expect(disabledEdits).toHaveCount(await page.locator('#accountsBody tr.account-row').count());
+      await capture(page, info, 5, 'create_and_edit_visibly_disabled');
       // Users may type a direct URL: verify the form disables account writes.
       await page.goto('/pages/account-form.html');
       await expect(page.locator('#saveAccount')).toBeDisabled();
