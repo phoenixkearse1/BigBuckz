@@ -1,3 +1,4 @@
+import { api } from "../api.js";
 import { getSession, requireSession } from "../auth.js";
 import { initializeLayout } from "../layout.js";
 import { journalApi } from "../journal-api.js";
@@ -10,12 +11,20 @@ const body = document.querySelector("#journalsBody");
 const errorBox = document.querySelector("#journalListError");
 let status = "";
 let currentRows = [];
+let accountLinks = new Map();
 
 const escapeHtml = value => String(value ?? "").replace(/[&<>"']/g, character => ({
 	"&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
 })[character]);
 const accountGroups = r => r.accounts || { DEBIT: [], CREDIT: [] };
 const accountText = (r, side) => (accountGroups(r)[side] || []).join("; ");
+const accountHtml = (r, side) => (accountGroups(r)[side] || []).map(display => {
+	const accountId = accountLinks.get(display);
+	const safe = escapeHtml(display);
+	return accountId
+		? `<a class="journal-account-link" href="ledger.html?id=${encodeURIComponent(accountId)}">${safe}</a>`
+		: safe;
+}).join("; ");
 const money = v => `$${Number(v ?? 0).toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
 const numberValue = selector => {
 	const raw = document.querySelector(selector).value;
@@ -70,11 +79,11 @@ function render(rows) {
 	currentRows = rows;
 	updateSummary(rows);
 	body.innerHTML = rows.length ? rows.map(r => `<tr>
-		<td>#${r.id}</td>
+		<td><a class="journal-entry-link" href="journal-detail.html?id=${r.id}">#${r.id}</a></td>
 		<td>${r.entryDate || "—"}</td>
 		<td>${escapeHtml(r.description || "—")}</td>
-		<td>${escapeHtml(accountText(r, "DEBIT") || "—")}</td>
-		<td>${escapeHtml(accountText(r, "CREDIT") || "—")}</td>
+		<td>${accountHtml(r, "DEBIT") || "—"}</td>
+		<td class="journal-credit-summary">${accountHtml(r, "CREDIT") || "—"}</td>
 		<td><span class="journal-status ${r.status}">${r.status}</span></td>
 		<td>${r.lineCount}</td>
 		<td>${money(r.totalDebits)}</td>
@@ -138,15 +147,22 @@ body.addEventListener("click", async event => {
 async function load() {
 	errorBox.classList.add("hidden");
 	try {
-		const rows = await journalApi.getJournals({
-			status,
-			from: document.querySelector("#journalFrom").value,
-			to: document.querySelector("#journalTo").value,
-			accountName: document.querySelector("#journalAccount").value,
-			amount: document.querySelector("#journalAmount").value,
-			limit: 500,
-			offset: 0
-		});
+		const [rows, accounts] = await Promise.all([
+			journalApi.getJournals({
+				status,
+				from: document.querySelector("#journalFrom").value,
+				to: document.querySelector("#journalTo").value,
+				accountName: document.querySelector("#journalAccount").value,
+				amount: document.querySelector("#journalAmount").value,
+				limit: 500,
+				offset: 0
+			}),
+			api.getAccounts({})
+		]);
+		accountLinks = new Map(accounts.map(account => [
+			`${account.accountNumber} — ${account.accountName}`,
+			account.accountId
+		]));
 		const filteredRows = applyLocalFilters(rows);
 		if (filteredRows.length) {
 			const summaries = await journalApi.getAccountSummaries(filteredRows.map(r => r.id));
