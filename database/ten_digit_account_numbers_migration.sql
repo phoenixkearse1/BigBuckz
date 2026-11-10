@@ -5,9 +5,29 @@
 
 BEGIN;
 
+-- Preserve the existing production-only v_account_ledger definition, metadata
+-- and explicit SELECT grants before dropping the view for the type conversion.
+-- Its source definition is not present in the repository.
+DO $
+BEGIN
+    IF to_regclass('public.v_account_ledger') IS NULL THEN
+        RAISE EXCEPTION 'Expected public.v_account_ledger view is missing; inspect database before migrating';
+    END IF;
+END $;
+
+CREATE TEMP TABLE bb_account_ledger_restore ON COMMIT DROP AS
+SELECT pg_get_viewdef(c.oid, true) AS definition,
+       pg_get_userbyid(c.relowner) AS owner_name,
+       c.reloptions AS options,
+       c.relacl AS acl
+FROM pg_class c JOIN pg_namespace n ON n.oid = c.relnamespace
+WHERE n.nspname = 'public' AND c.relname = 'v_account_ledger' AND c.relkind = 'v';
+
+-- Do not CASCADE: an unlisted dependent object should abort and roll back.
 DROP VIEW IF EXISTS public.v_bb_s3_ledger;
 DROP VIEW IF EXISTS public.v_account_event_log;
 DROP VIEW IF EXISTS public.v_chart_of_accounts;
+DROP VIEW public.v_account_ledger;
 
 ALTER TABLE public.account_categories
     ALTER COLUMN number_range_start TYPE BIGINT USING number_range_start::BIGINT,
@@ -110,5 +130,40 @@ SELECT l.id AS ledger_entry_id,l.account_id,a.account_number,a.account_name,
 FROM public.ledger_entries l JOIN public.accounts a ON a.id=l.account_id;
 
 REVOKE ALL ON public.v_bb_s3_ledger FROM anon,authenticated;
+
+-- Rebuild the EXACT original v_account_ledger query, then restore its owner,
+-- options and explicit grants. All within the same transaction.
+DO $
+DECLARE
+    saved RECORD;
+    grant_row RECORD;
+    option_value TEXT;
+BEGIN
+    SELECT * INTO STRICT saved FROM bb_account_ledger_restore;
+    EXECUTE 'CREATE VIEW public.v_account_ledger AS ' || saved.definition;
+
+    IF saved.options IS NOT NULL THEN
+        FOREACH option_value IN ARRAY saved.options LOOP
+            EXECUTE format('ALTER VIEW public.v_account_ledger SET (%s)', option_value);
+        END LOOP;
+    END IF;
+
+    EXECUTE format('ALTER VIEW public.v_account_ledger OWNER TO %I', saved.owner_name);
+
+    IF saved.acl IS NOT NULL THEN
+        -- New views initially inherit default owner rights; restore explicit
+        -- ACL entries, including grants made WITH GRANT OPTION.
+        FOR grant_row IN
+            SELECT x.grantee, x.privilege_type, x.is_grantable
+            FROM aclexplode(saved.acl) AS x
+        LOOP
+            EXECUTE format('GRANT %s ON public.v_account_ledger TO %s%s',
+                grant_row.privilege_type,
+                CASE WHEN grant_row.grantee = 0 THEN 'PUBLIC'
+                     ELSE format('%I', pg_get_userbyid(grant_row.grantee)) END,
+                CASE WHEN grant_row.is_grantable THEN ' WITH GRANT OPTION' ELSE '' END);
+        END LOOP;
+    END IF;
+END $;
 
 COMMIT;
