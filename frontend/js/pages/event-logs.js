@@ -15,8 +15,10 @@ function parseSnapshot(data) {
 }
 export function changedSnapshotKeys(beforeRaw, afterRaw) {
   const before = parseSnapshot(beforeRaw), after = parseSnapshot(afterRaw);
-  if (!before || !after || Array.isArray(before) || Array.isArray(after) ||
-      typeof before !== "object" || typeof after !== "object") return [];
+  const isObject = value => value !== null && typeof value === "object" && !Array.isArray(value);
+  if (!isObject(before) && isObject(after)) return Object.keys(after);
+  if (isObject(before) && !isObject(after)) return Object.keys(before);
+  if (!isObject(before) || !isObject(after)) return [];
   return [...new Set([...Object.keys(before), ...Object.keys(after)])]
     .filter(key => JSON.stringify(before[key]) !== JSON.stringify(after[key]));
 }
