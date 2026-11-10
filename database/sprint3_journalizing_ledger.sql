@@ -122,7 +122,8 @@ INSERT INTO public.journal_error_messages (error_code,message) VALUES
  ('JRN007','A journal line must have a positive amount and a debit or credit side.'),
  ('JRN008','Submitted journal entries cannot be deleted.'),
  ('JRN009','Account not found.'),
- ('JRN010','Only active manager users can approve or reject.')
+ ('JRN010','Only active manager users can approve or reject.'),
+ ('JRN011','Each account can appear only once in a journal entry. Combine amounts for the same account into one line.')
 ON CONFLICT (error_code) DO UPDATE SET message=EXCLUDED.message;
 
 CREATE TABLE IF NOT EXISTS public.journal_notification_outbox (
