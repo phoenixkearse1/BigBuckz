@@ -8,6 +8,8 @@ import org.springframework.security.core.Authentication;
 import org.springframework.web.bind.annotation.*;
 
 import java.math.BigDecimal;
+import java.sql.ResultSet;
+import java.sql.SQLException;
 import java.time.LocalDate;
 import java.time.OffsetDateTime;
 import java.util.List;
@@ -43,7 +45,7 @@ public class AccountingReportsController {
     }
 
     public record LedgerReportRow(
-            long ledgerEntryId, long accountId, int accountNumber, String accountName,
+            long ledgerEntryId, long accountId, long accountNumber, String accountName,
             long journalId, LocalDate transactionDate, String description,
             BigDecimal debit, BigDecimal credit, BigDecimal balance, OffsetDateTime postedAt) {}
 
@@ -70,13 +72,18 @@ public class AccountingReportsController {
                   AND (CAST(? AS date) IS NULL OR l.transaction_date <= ?)
                 ORDER BY l.transaction_date, l.account_number, l.post_reference, l.ledger_entry_id
                 LIMIT ? OFFSET ?
-                """, (rs, row) -> new LedgerReportRow(
-                    rs.getLong("ledger_entry_id"), rs.getLong("account_id"),
-                    rs.getInt("account_number"), rs.getString("account_name"),
-                    rs.getLong("post_reference"), rs.getObject("transaction_date", LocalDate.class),
-                    rs.getString("description"), rs.getBigDecimal("debit"), rs.getBigDecimal("credit"),
-                    rs.getBigDecimal("balance"), rs.getObject("posted_at", OffsetDateTime.class)
-                ), accountId, accountId, from, from, to, to, limit, offset);
+                """, AccountingReportsController::mapLedgerReportRow,
+                accountId, accountId, from, from, to, to, limit, offset);
+    }
+
+    static LedgerReportRow mapLedgerReportRow(ResultSet rs, int row) throws SQLException {
+        return new LedgerReportRow(
+            rs.getLong("ledger_entry_id"), rs.getLong("account_id"),
+            rs.getLong("account_number"), rs.getString("account_name"),
+            rs.getLong("post_reference"), rs.getObject("transaction_date", LocalDate.class),
+            rs.getString("description"), rs.getBigDecimal("debit"), rs.getBigDecimal("credit"),
+            rs.getBigDecimal("balance"), rs.getObject("posted_at", OffsetDateTime.class)
+        );
     }
 
     public record AccountingEventRow(
