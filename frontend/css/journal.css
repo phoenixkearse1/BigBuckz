@@ -145,10 +145,12 @@
 }
 
 /* Professor feedback: conventional journal presentation. */
-.journal-credit-row td:nth-child(2) {
+.journal-credit-row td:nth-child(2),
+.journal-credit-summary {
   padding-left: 2.25rem;
 }
-.journal-credit-row td:nth-child(2)::before {
+.journal-credit-row td:nth-child(2)::before,
+.journal-credit-summary::before {
   content: "↳ ";
   color: var(--muted, #68707a);
 }
