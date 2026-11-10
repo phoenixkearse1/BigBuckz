@@ -89,6 +89,27 @@ class JournalServiceTest {
         verifyNoInteractions(lines);
     }
 
+    @Test void duplicateAccountCannotBeAddedToSameJournal() {
+        when(lines.findByJournal(1)).thenReturn(List.of(
+            new JournalLineResponse(3L, 1L, 1, 22L, "DEBIT", new BigDecimal("10.00"), null)
+        ));
+        var ex = assertThrows(JournalOperationException.class, () -> service.addLine("author", 1,
+            new JournalLineRequest(2, 22L, "CREDIT", new BigDecimal("10.00"), null)));
+        assertEquals("JRN011", ex.getCode());
+        assertEquals(409, ex.getStatus().value());
+        verify(lines, never()).addLine(anyLong(), any());
+    }
+
+    @Test void updatingLineMayKeepItsOwnAccount() {
+        when(lines.findByJournal(1)).thenReturn(List.of(
+            new JournalLineResponse(3L, 1L, 1, 22L, "DEBIT", new BigDecimal("10.00"), null)
+        ));
+        when(lines.updateLine(eq(1L), eq(3L), any())).thenReturn(1);
+        service.updateLine("author", 1, 3,
+            new JournalLineRequest(1, 22L, "DEBIT", new BigDecimal("12.00"), null));
+        verify(lines).updateLine(eq(1L), eq(3L), any());
+    }
+
     @Test void rejectedLinesCanBeCorrectedAndResubmitted() {
         when(journals.findById(1)).thenReturn(journal("REJECTED",7));
         when(journals.submit(1)).thenReturn(1);
