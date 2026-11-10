@@ -17,7 +17,7 @@ function render() {
 	displayed = rows.filter(r => !text ||
 		[r.accountNumber, r.accountName, r.description, r.journalId, r.ledgerEntryId].some(v => String(v ?? "").toLowerCase().includes(text)));
 	$("reportBody").innerHTML = displayed.length ? displayed.map(r => `<tr>
-		<td>${escapeHtml(r.transactionDate)}</td><td>${escapeHtml(r.accountNumber)}</td>
+		<td>${escapeHtml(r.transactionDate)}</td><td><a class="account-ledger-link" href="ledger.html?id=${encodeURIComponent(r.accountId)}">${escapeHtml(r.accountNumber)}</a></td>
 		<td><a href="ledger.html?id=${encodeURIComponent(r.accountId)}">${escapeHtml(r.accountName)}</a></td>
 		<td>${escapeHtml(r.description)}</td><td class="report-number">${money(r.debit)}</td>
 		<td class="report-number">${money(r.credit)}</td><td class="report-number">${money(r.balance)}</td>

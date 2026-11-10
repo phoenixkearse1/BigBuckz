@@ -32,7 +32,7 @@ function render() {
 	document.querySelector("#attachmentFiles").disabled = !canEdit;
 	document.querySelector("#uploadAttachments").disabled = !canEdit;
 	document.querySelector("#resetJournal").disabled = !(canEdit && j.status === "DRAFT");
-	document.querySelector("#journalLines").innerHTML = ordered.length ? ordered.map(l => `<tr class="${l.side === "CREDIT" ? "journal-credit-row" : "journal-debit-row"}"><td>${l.lineNumber}</td><td><a class="account-ledger-link" href="ledger.html?id=${l.accountId}">${accountName(l.accountId)}</a></td><td>${l.description || "—"}</td><td class="money">${l.side === "DEBIT" ? money(l.amount) : ""}</td><td class="money">${l.side === "CREDIT" ? money(l.amount) : ""}</td><td>${canEdit ? `<button class="btn btn-secondary btn-sm" data-edit-line="${l.id}" type="button">Edit</button> <button class="btn btn-danger btn-sm" data-delete-line="${l.id}" type="button">Remove</button>` : "—"}</td></tr>`).join("") : '<tr><td colspan="6"><div class="empty-state">No journal lines yet.</div></td></tr>';
+	document.querySelector("#journalLines").innerHTML = ordered.length ? ordered.map(l => `<tr class="${l.side === "CREDIT" ? "journal-credit-row" : "journal-debit-row"}${Number(editingLineId) === Number(l.id) && editingLineId !== null ? " journal-line-selected" : ""}" data-line-id="${l.id}"><td>${l.lineNumber}</td><td><a class="account-ledger-link" href="ledger.html?id=${l.accountId}">${accountName(l.accountId)}</a></td><td>${l.description || "—"}</td><td class="money">${l.side === "DEBIT" ? money(l.amount) : ""}</td><td class="money">${l.side === "CREDIT" ? money(l.amount) : ""}</td><td>${canEdit ? `<button class="btn btn-secondary btn-sm" data-edit-line="${l.id}" type="button">Edit</button> <button class="btn btn-danger btn-sm" data-delete-line="${l.id}" type="button">Remove</button>` : "—"}</td></tr>`).join("") : '<tr><td colspan="6"><div class="empty-state">No journal lines yet.</div></td></tr>';
 	document.querySelector("#debitTotal").textContent = money(j?.totalDebits);
 	document.querySelector("#creditTotal").textContent = money(j?.totalCredits);
 	const valid = Boolean(j?.balanced) && debits.length > 0 && credits.length > 0;
@@ -106,10 +106,13 @@ document.querySelector("#journalLines").addEventListener("click", async (e) => {
 		document.querySelector("#lineAmount").value = Number(l.amount).toFixed(2);
 		document.querySelector("#lineDescription").value = l.description || "";
 		document.querySelector("#saveLine").textContent = "Update Line";
+		render();
+		document.querySelector("#journalLines .journal-line-selected")?.scrollIntoView({ block: "nearest" });
 	}
 	if (deleteId) {
 		try {
 			detail = await journalApi.deleteLine(journalId, deleteId);
+			if (Number(editingLineId) === Number(deleteId)) editingLineId = null;
 			render();
 		}
 		catch (err) {
@@ -149,6 +152,7 @@ document.querySelector("#clearLineInputs").addEventListener("click", () => {
   document.querySelector("#lineSide").value = "DEBIT";
   editingLineId = null;
   document.querySelector("#saveLine").textContent = "Add Line";
+  render();
 });
 document.querySelector("#cancelJournal").addEventListener("click", () => location.href = "journals.html");
 document.querySelector("#uploadAttachments").addEventListener("click", async () => {
