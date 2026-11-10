@@ -10,7 +10,7 @@ const seenMessages = new WeakMap();
 let scheduled = false;
 
 function isError(node) {
-  if (node.classList.contains("hidden") || node.hidden) return false;
+  if (node.classList.contains("hidden")) return false;
   if (node.closest("[hidden], .hidden")) return false;
   if (node.id === "alert" && !node.classList.contains("alert-error")) return false;
   const style = getComputedStyle(node);
@@ -32,7 +32,6 @@ function updateErrors() {
       dismiss.textContent = "×";
       dismiss.addEventListener("click", () => {
         node.classList.add("hidden");
-        node.hidden = true;
         seenMessages.delete(node);
       });
       node.append(dismiss);
@@ -42,7 +41,6 @@ function updateErrors() {
       .map(n => n.textContent || "").join("").trim();
     if (seenMessages.get(node) === message) return;
     seenMessages.set(node, message);
-    node.hidden = false;
     node.setAttribute("role", "alert");
     if (!firstNew) firstNew = node;
   });
@@ -58,10 +56,9 @@ function schedule() {
   queueMicrotask(updateErrors);
 }
 export function initializeErrorExperience() {
-  document.querySelectorAll(errorSelectors).forEach(node => { node.hidden = false; });
   new MutationObserver(schedule).observe(document.body, {
     subtree: true, childList: true, characterData: true,
-    attributes: true, attributeFilter: ["class", "hidden"]
+    attributes: true, attributeFilter: ["class"]
   });
   schedule();
 }
