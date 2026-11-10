@@ -103,7 +103,7 @@ class AccountControllerSecurityTest {
 
     @ParameterizedTest
     @ValueSource(strings = {"1000.5", "1000.0", "1e3", "\"abc\"", "\"12abc\"",
-        "\"1000.5\"", "2147483648", "true", "[]", "{}"})
+        "\"1000.5\"", "9223372036854775808", "true", "[]", "{}"})
     void invalidNumberFormatsAreRejectedOnCreateAndUpdate(String value) throws Exception {
         for (String route : List.of("POST /api/accounts", "PUT /api/accounts/1")) {
             mvc.perform(route(route).session(session("ADMIN"))
