@@ -90,7 +90,7 @@ class AccountPostgresTest {
     private AccountRequest account(String name, int number, String balance) {
         AccountRequest request = new AccountRequest();
         request.setAccountName(name);
-        request.setAccountNumber(number);
+        request.setAccountNumber((long) number * 10_000_000L);
         request.setAccountDescription("Isolated test account");
         request.setCategoryId(jdbc.queryForObject(
             "SELECT id FROM account_categories WHERE category_name = 'Asset'", Short.class));
@@ -173,7 +173,7 @@ class AccountPostgresTest {
         assertThatThrownBy(() -> transaction.execute(status -> service.updateAccount(second.accountId(), bank, "admin")))
             .hasMessage("An account with this account name already exists.");
         bank.setAccountName("Bank");
-        bank.setAccountNumber(100);
+        bank.setAccountNumber(1000000000L);
         assertThatThrownBy(() -> transaction.execute(status -> service.updateAccount(second.accountId(), bank, "admin")))
             .hasMessage("An account with this account number already exists.");
         transaction.execute(status -> service.updateAccount(created.accountId(), cash, "admin"));
@@ -306,7 +306,7 @@ class AccountPostgresTest {
         String response = mvc.perform(post("/api/accounts").principal(actor)
             .contentType("application/json").content(body))
             .andExpect(status().isOk()).andExpect(jsonPath("$.accountName").value("Cash"))
-            .andExpect(jsonPath("$.accountNumber").value(100))
+            .andExpect(jsonPath("$.accountNumber").value(1000000000L))
             .andExpect(jsonPath("$.createdByUsername").value("admin"))
             .andReturn().getResponse().getContentAsString();
         long id = JsonMapper.builder().build().readTree(response).get("accountId").asLong();
