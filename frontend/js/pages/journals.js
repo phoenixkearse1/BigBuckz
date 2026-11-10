@@ -10,7 +10,10 @@ initializeLayout("journals");
 const user = getSession();
 const body = document.querySelector("#journalsBody");
 const errorBox = document.querySelector("#journalListError");
-let status = "";
+let status = new URLSearchParams(window.location.search).get("status") === "DRAFT" ? "DRAFT" : "";
+document.querySelectorAll(".journal-tabs [data-status]").forEach(button => {
+	button.classList.toggle("active", button.dataset.status === status);
+});
 let currentRows = [];
 let accountLinks = new Map();
 
