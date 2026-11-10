@@ -22,10 +22,10 @@ test('TC-COA-001 Chart of Accounts loads required accounts', async ({ page }, in
   await expect.poll(() => page.locator('#accountsBody tr.account-row').count(), { timeout: 30000 }).toBeGreaterThanOrEqual(43);
   await screenshot(page, info, 2, '43_accounts_loaded');
   const numbers = await page.locator('#accountsBody tr.account-row td:first-child').allTextContents();
-  expect(numbers.map(s => s.trim())).toContain('100');
-  expect(numbers.map(s => s.trim())).toContain('103');
-  expect(numbers.every(s => /^[1-5][0-9]{2}$/.test(s.trim()))).toBeTruthy();
-  await screenshot(page, info, 3, 'three_digit_accounts_verified');
+  expect(numbers.map(s => s.trim())).toContain('1000000000');
+  expect(numbers.map(s => s.trim())).toContain('1030000000');
+  expect(numbers.every(s => /^[1-5][0-9]{9}$/.test(s.trim()))).toBeTruthy();
+  await screenshot(page, info, 3, 'ten_digit_accounts_verified');
 });
 
 test('TC-COA-002 Filter by account name and clear filters', async ({ page }, info) => {
@@ -41,26 +41,26 @@ test('TC-COA-002 Filter by account name and clear filters', async ({ page }, inf
   await screenshot(page, info, 3, 'filter_cleared');
 });
 
-test('TC-COA-003 Account number input prevents four digits', async ({ page }, info) => {
+test('TC-COA-003 Account number input requires exactly ten digits', async ({ page }, info) => {
   await page.goto('/pages/account-form.html');
   await expect(page.locator('#accountForm')).toBeVisible();
   await screenshot(page, info, 1, 'new_account_form');
 
   const numberInput = page.locator('#accountNumber');
-  await expect(numberInput).toHaveAttribute('maxlength', '3');
-  await expect(numberInput).toHaveAttribute('pattern', '[1-5][0-9]{2}');
+  await expect(numberInput).toHaveAttribute('maxlength', '10');
+  await expect(numberInput).toHaveAttribute('pattern', '[1-5][0-9]{9}');
 
-  await numberInput.fill('1000');
-  await screenshot(page, info, 2, 'attempted_four_digit_entry');
+  await numberInput.fill('10000000000');
+  await screenshot(page, info, 2, 'attempted_eleven_digit_entry');
   // HTML maxlength prevents the fourth character from being entered.
   // This is correct prevention behavior, not a failed validity state.
-  await expect(numberInput).toHaveValue('100');
-  await screenshot(page, info, 3, 'fourth_digit_prevented');
+  await expect(numberInput).toHaveValue('1000000000');
+  await screenshot(page, info, 3, 'eleventh_digit_prevented');
 
   // The three-digit field must still accept normal 3-digit inputs.
-  await numberInput.fill('103');
-  await expect(numberInput).toHaveValue('103');
-  await screenshot(page, info, 4, 'three_digit_value_accepted');
+  await numberInput.fill('1030000000');
+  await expect(numberInput).toHaveValue('1030000000');
+  await screenshot(page, info, 4, 'ten_digit_value_accepted');
 
   // No account is saved or altered by this read-only test.
 });
@@ -70,7 +70,7 @@ test('TC-COA-004 Account number must match selected category', async ({ page }, 
   await screenshot(page, info, 1, 'account_form_opened');
   await page.locator('#categoryId').selectOption({ label: 'Asset' });
   await expect(page.locator('#accountNumberHint')).toContainText('start with 1');
-  await page.locator('#accountNumber').fill('250');
+  await page.locator('#accountNumber').fill('2500000000');
   await screenshot(page, info, 2, 'asset_with_liability_prefix');
   // Do not submit a valid-looking account to the real backend.
   // Verify visible category guidance, and separately test the backend prefix rule in Maven.
