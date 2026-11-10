@@ -1,3 +1,5 @@
+import { initializeErrorExperience } from "./error-experience.js";
+initializeErrorExperience();
 export function validatePassword(password) {
 	return {
 		minLength: password.length >= 8,

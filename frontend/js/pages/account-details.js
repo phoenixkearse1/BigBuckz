@@ -65,7 +65,7 @@ function changedKeys(beforeValue, afterValue) {
       .filter(key=>JSON.stringify(before[key]??null)!==JSON.stringify(after[key]??null));
   }catch{return [];}
 }
-function prettyEventData(value, changes=[]) {
+function prettyEventData(value, changes=[], side="before") {
 	if (!value)
 		return '<div class="muted">—</div>';
 	let data;
@@ -87,7 +87,7 @@ function prettyEventData(value, changes=[]) {
 			displayValue = money(rawValue);
 		}
 		return `
-				<div class="event-field${changes.includes(key) ? " changed-field" : ""}">
+				<div class="event-field${changes.includes(key) ? ` audit-value-${side}` : ""}">
 					<strong>${escapeHtml(label)}:</strong>
 					<span>${escapeHtml(displayValue)}</span>
 				</div>
@@ -134,13 +134,13 @@ function events(rows) {
 				<td>
 					<details>
 						<summary>View</summary>
-						<div class="event-data">${prettyEventData(event.beforeData, changedKeys(event.beforeData,event.afterData))}</div>
+						<div class="event-data">${prettyEventData(event.beforeData, changedKeys(event.beforeData,event.afterData), "before")}</div>
 					</details>
 				</td>
 				<td>
 					<details>
 						<summary>View</summary>
-						<div class="event-data">${prettyEventData(event.afterData, changedKeys(event.beforeData,event.afterData))}</div>
+						<div class="event-data">${prettyEventData(event.afterData, changedKeys(event.beforeData,event.afterData), "after")}</div>
 					</details>
 				</td>
 			</tr>

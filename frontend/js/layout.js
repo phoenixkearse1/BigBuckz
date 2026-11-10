@@ -1,6 +1,8 @@
 import { api } from "./api.js";
+import { initializeErrorExperience } from "./error-experience.js";
 import { clearSession, getSession, setSession, roleLabel } from "./auth.js";
 export function initializeLayout(activePage = "") {
+	initializeErrorExperience();
 	const user = getSession();
 	const PROFILE_UPLOAD_ENABLED = true; // Supabase Storage is configured
 	const nameEl = document.querySelector("[data-user-name]");
