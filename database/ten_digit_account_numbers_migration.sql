@@ -4,30 +4,33 @@
 -- Run once on the hosted PostgreSQL/Supabase database before deploying the matching backend.
 
 BEGIN;
+SET LOCAL lock_timeout = '10s';
+SET LOCAL statement_timeout = '120s';
+LOCK TABLE public.accounts, public.account_categories IN ACCESS EXCLUSIVE MODE;
 
--- Preserve the existing production-only v_account_ledger definition, metadata
--- and explicit SELECT grants before dropping the view for the type conversion.
--- Its source definition is not present in the repository.
-DO $
+-- Original production schema (2026-11-10) confirms four affected views.
+-- Do not CASCADE; unexpected dependencies cause a full transaction rollback.
+DO $$
 BEGIN
-    IF to_regclass('public.v_account_ledger') IS NULL THEN
-        RAISE EXCEPTION 'Expected public.v_account_ledger view is missing; inspect database before migrating';
+    IF EXISTS (
+        SELECT 1 FROM public.accounts a
+        WHERE a.account_number NOT BETWEEN 100 AND 599
+           OR left(a.account_number::text, 1) <> a.category_id::text
+    ) THEN
+        RAISE EXCEPTION 'Unexpected 3-digit account numbers or category assignments';
     END IF;
-END $;
+    IF (SELECT a.atttypid FROM pg_attribute a
+        WHERE a.attrelid = 'public.accounts'::regclass
+          AND a.attname = 'account_number' AND NOT a.attisdropped
+    ) <> 'integer'::regtype THEN
+        RAISE EXCEPTION 'Accounts already migrated or unexpected account_number type';
+    END IF;
+END $$;
 
-CREATE TEMP TABLE bb_account_ledger_restore ON COMMIT DROP AS
-SELECT pg_get_viewdef(c.oid, true) AS definition,
-       pg_get_userbyid(c.relowner) AS owner_name,
-       c.reloptions AS options,
-       c.relacl AS acl
-FROM pg_class c JOIN pg_namespace n ON n.oid = c.relnamespace
-WHERE n.nspname = 'public' AND c.relname = 'v_account_ledger' AND c.relkind = 'v';
-
--- Do not CASCADE: an unlisted dependent object should abort and roll back.
-DROP VIEW IF EXISTS public.v_bb_s3_ledger;
+DROP VIEW public.v_bb_s3_ledger;
 DROP VIEW public.v_account_ledger;
-DROP VIEW IF EXISTS public.v_account_event_log;
-DROP VIEW IF EXISTS public.v_chart_of_accounts;
+DROP VIEW public.v_account_event_log;
+DROP VIEW public.v_chart_of_accounts;
 
 ALTER TABLE public.account_categories
     ALTER COLUMN number_range_start TYPE BIGINT USING number_range_start::BIGINT,
@@ -131,39 +134,70 @@ FROM public.ledger_entries l JOIN public.accounts a ON a.id=l.account_id;
 
 REVOKE ALL ON public.v_bb_s3_ledger FROM anon,authenticated;
 
--- Rebuild the EXACT original v_account_ledger query, then restore its owner,
--- options and explicit grants. All within the same transaction.
-DO $
-DECLARE
-    saved RECORD;
-    grant_row RECORD;
-    option_value TEXT;
+-- Recreate exact v_account_ledger SELECT from uploaded Supabase schema dump.
+CREATE VIEW public.v_account_ledger AS
+ SELECT "p"."id" AS "posting_id",
+    "p"."account_id",
+    "a"."account_number",
+    "a"."account_name",
+    "j"."id" AS "journal_entry_id",
+    ('JE-'::"text" || ("j"."id")::"text") AS "post_reference",
+    "j"."entry_date",
+    COALESCE("l"."description", "j"."description") AS "description",
+    "l"."line_number",
+        CASE
+            WHEN (("l"."side")::"text" = 'DEBIT'::"text") THEN "l"."amount"
+            ELSE (0)::numeric
+        END AS "debit",
+        CASE
+            WHEN (("l"."side")::"text" = 'CREDIT'::"text") THEN "l"."amount"
+            ELSE (0)::numeric
+        END AS "credit",
+    (("a"."initial_balance" + "sum"(
+        CASE
+            WHEN (("l"."side")::"text" = ("a"."normal_side")::"text") THEN "l"."amount"
+            ELSE (- "l"."amount")
+        END) OVER (PARTITION BY "p"."account_id" ORDER BY "j"."entry_date", "j"."id", "l"."line_number", "l"."id" ROWS UNBOUNDED PRECEDING)))::numeric(15,2) AS "balance"
+   FROM ((("public"."ledger_postings" "p"
+     JOIN "public"."journal_entry_lines" "l" ON (("l"."id" = "p"."journal_entry_line_id")))
+     JOIN "public"."journal_entries" "j" ON ((("j"."id" = "p"."journal_entry_id") AND (("j"."status")::"text" = 'APPROVED'::"text"))))
+     JOIN "public"."accounts" "a" ON (("a"."id" = "p"."account_id")));
+
+ALTER VIEW public.v_account_ledger OWNER TO postgres;
+GRANT ALL ON TABLE public.v_account_ledger TO anon;
+GRANT ALL ON TABLE public.v_account_ledger TO authenticated;
+GRANT ALL ON TABLE public.v_account_ledger TO service_role;
+
+-- Restore exported view permissions after DROP/CREATE.
+ALTER VIEW public.v_bb_s3_ledger OWNER TO postgres;
+REVOKE ALL ON TABLE public.v_bb_s3_ledger FROM anon, authenticated;
+GRANT ALL ON TABLE public.v_bb_s3_ledger TO service_role;
+ALTER VIEW public.v_account_event_log OWNER TO postgres;
+GRANT ALL ON TABLE public.v_account_event_log TO anon;
+GRANT ALL ON TABLE public.v_account_event_log TO authenticated;
+GRANT ALL ON TABLE public.v_account_event_log TO service_role;
+ALTER VIEW public.v_chart_of_accounts OWNER TO postgres;
+GRANT ALL ON TABLE public.v_chart_of_accounts TO anon;
+GRANT ALL ON TABLE public.v_chart_of_accounts TO authenticated;
+GRANT ALL ON TABLE public.v_chart_of_accounts TO service_role;
+
+DO $$
 BEGIN
-    SELECT * INTO STRICT saved FROM bb_account_ledger_restore;
-    EXECUTE 'CREATE VIEW public.v_account_ledger AS ' || saved.definition;
-
-    IF saved.options IS NOT NULL THEN
-        FOREACH option_value IN ARRAY saved.options LOOP
-            EXECUTE format('ALTER VIEW public.v_account_ledger SET (%s)', option_value);
-        END LOOP;
+    IF EXISTS (
+        SELECT 1 FROM public.accounts
+        WHERE account_number NOT BETWEEN 1000000000 AND 5999999999
+          OR length(account_number::text) <> 10
+          OR left(account_number::text, 1) <> category_id::text
+    ) THEN
+        RAISE EXCEPTION 'Account number conversion verification failed';
     END IF;
-
-    EXECUTE format('ALTER VIEW public.v_account_ledger OWNER TO %I', saved.owner_name);
-
-    IF saved.acl IS NOT NULL THEN
-        -- New views initially inherit default owner rights; restore explicit
-        -- ACL entries, including grants made WITH GRANT OPTION.
-        FOR grant_row IN
-            SELECT x.grantee, x.privilege_type, x.is_grantable
-            FROM aclexplode(saved.acl) AS x
-        LOOP
-            EXECUTE format('GRANT %s ON public.v_account_ledger TO %s%s',
-                grant_row.privilege_type,
-                CASE WHEN grant_row.grantee = 0 THEN 'PUBLIC'
-                     ELSE format('%I', pg_get_userbyid(grant_row.grantee)) END,
-                CASE WHEN grant_row.is_grantable THEN ' WITH GRANT OPTION' ELSE '' END);
-        END LOOP;
+    IF (SELECT COUNT(*) FROM public.v_chart_of_accounts)
+       <> (SELECT COUNT(*) FROM public.accounts) THEN
+        RAISE EXCEPTION 'Chart of Accounts view count mismatch';
     END IF;
-END $;
+    PERFORM 1 FROM public.v_account_ledger LIMIT 1;
+    PERFORM 1 FROM public.v_bb_s3_ledger LIMIT 1;
+    PERFORM 1 FROM public.v_account_event_log LIMIT 1;
+END $$;
 
 COMMIT;
