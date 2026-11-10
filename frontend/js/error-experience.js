@@ -8,6 +8,7 @@ const errorSelectors = [
 ].join(",");
 const seenMessages = new WeakMap();
 let scheduled = false;
+let initialized = false;
 
 function isError(node) {
   if (node.classList.contains("hidden")) return false;
@@ -56,6 +57,12 @@ function schedule() {
   queueMicrotask(updateErrors);
 }
 export function initializeErrorExperience() {
+  if (initialized) return;
+  if (!document.body) {
+    document.addEventListener('DOMContentLoaded', initializeErrorExperience, { once: true });
+    return;
+  }
+  initialized = true;
   new MutationObserver(schedule).observe(document.body, {
     subtree: true, childList: true, characterData: true,
     attributes: true, attributeFilter: ["class"]
