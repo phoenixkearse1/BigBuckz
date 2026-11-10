@@ -445,3 +445,12 @@
   margin: .2rem 0;
 }
 .event-field.changed-field > strong { color: #835008; }
+
+.role-disabled,
+a.role-disabled {
+  pointer-events: none;
+  cursor: not-allowed;
+  opacity: .48;
+  filter: grayscale(.45);
+  text-decoration: none !important;
+}
