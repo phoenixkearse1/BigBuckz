@@ -175,3 +175,13 @@
   color: #084298;
   text-decoration: underline;
 }
+
+/* Keep the currently edited journal line visible while the form is populated. */
+#journalLines tr.journal-line-selected,
+#journalLines tr.journal-line-selected:hover {
+  background: #eaf2ff;
+  box-shadow: inset 4px 0 0 #0b5ed7;
+}
+#journalLines tr.journal-line-selected td {
+  border-bottom-color: #bdd5f8;
+}
