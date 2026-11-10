@@ -1,4 +1,5 @@
 import { api } from "../api.js";
+import { requestConfirmation } from "../confirm-dialog.js";
 import { getSession, requireSession } from "../auth.js";
 import { initializeLayout } from "../layout.js";
 import { journalApi } from "../journal-api.js";
@@ -122,7 +123,7 @@ body.addEventListener("click", async event => {
         notifyDraftAction("Only the accountant or manager who created this draft can delete it.", true);
         return;
     }
-    if (!window.confirm(`Delete draft #${id} permanently? Its journal lines will also be deleted. This cannot be undone.`)) return;
+    if (!(await requestConfirmation({ title: "Delete draft?", message: `Delete draft #${id} permanently? Its journal lines will also be deleted. This cannot be undone.`, confirmLabel: "Delete Draft", destructive: true }))) return;
 
     button.disabled = true;
     const original = button.textContent;

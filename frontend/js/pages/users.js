@@ -1,4 +1,5 @@
 import { api } from "../api.js";
+import { requestConfirmation } from "../confirm-dialog.js";
 import { requireSession, roleLabel } from "../auth.js";
 import { initializeLayout } from "../layout.js";
 import { setAlert } from "../validation.js";
@@ -76,7 +77,7 @@ tbody?.addEventListener("click", async (event) => {
 			setAlert(alertBox, "User activated.", "success");
 		}
 		if (action === "deactivate") {
-			if (!confirm("Deactivate this user?"))
+			if (!(await requestConfirmation({ title: "Deactivate user?", message: "This user will no longer be able to sign in while inactive.", confirmLabel: "Deactivate", destructive: true })))
 				return;
 			await api.deactivateUser(id);
 			setAlert(alertBox, "User deactivated.", "success");

@@ -1,4 +1,5 @@
 import { api } from "../api.js";
+import { requestConfirmation } from "../confirm-dialog.js";
 import { getSession, requireSession } from "../auth.js";
 import { initializeLayout } from "../layout.js";
 import { journalApi } from "../journal-api.js";
@@ -121,7 +122,7 @@ document.querySelector("#journalLines").addEventListener("click", async (e) => {
 	}
 });
 document.querySelector("#resetJournal").addEventListener("click", async () => {
-	if (!journalId || !confirm("Remove all lines from this draft?"))
+	if (!journalId || !(await requestConfirmation({ title: "Reset draft lines?", message: "Remove all lines from this draft? Saved attachments and the journal header will remain.", confirmLabel: "Reset Lines", destructive: true })))
 		return;
 	try {
 		detail = await journalApi.resetJournal(journalId);
