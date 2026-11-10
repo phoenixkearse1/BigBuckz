@@ -309,15 +309,19 @@ test.describe('Sprint 3 cross-role acceptance and full-demo recordings', () => {
     await expect(page.locator('#approveJournal')).toBeDisabled();
     await shot(page,info,2,'self_approval_disabled');
   });
-  test('TC-S3-FLOW-005 original source document uploads to private staging storage', async ({ page }, info) => {
-    await draft(page,newTitle('source document'));
-    await page.locator('#attachmentFiles').setInputFiles({ name: 'sprint3-test-evidence.csv', mimeType: 'text/csv', buffer: Buffer.from('account,amount\nCash,12.34\n') });
-    await shot(page,info,1,'source_csv_selected');
+  test('TC-S3-FLOW-005 multiple source document types upload to private staging storage', async ({ page }, info) => {
+    await draft(page,newTitle('source documents'));
+    const png = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNk+A8AAQUBAScY42YAAAAASUVORK5CYII=', 'base64');
+    await page.locator('#attachmentFiles').setInputFiles([
+      { name: 'sprint3-test-evidence.csv', mimeType: 'text/csv', buffer: Buffer.from('account,amount\nCash,12.34\n') },
+      { name: 'sprint3-test-image.png', mimeType: 'image/png', buffer: png }
+    ]);
+    await shot(page,info,1,'csv_and_png_selected');
     await page.locator('#uploadAttachments').click();
     await expect(page.locator('#attachmentList')).toContainText('sprint3-test-evidence.csv',{timeout:30000});
-    await shot(page,info,2,'upload_confirmed_in_staging');
-    const filename = await page.locator('#attachmentList [data-download]').first().getAttribute('data-name');
-    expect(filename).toBe('sprint3-test-evidence.csv');
+    await expect(page.locator('#attachmentList')).toContainText('sprint3-test-image.png',{timeout:30000});
+    await expect(page.locator('#attachmentList [data-download]')).toHaveCount(2);
+    await shot(page,info,2,'multiple_uploads_confirmed_in_staging');
   });
   test('TC-S3-FLOW-007 accountant removes a line and resets the draft without deleting its header', async ({ page }, info) => {
     const id = await draft(page, newTitle('draft reset'));
