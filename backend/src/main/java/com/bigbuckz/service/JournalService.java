@@ -81,6 +81,7 @@ public class JournalService {
     public JournalDetailResponse addLine(String username, long id, JournalLineRequest request) {
         editable(username, id, false);
         validateLine(request);
+        ensureUniqueAccount(id, request.accountId(), null);
         lines.addLine(id, request);
         return detail(id);
     }
@@ -89,6 +90,7 @@ public class JournalService {
     public JournalDetailResponse updateLine(String username, long id, long lineId, JournalLineRequest request) {
         editable(username, id, false);
         validateLine(request);
+        ensureUniqueAccount(id, request.accountId(), lineId);
         changed(lines.updateLine(id, lineId, request));
         return detail(id);
     }
@@ -207,6 +209,13 @@ public class JournalService {
             || r.amount().precision() - r.amount().scale() > 16
             || (r.description() != null && r.description().length() > 2000))
             throw failure(HttpStatus.BAD_REQUEST, "JRN007");
+    }
+
+    private void ensureUniqueAccount(long journalId, Long accountId, Long excludedLineId) {
+        boolean duplicate = lines.findByJournal(journalId).stream()
+            .anyMatch(line -> line.accountId().equals(accountId)
+                && (excludedLineId == null || !line.id().equals(excludedLineId)));
+        if (duplicate) throw failure(HttpStatus.CONFLICT, "JRN011");
     }
 
     private void changed(int count) {

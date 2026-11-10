@@ -55,7 +55,7 @@ async function load() {
 		body.innerHTML = rows
 			.map(account => `
 				<tr>
-					<td>${escapeHtml(account.accountNumber ?? "—")}</td>
+					<td><a class="account-ledger-link" href="ledger.html?id=${encodeURIComponent(account.accountId)}">${escapeHtml(account.accountNumber ?? "—")}</a></td>
 					<td>
 						<a class="account-ledger-link" href="ledger.html?id=${encodeURIComponent(account.accountId)}">
 							${escapeHtml(account.accountName ?? "—")}

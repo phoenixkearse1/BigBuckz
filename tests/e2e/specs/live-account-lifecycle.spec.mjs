@@ -35,7 +35,7 @@ test('TC-COA-006 Create, validate, edit, audit, deactivate and reactivate one co
       // A previous failed run can leave the account inactive. Only reuse the
       // exact known fixture, never an arbitrary account with a similar name.
       const row = existing.first();
-      await expect(row.locator('td').first()).toHaveText('116');
+      await expect(row.locator('td').first()).toHaveText('1160000000');
       await expect(row).toContainText('INACTIVE');
       await row.getByRole('link', { name: 'Details' }).click();
       await expect(page.locator('#detailAccountName')).toHaveText(name);
@@ -53,7 +53,7 @@ test('TC-COA-006 Create, validate, edit, audit, deactivate and reactivate one co
         (await page.locator('#accountsBody tr.account-row td:first-child').allTextContents())
           .map(n => Number(n.trim()))
       );
-      const number = existingNumbers.has(116) ? null : 116;
+      const number = existingNumbers.has(1160000000) ? null : 1160000000;
       if (!number) throw new Error('No reserved test number available; stopped without changing accounts.');
 
       await page.goto('/pages/account-form.html');
@@ -63,10 +63,10 @@ test('TC-COA-006 Create, validate, edit, audit, deactivate and reactivate one co
       await page.locator('#categoryId').selectOption({ label: 'Asset' });
       await expect(page.locator('#subcategoryId option')).not.toHaveCount(1);
       await page.locator('#subcategoryId').selectOption({ label: 'Current Assets' });
-      await page.locator('#accountNumber').fill('250');
+      await page.locator('#accountNumber').fill('2500000000');
       await page.locator('#displayOrder').fill('15');
       await page.locator('#accountDescription').fill(originalDescription);
-      await shot('Invalid_asset_prefix_250_entered');
+      await shot('Invalid_asset_prefix_2500000000_entered');
       await page.locator('#saveAccount').click();
       await expect(page.locator('#alert')).toContainText('must start with 1');
       await shot('Wrong_category_prefix_rejected');
@@ -87,7 +87,7 @@ test('TC-COA-006 Create, validate, edit, audit, deactivate and reactivate one co
     await page.locator('#editAccountLink').click();
     await expect(page.locator('#accountForm')).toBeVisible();
     await expect(page.locator('#accountName')).toHaveValue(name, { timeout: 30000 });
-    await expect(page.locator('#accountNumber')).toHaveValue('116');
+    await expect(page.locator('#accountNumber')).toHaveValue('1160000000');
     await expect(page.locator('#categoryId')).toHaveValue('1');
     await expect(page.locator('#subcategoryId')).toHaveValue('1');
     await shot('Existing_account_edit_form');

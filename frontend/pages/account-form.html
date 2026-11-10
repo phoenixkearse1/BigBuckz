@@ -90,8 +90,8 @@
 											Account Number
 											<span class="required">*</span>
 										</label>
-										<input class="input" id="accountNumber" name="accountNumber" type="text" inputmode="numeric" pattern="[1-5][0-9]{2}" minlength="3" maxlength="3" required aria-describedby="accountNumberHint" placeholder="Example: 100" title="Enter exactly three digits; the first digit must match the selected category.">
-										<div class="small muted" id="accountNumberHint">Current Chart of Accounts uses three-digit numbers. Choose a category to see its allowed number range.</div>
+										<input class="input" id="accountNumber" name="accountNumber" type="text" inputmode="numeric" pattern="[1-5][0-9]{9}" minlength="10" maxlength="10" required aria-describedby="accountNumberHint" placeholder="Example: 1000000000" title="Enter exactly 10 digits; the first digit must match the selected category.">
+										<div class="small muted" id="accountNumberHint">Account numbers use exactly 10 digits. Choose a category to see its allowed number range.</div>
 									</div>
 									<div class="field">
 										<label for="displayOrder">

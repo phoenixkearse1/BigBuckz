@@ -25,7 +25,7 @@ import java.util.regex.Pattern;
 @Order(Ordered.HIGHEST_PRECEDENCE)
 @RestControllerAdvice(assignableTypes = {JournalController.class, LedgerController.class, JournalAttachmentController.class, AccountEmailController.class})
 public class JournalExceptionHandler {
-    private static final Pattern JOURNAL_CODE = Pattern.compile("\\bJRN00[1-9]\\b|\\bJRN010\\b");
+    private static final Pattern JOURNAL_CODE = Pattern.compile("\\bJRN00[1-9]\\b|\\bJRN01[01]\\b");
     private final ObjectProvider<JournalErrorRepository> errors;
 
     // Resolve lazily: unrelated MVC controller slices also discover global advice beans.

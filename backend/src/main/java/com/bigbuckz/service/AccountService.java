@@ -196,7 +196,7 @@ public class AccountService {
             (rs, rowNum) -> new AccountEventResponse(
                 rs.getLong("event_id"),
                 rs.getLong("account_id"),
-                rs.getInt("account_number"),
+                rs.getLong("account_number"),
                 rs.getString("account_name"),
                 rs.getString("event_type"),
                 rs.getString("before_data"),
@@ -494,7 +494,7 @@ public class AccountService {
         return rows.getFirst();
     }
 
-    private void validateAccountPrefix(Integer number, String category) {
+    private void validateAccountPrefix(Long number, String category) {
         String prefix = switch (category) {
             case "Asset" -> "1";
             case "Liability" -> "2";
@@ -503,8 +503,8 @@ public class AccountService {
             case "Expense" -> "5";
             default -> throw new IllegalArgumentException("Unsupported account category.");
         };
-        if (number < 100 || number > 599 || number.toString().length() != 3) {
-            throw new IllegalArgumentException("Account number must contain exactly three digits (100–599).");
+        if (number < 1_000_000_000L || number > 5_999_999_999L || number.toString().length() != 10) {
+            throw new IllegalArgumentException("Account number must contain exactly 10 digits (1000000000–5999999999).");
         }
         if (!number.toString().startsWith(prefix)) {
             throw new IllegalArgumentException(
@@ -708,7 +708,7 @@ public class AccountService {
     ) throws SQLException {
         return new AccountResponse(
             rs.getLong("account_id"),
-            rs.getInt("account_number"),
+            rs.getLong("account_number"),
             rs.getString("account_name"),
             rs.getString("account_description"),
             rs.getShort("category_id"),

@@ -15,8 +15,15 @@ const deact = document.querySelector("#deactivateAccount");
 const react = document.querySelector("#reactivateAccount");
 const isAdmin = user?.role === "ADMIN";
 document.querySelectorAll(".admin-only").forEach(element => {
-	if (!isAdmin)
-		element.classList.add("hidden");
+	if (isAdmin) return;
+	const controls = element.matches("a,button") ? [element] : [...element.querySelectorAll("a,button")];
+	controls.forEach(control => {
+		control.classList.add("role-disabled");
+		control.setAttribute("aria-disabled", "true");
+		control.title = "Administrator permission required";
+		if (control.tagName === "BUTTON") control.disabled = true;
+		else control.removeAttribute("href");
+	});
 });
 const money = value => `$${Number(value ?? 0).toLocaleString("en-US", {
 	minimumFractionDigits: 2,
@@ -79,7 +86,7 @@ function prettyEventData(value, changes=[]) {
 			displayValue = money(rawValue);
 		}
 		return `
-				<div class="event-field">
+				<div class="event-field${changes.includes(key) ? " changed-field" : ""}">
 					<strong>${escapeHtml(label)}:</strong>
 					<span>${escapeHtml(displayValue)}</span>
 				</div>
@@ -107,8 +114,11 @@ function render(account) {
 	set("#detailDescription", account.accountDescription || "—");
 	set("#detailComment", account.comment || "—");
 	edit.href = `account-form.html?id=${account.accountId}`;
-	if (ledger)
-		ledger.href = `ledger.html?id=${account.accountId}`;
+	if (ledger) ledger.href = `ledger.html?id=${account.accountId}`;
+	const numberLink = document.querySelector("#detailAccountNumber");
+	const nameLink = document.querySelector("#detailAccountName");
+	if (numberLink) numberLink.href = `ledger.html?id=${account.accountId}`;
+	if (nameLink) nameLink.href = `ledger.html?id=${account.accountId}`;
 	deact.classList.toggle("hidden", !account.active);
 	react.classList.toggle("hidden", account.active);
 }

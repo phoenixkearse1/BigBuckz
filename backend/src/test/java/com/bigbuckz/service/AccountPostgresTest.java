@@ -90,7 +90,7 @@ class AccountPostgresTest {
     private AccountRequest account(String name, int number, String balance) {
         AccountRequest request = new AccountRequest();
         request.setAccountName(name);
-        request.setAccountNumber(number);
+        request.setAccountNumber((long) number * 10_000_000L);
         request.setAccountDescription("Isolated test account");
         request.setCategoryId(jdbc.queryForObject(
             "SELECT id FROM account_categories WHERE category_name = 'Asset'", Short.class));
@@ -173,7 +173,7 @@ class AccountPostgresTest {
         assertThatThrownBy(() -> transaction.execute(status -> service.updateAccount(second.accountId(), bank, "admin")))
             .hasMessage("An account with this account name already exists.");
         bank.setAccountName("Bank");
-        bank.setAccountNumber(100);
+        bank.setAccountNumber(1000000000L);
         assertThatThrownBy(() -> transaction.execute(status -> service.updateAccount(second.accountId(), bank, "admin")))
             .hasMessage("An account with this account number already exists.");
         transaction.execute(status -> service.updateAccount(created.accountId(), cash, "admin"));
@@ -223,7 +223,7 @@ class AccountPostgresTest {
         equipment.setDisplayOrder(1);
         create(equipment);
         assertThat(service.getAccounts(" ", " ", " ", null, null, null))
-            .extracting(AccountResponse::accountNumber).containsExactly(101, 102, 100);
+            .extracting(AccountResponse::accountNumber).containsExactly(1010000000L, 1020000000L, 1000000000L);
         assertThat(service.getAccounts("CASH", null, null, null, null, null)).hasSize(1);
         assertThat(service.getAccounts(null, "asset", null, null, null, null)).hasSize(3);
         assertThat(service.getAccounts(null, null, "current assets", null, null, null)).hasSize(2);
@@ -306,7 +306,7 @@ class AccountPostgresTest {
         String response = mvc.perform(post("/api/accounts").principal(actor)
             .contentType("application/json").content(body))
             .andExpect(status().isOk()).andExpect(jsonPath("$.accountName").value("Cash"))
-            .andExpect(jsonPath("$.accountNumber").value(100))
+            .andExpect(jsonPath("$.accountNumber").value(1000000000L))
             .andExpect(jsonPath("$.createdByUsername").value("admin"))
             .andReturn().getResponse().getContentAsString();
         long id = JsonMapper.builder().build().readTree(response).get("accountId").asLong();
@@ -533,10 +533,10 @@ class AccountPostgresTest {
         AccountRequest request = account("Prefix test", prefix * 100 + 17, "0");
         selectCategory(request, category);
         AccountResponse created = create(request);
-        request.setAccountNumber(prefix * 100 + 23);
+        request.setAccountNumber((long) (prefix * 100 + 23) * 10_000_000L);
         transaction.execute(status -> service.updateAccount(created.accountId(), request, "admin"));
         int eventCount = jdbc.queryForObject("SELECT count(*) FROM account_event_log", Integer.class);
-        request.setAccountNumber((prefix == 1 ? 2 : 1) * 100);
+        request.setAccountNumber((long) (prefix == 1 ? 2 : 1) * 1_000_000_000L);
         var mvc = MockMvcBuilders.standaloneSetup(new AccountController(service))
             .setControllerAdvice(new AccountExceptionHandler(), new GlobalExceptionHandler()).build();
         String json = JsonMapper.builder().build().writeValueAsString(request);
@@ -567,11 +567,11 @@ class AccountPostgresTest {
         }
         assertThat(service.getAccounts(null, null, null, null, null, null))
             .extracting(AccountResponse::accountNumber)
-            .containsExactly(117, 100, 217, 200, 317, 300, 417, 400, 517, 500);
+            .containsExactly(1170000000L, 1000000000L, 2170000000L, 2000000000L, 3170000000L, 3000000000L, 4170000000L, 4000000000L, 5170000000L, 5000000000L);
         assertThat(service.getAccounts(null, "asset", null, true, null, null))
-            .extracting(AccountResponse::accountNumber).containsExactly(117, 100);
+            .extracting(AccountResponse::accountNumber).containsExactly(1170000000L, 1000000000L);
         assertThat(service.getAccounts("first", null, null, null, null, null))
-            .extracting(AccountResponse::accountNumber).containsExactly(117, 217, 317, 417, 517);
+            .extracting(AccountResponse::accountNumber).containsExactly(1170000000L, 2170000000L, 3170000000L, 4170000000L, 5170000000L);
     }
 
     @Test
@@ -584,7 +584,7 @@ class AccountPostgresTest {
             .hasMessage("Account number must start with 5 for Expense accounts.");
         assertThat(service.getAccountById(created.accountId()).category()).isEqualTo("Asset");
         assertThat(service.getAccountEvents(created.accountId())).hasSize(1);
-        request.setAccountNumber(517);
+        request.setAccountNumber(5170000000L);
         AccountResponse updated = transaction.execute(status ->
             service.updateAccount(created.accountId(), request, "admin"));
         assertThat(updated.category()).isEqualTo("Expense");

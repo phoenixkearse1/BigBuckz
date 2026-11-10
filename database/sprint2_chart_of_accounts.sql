@@ -9,8 +9,8 @@ CREATE TABLE IF NOT EXISTS account_categories (
     category_name VARCHAR(100) NOT NULL UNIQUE,
     default_normal_side VARCHAR(10),
     default_statement VARCHAR(10),
-    number_range_start INTEGER,
-    number_range_end INTEGER,
+    number_range_start BIGINT,
+    number_range_end BIGINT,
     created_at TIMESTAMPTZ NOT NULL DEFAULT CURRENT_TIMESTAMP,
     CONSTRAINT chk_category_normal_side
         CHECK (
@@ -32,7 +32,7 @@ CREATE TABLE IF NOT EXISTS account_subcategories (
 CREATE TABLE IF NOT EXISTS accounts (
     id BIGSERIAL PRIMARY KEY,
     account_name VARCHAR(150) NOT NULL,
-    account_number INTEGER NOT NULL,
+    account_number BIGINT NOT NULL,
     account_description VARCHAR(1000) NOT NULL,
     normal_side VARCHAR(10) NOT NULL,
     category_id SMALLINT NOT NULL
@@ -269,15 +269,15 @@ INSERT INTO account_categories (
     default_statement
 )
 VALUES
-    ('Asset',     'DEBIT',  'BS'),
-    ('Liability', 'CREDIT', 'BS'),
-    ('Equity',    'CREDIT', 'BS'),
-    ('Revenue',   'CREDIT', 'IS'),
-    ('Expense',   'DEBIT',  'IS')
+    ('Asset',     'DEBIT',  'BS', 1000000000, 1999999999),
+    ('Liability', 'CREDIT', 'BS', 2000000000, 2999999999),
+    ('Equity',    'CREDIT', 'BS', 3000000000, 3999999999),
+    ('Revenue',   'CREDIT', 'IS', 4000000000, 4999999999),
+    ('Expense',   'DEBIT',  'IS', 5000000000, 5999999999)
 ON CONFLICT (category_name)
 DO UPDATE SET
     default_normal_side = EXCLUDED.default_normal_side,
-    default_statement = EXCLUDED.default_statement;
+    default_statement = EXCLUDED.default_statement,\n    number_range_start = EXCLUDED.number_range_start,\n    number_range_end = EXCLUDED.number_range_end;
 
 INSERT INTO account_subcategories (category_id, subcategory_name)
 SELECT id, 'Current Assets'
@@ -326,7 +326,7 @@ DROP CONSTRAINT IF EXISTS chk_accounts_account_number_positive;
 
 ALTER TABLE accounts
 ADD CONSTRAINT chk_accounts_account_number_positive
-CHECK (account_number > 0);
+CHECK (account_number BETWEEN 1000000000 AND 5999999999);
 
 ALTER TABLE accounts
 DROP CONSTRAINT IF EXISTS chk_accounts_display_order_positive;

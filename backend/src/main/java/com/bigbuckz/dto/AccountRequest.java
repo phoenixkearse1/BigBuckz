@@ -8,7 +8,7 @@ public class AccountRequest {
 
     private String accountName;
     @JsonDeserialize(using = AccountNumberDeserializer.class)
-    private Integer accountNumber;
+    private Long accountNumber;
     private String accountDescription;
     private String normalSide;
     private Short categoryId;
@@ -29,11 +29,11 @@ public class AccountRequest {
         this.accountName = accountName;
     }
 
-    public Integer getAccountNumber() {
+    public Long getAccountNumber() {
         return accountNumber;
     }
 
-    public void setAccountNumber(Integer accountNumber) {
+    public void setAccountNumber(Long accountNumber) {
         this.accountNumber = accountNumber;
     }
 

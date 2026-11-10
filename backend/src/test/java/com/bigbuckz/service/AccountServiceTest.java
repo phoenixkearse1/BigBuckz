@@ -42,7 +42,7 @@ class AccountServiceTest {
         AccountRequest request = new AccountRequest();
         request.setAccountName(" Cash ");
         request.setAccountDescription(" Operating cash ");
-        request.setAccountNumber(100);
+        request.setAccountNumber(1000000000L);
         request.setCategoryId((short) 1);
         request.setSubcategoryId((short) 1);
         request.setDisplayOrder(1);
@@ -54,7 +54,7 @@ class AccountServiceTest {
         List<Consumer<AccountRequest>> invalid = List.of(
             r -> r.setAccountName(null), r -> r.setAccountName(" "),
             r -> r.setAccountDescription(null), r -> r.setAccountDescription(" "),
-            r -> r.setAccountNumber(null), r -> r.setAccountNumber(0), r -> r.setAccountNumber(-1),
+            r -> r.setAccountNumber(null), r -> r.setAccountNumber(0L), r -> r.setAccountNumber(-1L),
             r -> r.setCategoryId(null), r -> r.setSubcategoryId(null),
             r -> r.setDisplayOrder(null), r -> r.setDisplayOrder(0), r -> r.setDisplayOrder(-1)
         );
@@ -155,22 +155,22 @@ class AccountServiceTest {
     }
 
     @ParameterizedTest
-    @ValueSource(ints = {1, 99, 1000, 1234, 5999, 600})
-    void rejectsNonThreeDigitAccountNumbersBeforeWriting(int accountNumber) throws Exception {
+    @ValueSource(longs = {1L, 999999999L, 10000000000L, 599999999L, 6000000000L})
+    void rejectsNonTenDigitAccountNumbersBeforeWriting(long accountNumber) throws Exception {
         stubCategory();
         AccountRequest request = validRequest();
         request.setAccountNumber(accountNumber);
         assertThatThrownBy(() -> service.createAccount(request, "admin"))
             .isInstanceOf(IllegalArgumentException.class)
-            .hasMessageContaining("exactly three digits");
+            .hasMessageContaining("exactly 10 digits");
         verify(jdbc, never()).queryForObject(anyString(), eq(Long.class), any(Object[].class));
     }
 
     @Test
-    void rejectsWrongCategoryPrefixForThreeDigitAccount() throws Exception {
+    void rejectsWrongCategoryPrefixForTenDigitAccount() throws Exception {
         stubCategory();
         AccountRequest request = validRequest();
-        request.setAccountNumber(200);
+        request.setAccountNumber(2000000000L);
         assertThatThrownBy(() -> service.createAccount(request, "admin"))
             .isInstanceOf(IllegalArgumentException.class)
             .hasMessageContaining("must start with 1");
@@ -243,7 +243,7 @@ class AccountServiceTest {
         AccountService spy = spy(service);
         doReturn(null).when(spy).getAccountById(21L);
         List<Consumer<AccountRequest>> mutations = List.of(
-            r -> r.setAccountName(" "), r -> r.setAccountNumber(0),
+            r -> r.setAccountName(" "), r -> r.setAccountNumber(0L),
             r -> r.setDisplayOrder(0), r -> r.setInitialBalance(new BigDecimal("0.001")),
             r -> r.setDebit(new BigDecimal("-0.01")), r -> r.setCredit(new BigDecimal("0.001")),
             r -> r.setBalance(new BigDecimal("10000000000000"))

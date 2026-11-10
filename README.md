@@ -36,7 +36,7 @@ data and ledger workflows; individual report screens require separate UI verific
 - [Professor feedback response tracker](docs/professor-feedback-response.md)
 - [Overlapping high-level and detailed Gantt planning views](docs/sprint-feedback-gantt.md)
 
-Account numbers currently use the validated three-digit category-based format in
+Account numbers use the professor-confirmed 10-digit category-based format in
 the Sprint 2 application. The October 22 feedback mentions ten digits **or the format
 specified in sprint documentation**; do not migrate existing production account
 numbers without confirming the authoritative course requirement.

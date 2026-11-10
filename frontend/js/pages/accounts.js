@@ -15,8 +15,15 @@ const min = document.querySelector("#minBalanceFilter");
 const max = document.querySelector("#maxBalanceFilter");
 const isAdmin = user?.role === "ADMIN";
 document.querySelectorAll(".admin-only").forEach(element => {
-	if (!isAdmin)
-		element.classList.add("hidden");
+	if (isAdmin) return;
+	const controls = element.matches("a,button") ? [element] : [...element.querySelectorAll("a,button")];
+	controls.forEach(control => {
+		control.classList.add("role-disabled");
+		control.setAttribute("aria-disabled", "true");
+		control.title = "Administrator permission required";
+		if (control.tagName === "BUTTON") control.disabled = true;
+		else control.removeAttribute("href");
+	});
 });
 const money = value => Number(value ?? 0).toLocaleString("en-US", {
 	minimumFractionDigits: 2,
@@ -60,7 +67,7 @@ async function load() {
 		tbody.innerHTML = rows
 			.map(account => `
 				<tr class="account-row" data-id="${account.accountId}">
-					<td>${escapeHtml(account.accountNumber ?? "—")}</td>
+					<td><a class="account-ledger-link" href="ledger.html?id=${encodeURIComponent(account.accountId)}">${escapeHtml(account.accountNumber ?? "—")}</a></td>
 					<td>
 						<a class="account-ledger-link" href="ledger.html?id=${encodeURIComponent(account.accountId)}">
 							<strong>${escapeHtml(account.accountName ?? "—")}</strong>
@@ -76,27 +83,21 @@ async function load() {
 							${account.active ? "ACTIVE" : "INACTIVE"}
 						</span>
 					</td>
-					${isAdmin
-			? `
-								<td>
-									<div class="actions">
-										<a class="btn btn-edit btn-sm" href="account-form.html?id=${encodeURIComponent(account.accountId)}">
-											Edit
-										</a>
-										<a class="btn btn-secondary btn-sm" href="account-details.html?id=${encodeURIComponent(account.accountId)}">
-											Details
-										</a>
-									</div>
-								</td>
-							`
-			: ""}
+					<td>
+						<div class="actions">
+							${isAdmin
+								? `<a class="btn btn-edit btn-sm" href="account-form.html?id=${encodeURIComponent(account.accountId)}">Edit</a>`
+								: `<span class="btn btn-edit btn-sm role-disabled" aria-disabled="true" title="Administrator permission required">Edit</span>`}
+							<a class="btn btn-secondary btn-sm" href="account-details.html?id=${encodeURIComponent(account.accountId)}">Details</a>
+						</div>
+					</td>
 				</tr>
 			`)
 			.join("");
 		if (!rows.length) {
 			tbody.innerHTML = `
 				<tr>
-					<td colspan="${isAdmin ? 8 : 7}">
+					<td colspan="8">
 						<div class="empty-state">No accounts match the selected filters.</div>
 					</td>
 				</tr>
