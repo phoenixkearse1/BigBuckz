@@ -1,4 +1,5 @@
 import { api } from "../api.js";
+import { requestConfirmation } from "../confirm-dialog.js";
 import { journalApi } from "../journal-api.js";
 import { getSession, requireSession } from "../auth.js";
 import { initializeLayout } from "../layout.js";
@@ -173,7 +174,7 @@ async function refresh() {
 	}
 }
 deact.addEventListener("click", async () => {
-	if (!confirm("Deactivate this account? Accounts with a balance greater than zero cannot be deactivated."))
+	if (!(await requestConfirmation({ title: "Deactivate account?", message: "Deactivate this account? Accounts with a balance greater than zero cannot be deactivated.", confirmLabel: "Deactivate", destructive: true })))
 		return;
 	try {
 		await api.deactivateAccount(id);
