@@ -31,7 +31,7 @@ function render() {
 	document.querySelector("#detailDescription").textContent = j.description || "—";
 	document.querySelector("#rejectionBox").classList.toggle("hidden", !j.rejectionComment);
 	document.querySelector("#rejectionReason").textContent = j.rejectionComment || "";
-	document.querySelector("#detailLines").innerHTML = lines.length ? lines.map(l => `<tr><td>${l.lineNumber}</td><td><a class="account-ledger-link" href="ledger.html?id=${l.accountId}">${accountName(l.accountId)}</a></td><td>${l.description || "—"}</td><td>${l.side === "DEBIT" ? money(l.amount) : ""}</td><td>${l.side === "CREDIT" ? money(l.amount) : ""}</td></tr>`).join("") : '<tr><td colspan="5"><div class="empty-state">No journal lines.</div></td></tr>';
+	document.querySelector("#detailLines").innerHTML = lines.length ? lines.map(l => `<tr class="${l.side === "CREDIT" ? "journal-credit-row" : "journal-debit-row"}"><td>${l.lineNumber}</td><td><a class="account-ledger-link" href="ledger.html?id=${l.accountId}">${accountName(l.accountId)}</a></td><td>${l.description || "—"}</td><td class="money">${l.side === "DEBIT" ? money(l.amount) : ""}</td><td class="money">${l.side === "CREDIT" ? money(l.amount) : ""}</td></tr>`).join("") : '<tr><td colspan="5"><div class="empty-state">No journal lines.</div></td></tr>';
 	document.querySelector("#detailDebits").textContent = money(j.totalDebits);
 	document.querySelector("#detailCredits").textContent = money(j.totalCredits);
 	const editable = own && ["DRAFT", "REJECTED"].includes(j.status), link = document.querySelector("#editJournalLink");
