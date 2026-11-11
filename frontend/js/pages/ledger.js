@@ -34,7 +34,10 @@ async function load(reset = true) {
 		document.querySelector("#ledgerAccountNumber").textContent = r.account.accountNumber;
 		document.querySelector("#ledgerNormalSide").textContent = r.account.normalSide;
 		document.querySelector("#ledgerInitialBalance").textContent = money(r.account.initialBalance);
-		document.querySelector("#detailsLink").href = `account-details.html?id=${r.account.id}`;
+		const detailsHref = `account-details.html?id=${encodeURIComponent(r.account.id)}`;
+		document.querySelector("#detailsLink").href = detailsHref;
+		document.querySelector("#ledgerAccountName").href = detailsHref;
+		document.querySelector("#ledgerAccountNumber").href = detailsHref;
 		rows.push(...r.entries);
 		render();
 		loadMore.classList.toggle("hidden", !r.hasMore);
