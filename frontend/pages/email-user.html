@@ -58,11 +58,14 @@
 					<div id="alert" class="alert hidden">
 					</div>
 					<section class="card card-pad" style="max-width:760px">
-						<p>
-							<strong>Recipient:</strong>
-							<span id="recipient">Loading...</span>
-						</p>
 						<form id="emailForm" class="auth-form">
+							<div class="field">
+								<label for="recipient">Recipient <span class="required">*</span></label>
+								<select id="recipient" name="recipient" class="select" required>
+									<option value="">Loading users...</option>
+								</select>
+								<p class="small muted">Choose a recipient, or use Email from User Management to preselect one.</p>
+							</div>
 							<div class="field">
 								<label>
 									Subject
@@ -85,7 +88,7 @@
 								</textarea>
 							</div>
 							<div class="toolbar">
-								<button class="btn btn-primary" type="submit">Send Email</button>
+								<button class="btn btn-primary" type="submit" disabled>Send Email</button>
 								<button class="btn btn-secondary" type="reset">Clear All</button>
 							</div>
 						</form>
