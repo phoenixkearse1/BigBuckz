@@ -8,6 +8,10 @@ const greeting = document.querySelector("#greeting");
 const summary = document.querySelector("#dashboardSummary");
 const content = document.querySelector("#dashboardContent");
 const errorBox = document.querySelector("#dashboardError");
+const escapeHtml = value => String(value ?? "").replace(/[&<>"']/g, character => ({
+	"&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+})[character]);
+const accountLink = (account, label) => `<a class="account-ledger-link" href="ledger.html?id=${encodeURIComponent(account.accountId)}">${escapeHtml(label)}</a>`;
 const money = value => `$${Number(value ?? 0).toLocaleString("en-US", {
 	minimumFractionDigits: 2,
 	maximumFractionDigits: 2
@@ -134,8 +138,8 @@ async function loadAccountantDashboard() {
 	]);
 	const accountRows = accounts.slice(0, 10).map(account => `
 		<tr>
-			<td>${account.accountNumber}</td>
-			<td>${account.accountName}</td>
+			<td>${accountLink(account, account.accountNumber)}</td>
+			<td>${accountLink(account, account.accountName)}</td>
 			<td>${account.categoryName || account.category || "—"}</td>
 			<td class="money">${money(account.balance)}</td>
 			<td><a class="btn btn-secondary btn-sm" href="ledger.html?id=${account.accountId}">Open Ledger</a></td>
