@@ -26,6 +26,28 @@ public class JournalController {
         return service.search(auth.getName(), status, from, to, accountName, amount, limit, offset);
     }
 
+    /** Separate adjustment-only register; supports the Sprint 4 status/search requirements. */
+    @GetMapping("/adjustments")
+    public List<JournalResponse> adjustingJournals(Authentication auth,
+            @RequestParam(required=false) String status,
+            @RequestParam(required=false) LocalDate from,
+            @RequestParam(required=false) LocalDate to,
+            @RequestParam(required=false) String accountName,
+            @RequestParam(required=false) BigDecimal amount,
+            @RequestParam(defaultValue="100") int limit,
+            @RequestParam(defaultValue="0") int offset) {
+        return service.searchAdjusting(auth.getName(),status,from,to,accountName,amount,limit,offset);
+    }
+
+    /** The only S4-specific write required from Phoenix's database integration.
+     * Existing /api/journals/{id}/lines, /submit, /approve etc. stay authoritative.
+     */
+    @PostMapping("/adjustments")
+    @ResponseStatus(HttpStatus.CREATED)
+    public JournalDetailResponse createAdjustment(Authentication auth,@RequestBody JournalCreateRequest request) {
+        return service.createAdjusting(auth.getName(),request);
+    }
+
     @GetMapping("/account-summaries")
     public Map<Long, Map<String, List<String>>> accountSummaries(
             Authentication auth, @RequestParam List<Long> ids) {
