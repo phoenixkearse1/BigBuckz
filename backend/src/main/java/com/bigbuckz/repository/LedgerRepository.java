@@ -19,7 +19,7 @@ public class LedgerRepository {
     private static LedgerEntryResponse map(ResultSet rs,int n) throws SQLException {
         return new LedgerEntryResponse(
             rs.getLong("ledger_entry_id"),rs.getLong("account_id"),
-            rs.getInt("account_number"),rs.getString("account_name"),
+            rs.getLong("account_number"),rs.getString("account_name"),
             rs.getLong("post_reference"),rs.getLong("journal_entry_line_id"),
             rs.getObject("transaction_date",LocalDate.class),
             rs.getString("description"),rs.getBigDecimal("debit"),
@@ -49,7 +49,7 @@ public class LedgerRepository {
         var rows = jdbc.query("""
             SELECT id,account_number,account_name,normal_side,initial_balance
             FROM public.accounts WHERE id=?
-            """, (rs, n) -> new LedgerAccountResponse(rs.getLong("id"),rs.getInt("account_number"),
+            """, (rs, n) -> new LedgerAccountResponse(rs.getLong("id"),rs.getLong("account_number"),
                 rs.getString("account_name"),rs.getString("normal_side"),rs.getBigDecimal("initial_balance")),accountId);
         return rows.isEmpty() ? null : rows.getFirst();
     }
