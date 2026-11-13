@@ -21,6 +21,9 @@
 | `backend/src/main/java/com/bigbuckz/dto/Sprint4FinancialReportDtos.java` | Strongly typed projections for all reports/adjustment registers |
 | `backend/src/main/java/com/bigbuckz/repository/Sprint4FinancialReportRepository.java` | Phoenix-owned direct database-to-backend JDBC layer, including adjustment draft creation |
 | `tests/verify_sprint4_backup.py` | Offline Decimal-based backup reconciliation; **no database writes** |
+| `tests/sprint4_postgres_fixture.sql` | Minimal clean PostgreSQL CI database fixture (no user/production data) |
+| `tests/sprint4_postgres_assertions.sql` | SQL assertions for Trial Balance, Income Statement, Balance Sheet and retained earnings |
+| `.github/workflows/sprint4-database-ci.yml` | PostgreSQL 17 CI: apply migration twice and run accounting/integrity assertions |
 | `tests/sprint4_database_transactional_smoke.sql` | Transactional test that creates and approves an adjustment then **ROLLBACK**; use disposable/staging database |
 
 ## Deployment procedure (deliberately low-risk)
@@ -28,7 +31,7 @@
 1. Keep the ZIP backup safely stored *outside the Git repository* (contains user data). Avoid screenshots/logs containing credentials or personal information.
 2. Confirm hosted schema still matches the supplied backup. If anyone has modified S3 tables/functions since November 13, take a new backup and re-review; do **not** assume this migration fits a newer schema.
 3. In a disposable restored PostgreSQL/Supabase database, execute `database/sprint4_adjustments_financial_reports.sql` once as an owner/admin. Inspect results and SQL errors. Run it again to confirm re-runnability.
-4. Run `database/sprint4_verification.sql` and `database/sprint4_release_checks.sql`. Run transactional smoke **only in development/staging**, never on the shared production instance.
+4. The proposed GitHub Actions workflow runs a clean PostgreSQL 17 integration check; it validates migration execution and re-execution but does **not** restore a Supabase-auth/storage production environment. Run `database/sprint4_verification.sql` and `database/sprint4_release_checks.sql`. Run transactional smoke **only in development/staging**, never on the shared production instance.
 5. Review the existing $100 opening imbalance separately: financial report flags may be false even when all new SQL functions are working exactly as intended.
 6. With successful staging checks, apply the migration in a normal short controlled Supabase SQL Editor session. Commit the SQL files and Java data-access classes to a Sprint 4 branch, review PR and merge after checks.
 7. Provide Jaymin with the repository DTO contract, the role restrictions required in the service/controller layer, and a new adjustment-specific endpoint. Provide Jay with the exact JSON field names. Ananya records evidence and updates SRS/SDD/SPMP/STS.
