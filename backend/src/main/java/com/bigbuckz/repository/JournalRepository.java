@@ -41,6 +41,40 @@ public class JournalRepository {
         return java.util.Objects.requireNonNull(id);
     }
 
+    /** Creates an adjusting journal in the SAME Sprint 3 journal tables.
+     * The database requires entry_kind at insert time; normal createDraft stays STANDARD.
+     * Caller must supply the authenticated principal's id and open a service transaction.
+     */
+    public long createAdjustingDraft(JournalCreateRequest request,long creatorId) {
+        if(request==null) throw new IllegalArgumentException("Request required");
+        Long id=jdbc.queryForObject("""
+            INSERT INTO public.journal_entries(entry_date,description,created_by_user_id,entry_kind)
+            VALUES(COALESCE(?,CURRENT_DATE),?,?,'ADJUSTING') RETURNING id
+            """,Long.class,request.entryDate(),normalizeDescription(request.description()),creatorId);
+        return java.util.Objects.requireNonNull(id);
+    }
+
+    /** Adjustment-only register; never mixes standard journals into Sprint 4 screens. */
+    public List<JournalResponse> searchAdjusting(String status,LocalDate from,LocalDate to,
+            String accountName,java.math.BigDecimal amount,int limit,int offset) {
+        return jdbc.query("""
+            SELECT j.* FROM public.v_bb_s4_adjusting_journals j
+            WHERE (CAST(? AS text) IS NULL OR j.status=?)
+              AND (CAST(? AS date) IS NULL OR j.entry_date>=?)
+              AND (CAST(? AS date) IS NULL OR j.entry_date<=?)
+              AND (CAST(? AS text) IS NULL OR EXISTS (
+                SELECT 1 FROM public.journal_entry_lines l
+                JOIN public.accounts a ON a.id=l.account_id
+                WHERE l.journal_entry_id=j.journal_entry_id
+                  AND position(lower(?) in lower(a.account_name))>0))
+              AND (CAST(? AS numeric) IS NULL OR EXISTS (
+                SELECT 1 FROM public.journal_entry_lines l
+                WHERE l.journal_entry_id=j.journal_entry_id AND l.amount=?))
+            ORDER BY j.entry_date DESC,j.journal_entry_id DESC LIMIT ? OFFSET ?
+            """,JournalRepository::map,status,status,from,from,to,to,
+            accountName,accountName,amount,amount,limit,offset);
+    }
+
     public static String normalizeDescription(String description) {
         return description == null || description.isBlank() ? null : description.trim();
     }

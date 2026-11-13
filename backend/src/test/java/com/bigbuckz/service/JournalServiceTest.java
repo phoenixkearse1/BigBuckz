@@ -278,4 +278,43 @@ class JournalServiceTest {
         assertThrows(JournalOperationException.class, () -> service.approve("manager",1));
         verify(journals,never()).lock(anyLong());
     }
+
+    @Test void sprint4AdjustmentDraftUsesAuthenticatedUserAndAuditTrail() {
+        var request=new JournalCreateRequest(LocalDate.of(2026,11,13),"Prepaid insurance");
+        when(journals.createAdjustingDraft(request,7L)).thenReturn(1L);
+        var response=service.createAdjusting("author",request);
+        assertEquals(1L,response.journal().id());
+        var order=inOrder(journals);
+        order.verify(journals).setAuditActor(7L);
+        order.verify(journals).createAdjustingDraft(request,7L);
+        verify(journals,never()).createDraft(any(),anyLong());
+    }
+
+    @Test void sprint4AdjustmentCreateRejectsAnonymousAndAdminActors() {
+        assertThrows(JournalOperationException.class,()->
+            service.createAdjusting(null,new JournalCreateRequest(null,"No actor")));
+        var admin=new User();admin.setId(8L);admin.setRole(new Role("ADMIN"));
+        when(users.findByUsername("admin")).thenReturn(Optional.of(admin));
+        assertThrows(JournalOperationException.class,()->
+            service.createAdjusting("admin",new JournalCreateRequest(null,"Admin")));
+        verify(journals,never()).createAdjustingDraft(any(),anyLong());
+    }
+
+    @Test void sprint4AdjustmentSearchNormalizesFilters() {
+        service.searchAdjusting("author","pending",LocalDate.of(2026,11,1),
+            LocalDate.of(2026,11,13)," Cash ",new BigDecimal("25.00"),100,20);
+        verify(journals).searchAdjusting("PENDING",LocalDate.of(2026,11,1),
+            LocalDate.of(2026,11,13),"Cash",new BigDecimal("25.00"),100,20);
+    }
+
+    @Test void sprint4InvalidAdjustmentSearchNeverHitsDatabase() {
+        assertThrows(JournalOperationException.class,()->
+            service.searchAdjusting("author","invalid",null,null,null,null,100,0));
+        assertThrows(JournalOperationException.class,()->
+            service.searchAdjusting("author",null,null,null,null,null,100,-1));
+        assertThrows(JournalOperationException.class,()->
+            service.searchAdjusting("author",null,LocalDate.of(2026,11,13),
+                LocalDate.of(2026,11,12),null,null,100,0));
+        verify(journals,never()).searchAdjusting(any(),any(),any(),any(),any(),anyInt(),anyInt());
+    }
 }

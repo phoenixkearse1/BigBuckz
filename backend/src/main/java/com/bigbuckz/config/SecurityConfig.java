@@ -93,6 +93,9 @@ public class SecurityConfig {
                     "/api/messages/**"
                 ).permitAll()
 
+                // Sprint 4 financial report calculations are a Manager-only feature (requirement 85).
+                .requestMatchers(HttpMethod.GET, "/api/reports/financial/**")
+                    .hasRole("MANAGER")
                 .requestMatchers(HttpMethod.PUT, "/api/journals/*/approve", "/api/journals/*/reject")
                     .hasRole("MANAGER")
                 .requestMatchers(HttpMethod.GET, "/api/accounts/*/ledger")

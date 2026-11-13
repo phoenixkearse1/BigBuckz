@@ -4,6 +4,7 @@ import com.bigbuckz.controller.JournalController;
 import com.bigbuckz.controller.LedgerController;
 import com.bigbuckz.controller.JournalAttachmentController;
 import com.bigbuckz.controller.AccountEmailController;
+import com.bigbuckz.controller.Sprint4FinancialReportController;
 import com.bigbuckz.repository.JournalErrorRepository;
 import org.springframework.beans.factory.ObjectProvider;
 import org.springframework.core.Ordered;
@@ -23,7 +24,7 @@ import java.util.Map;
 import java.util.regex.Pattern;
 
 @Order(Ordered.HIGHEST_PRECEDENCE)
-@RestControllerAdvice(assignableTypes = {JournalController.class, LedgerController.class, JournalAttachmentController.class, AccountEmailController.class})
+@RestControllerAdvice(assignableTypes = {JournalController.class, LedgerController.class, JournalAttachmentController.class, AccountEmailController.class, Sprint4FinancialReportController.class})
 public class JournalExceptionHandler {
     private static final Pattern JOURNAL_CODE = Pattern.compile("\\bJRN00[1-9]\\b|\\bJRN01[01]\\b");
     private final ObjectProvider<JournalErrorRepository> errors;
@@ -78,7 +79,7 @@ public class JournalExceptionHandler {
     public static boolean isSprint3(jakarta.servlet.http.HttpServletRequest request) {
         String path = request.getServletPath();
         if (path == null || path.isEmpty()) path = request.getRequestURI().substring(request.getContextPath().length());
-        return path.equals("/api/journals") || path.startsWith("/api/journals/")
+        return path.startsWith("/api/reports/financial/") || path.equals("/api/journals") || path.startsWith("/api/journals/")
             || path.matches("/api/accounts/[^/]+/(ledger|email|email-recipients)");
     }
 
