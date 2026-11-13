@@ -7,7 +7,7 @@ import java.time.LocalDate;
 import java.util.List;
 
 /** Phoenix-owned database-to-backend layer for Sprint 4.
- * Jaymin may add services/controllers/permissions/email/export over this contract.
+ * JournalRepository owns adjustment creation/search; this repository only owns report queries.
  * Use manager authorization above this layer, not in these read-only SQL functions.
  */
 @Repository
@@ -57,34 +57,4 @@ public class Sprint4FinancialReportRepository {
                 rs.getBoolean("is_trial_balanced"),rs.getBoolean("is_balance_sheet_balanced")),from,to);
     }
 
-    /** Dedicated adjustments register, distinct from regular Sprint 3 journals. */
-    public List<AdjustingJournalRow> adjustingJournals(String status,LocalDate from,LocalDate to,int limit) {
-        if (limit < 1 || limit > 500) throw new IllegalArgumentException("limit must be 1..500");
-        return jdbc.query("""
-            SELECT journal_entry_id,entry_date,description,status,created_by_user_id,
-                   line_count,total_debits,total_credits,is_balanced
-            FROM public.v_bb_s4_adjusting_journals
-            WHERE (CAST(? AS text) IS NULL OR status=?)
-              AND (CAST(? AS date) IS NULL OR entry_date>=?)
-              AND (CAST(? AS date) IS NULL OR entry_date<=?)
-            ORDER BY entry_date DESC,journal_entry_id DESC LIMIT ?
-            """,(rs,n) -> new AdjustingJournalRow(rs.getLong("journal_entry_id"),
-                rs.getObject("entry_date",LocalDate.class),rs.getString("description"),
-                rs.getString("status"),rs.getLong("created_by_user_id"),
-                rs.getLong("line_count"),rs.getBigDecimal("total_debits"),
-                rs.getBigDecimal("total_credits"),rs.getBoolean("is_balanced")),
-                status,status,from,from,to,to,limit);
-    }
-
-    /** New adjusting entries must be created with entry_kind=ADJUSTING at INSERT time,
-     * since this protects the distinction after submission. Transaction boundary belongs
-     * to Jaymin's service. Existing JournalRepository.createDraft() still creates STANDARD.
-     */
-    public long createAdjustingDraft(LocalDate entryDate,String description,long creatorUserId) {
-        Long id = jdbc.queryForObject("""
-            INSERT INTO public.journal_entries(entry_date,description,created_by_user_id,entry_kind)
-            VALUES(COALESCE(?,CURRENT_DATE),?,?, 'ADJUSTING') RETURNING id
-            """,Long.class,entryDate,description,creatorUserId);
-        return java.util.Objects.requireNonNull(id);
-    }
 }
