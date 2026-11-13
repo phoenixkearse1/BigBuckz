@@ -47,6 +47,22 @@ public class JournalService {
             accountName == null || accountName.isBlank() ? null : accountName.trim(), amount, limit, offset);
     }
 
+    /** Sprint 4 adjustment-only listing, including account-name and amount filters. */
+    public List<JournalResponse> searchAdjusting(String username, String status, LocalDate from, LocalDate to,
+            String accountName, BigDecimal amount, int limit, int offset) {
+        actor(username, false);
+        String normalized = status == null ? null : status.toUpperCase(Locale.ROOT);
+        if ((normalized != null && !Set.of("DRAFT","PENDING","APPROVED","REJECTED").contains(normalized))
+            || (from != null && to != null && from.isAfter(to))
+            || limit < 1 || limit > 500 || offset < 0 || offset > Integer.MAX_VALUE - 500
+            || (amount != null && (amount.signum() <= 0 || amount.scale() > 2))) {
+            throw failure(HttpStatus.BAD_REQUEST, "INVALID_FILTER");
+        }
+        return journals.searchAdjusting(normalized, from, to,
+            accountName == null || accountName.isBlank() ? null : accountName.trim(),
+            amount, limit, offset);
+    }
+
     public Map<Long, Map<String, List<String>>> accountSummaries(String username, List<Long> ids) {
         actor(username, false);
         if (ids == null || ids.isEmpty() || ids.size() > 500 ||
@@ -58,6 +74,15 @@ public class JournalService {
     public JournalDetailResponse get(String username, long id) {
         actor(username, false);
         return detail(id);
+    }
+
+    /** Uses the existing actor/validation/audit workflow with explicit ADJUSTING kind. */
+    @Transactional
+    public JournalDetailResponse createAdjusting(String username, JournalCreateRequest request) {
+        User user = actor(username, true);
+        validateHeader(request);
+        journals.setAuditActor(user.getId());
+        return detail(journals.createAdjustingDraft(request, user.getId()));
     }
 
     @Transactional
