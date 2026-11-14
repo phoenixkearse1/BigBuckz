@@ -1,6 +1,7 @@
 package com.bigbuckz.service;
 
 import com.bigbuckz.dto.Sprint4FinancialReportDtos.*;
+import com.bigbuckz.report.FinancialReportFormatter;
 import com.bigbuckz.exception.JournalOperationException;
 import com.bigbuckz.repository.Sprint4FinancialReportRepository;
 import com.bigbuckz.repository.UserRepository;
@@ -19,6 +20,7 @@ import java.util.List;
 public class Sprint4FinancialReportService {
     private final Sprint4FinancialReportRepository reports;
     private final UserRepository users;
+    private final FinancialReportFormatter formatter = new FinancialReportFormatter();
 
     public Sprint4FinancialReportService(Sprint4FinancialReportRepository reports,UserRepository users) {
         this.reports=reports;
@@ -61,4 +63,28 @@ public class Sprint4FinancialReportService {
     public FinancialSummary summary(String username,LocalDate from,LocalDate to) {
         manager(username);period(from,to);return reports.summary(from,to);
     }
+
+    // Each export reads rows and SQL-calculated totals in the same repeatable-read snapshot.
+    public String trialBalanceHtml(String username, LocalDate asOf) {
+        var rows = trialBalance(username, asOf);
+        var totals = reports.summary(asOf, asOf);
+        return formatter.trialBalance(asOf, rows, totals.trialDebits(), totals.trialCredits());
+    }
+
+    public String incomeStatementHtml(String username, LocalDate from, LocalDate to) {
+        var rows = incomeStatement(username, from, to);
+        var totals = reports.summary(from, to);
+        return formatter.incomeStatement(from, to, rows, totals.revenue(), totals.expenses(), totals.netIncome());
+    }
+
+    public String balanceSheetHtml(String username, LocalDate asOf) {
+        var rows = balanceSheet(username, asOf);
+        var totals = reports.summary(asOf, asOf);
+        return formatter.balanceSheet(asOf, rows, totals.assets(), totals.liabilities(), totals.equity());
+    }
+
+    public String retainedEarningsHtml(String username, LocalDate from, LocalDate to) {
+        return formatter.retainedEarnings(from, to, retainedEarnings(username, from, to));
+    }
+
 }

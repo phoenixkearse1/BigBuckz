@@ -85,6 +85,13 @@ public class JournalRepository {
         return rows.isEmpty()?null:rows.getFirst();
     }
 
+    /** Read the immutable persisted kind without changing the Sprint 3 total projection. */
+    public String findEntryKind(long id) {
+        var kinds = jdbc.query("SELECT entry_kind FROM public.journal_entries WHERE id=?",
+            (rs, row) -> rs.getString("entry_kind"), id);
+        return kinds.isEmpty() ? null : kinds.getFirst();
+    }
+
     public List<JournalResponse> findAll(String status,LocalDate from,LocalDate to,int limit) {
         return jdbc.query("""
             SELECT * FROM public.v_bb_s3_journal_totals

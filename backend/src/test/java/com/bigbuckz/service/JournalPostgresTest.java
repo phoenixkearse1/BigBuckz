@@ -74,6 +74,8 @@ class JournalPostgresTest {
             """);
         // Execute the team's actual SQL unchanged, including audit, posting and outbox triggers.
         jdbc.execute(Files.readString(Path.of("../database/sprint3_journalizing_ledger.sql")));
+        // Minimum S4 header contract needed by journal detail; real S4 migration is tested separately.
+        jdbc.execute("ALTER TABLE public.journal_entries ADD COLUMN IF NOT EXISTS entry_kind varchar(12) NOT NULL DEFAULT 'STANDARD'");
         String baseSchema = Files.readString(Path.of("../database/schema.sql"));
         int emailTable = baseSchema.indexOf("CREATE TABLE IF NOT EXISTS email_log (");
         jdbc.execute(baseSchema.substring(emailTable,baseSchema.indexOf(";",emailTable)+1));

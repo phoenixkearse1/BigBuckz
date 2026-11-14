@@ -5,6 +5,7 @@ import com.bigbuckz.controller.LedgerController;
 import com.bigbuckz.controller.JournalAttachmentController;
 import com.bigbuckz.controller.AccountEmailController;
 import com.bigbuckz.controller.Sprint4FinancialReportController;
+import com.bigbuckz.controller.FinancialReportEmailController;
 import com.bigbuckz.repository.JournalErrorRepository;
 import org.springframework.beans.factory.ObjectProvider;
 import org.springframework.core.Ordered;
@@ -24,7 +25,7 @@ import java.util.Map;
 import java.util.regex.Pattern;
 
 @Order(Ordered.HIGHEST_PRECEDENCE)
-@RestControllerAdvice(assignableTypes = {JournalController.class, LedgerController.class, JournalAttachmentController.class, AccountEmailController.class, Sprint4FinancialReportController.class})
+@RestControllerAdvice(assignableTypes = {JournalController.class, LedgerController.class, JournalAttachmentController.class, AccountEmailController.class, Sprint4FinancialReportController.class, FinancialReportEmailController.class})
 public class JournalExceptionHandler {
     private static final Pattern JOURNAL_CODE = Pattern.compile("\\bJRN00[1-9]\\b|\\bJRN01[01]\\b");
     private final ObjectProvider<JournalErrorRepository> errors;

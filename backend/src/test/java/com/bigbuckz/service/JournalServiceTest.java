@@ -29,6 +29,7 @@ class JournalServiceTest {
         when(users.findByUsername("author")).thenReturn(Optional.of(user));
         when(journals.lock(1)).thenReturn(true);
         when(journals.findById(1)).thenReturn(journal("DRAFT", 7L));
+        when(journals.findEntryKind(1)).thenReturn("STANDARD");
         when(lines.findByJournal(1)).thenReturn(List.of());
     }
 
@@ -40,7 +41,9 @@ class JournalServiceTest {
     @Test void createsUsingAuthenticatedUserAndSetsAuditFirst() {
         var request = new JournalCreateRequest(null, "Test");
         when(journals.createDraft(request, 7)).thenReturn(1L);
-        assertEquals(1L, service.create("author", request).journal().id());
+        var response = service.create("author", request);
+        assertEquals(1L, response.journal().id());
+        assertEquals("STANDARD", response.entryKind());
         var order = inOrder(journals);
         order.verify(journals).setAuditActor(7);
         order.verify(journals).createDraft(request, 7);
@@ -282,7 +285,9 @@ class JournalServiceTest {
     @Test void sprint4AdjustmentDraftUsesAuthenticatedUserAndAuditTrail() {
         var request=new JournalCreateRequest(LocalDate.of(2026,11,13),"Prepaid insurance");
         when(journals.createAdjustingDraft(request,7L)).thenReturn(1L);
+        when(journals.findEntryKind(1)).thenReturn("ADJUSTING");
         var response=service.createAdjusting("author",request);
+        assertEquals("ADJUSTING",response.entryKind());
         assertEquals(1L,response.journal().id());
         var order=inOrder(journals);
         order.verify(journals).setAuditActor(7L);

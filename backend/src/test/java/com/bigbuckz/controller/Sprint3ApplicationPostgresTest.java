@@ -70,6 +70,8 @@ class Sprint3ApplicationPostgresTest {
             """);
         for (String file : List.of("schema.sql","sprint2_chart_of_accounts.sql","sprint3_journalizing_ledger.sql","error_messages.sql"))
             jdbc.execute(Files.readString(Path.of("../database",file)));
+        // Minimum S4 header contract needed by journal detail; real S4 migration is tested separately.
+        jdbc.execute("ALTER TABLE public.journal_entries ADD COLUMN IF NOT EXISTS entry_kind varchar(12) NOT NULL DEFAULT 'STANDARD'");
         registry.add("spring.datasource.url",() -> url);
         registry.add("spring.datasource.driver-class-name",() -> "org.postgresql.Driver");
         registry.add("spring.datasource.username",() -> "postgres");

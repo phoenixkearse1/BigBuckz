@@ -7,6 +7,8 @@ import org.springframework.beans.factory.annotation.Value;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.mail.SimpleMailMessage;
 import org.springframework.mail.javamail.JavaMailSender;
+import org.springframework.mail.javamail.MimeMessageHelper;
+import java.nio.charset.StandardCharsets;
 import org.springframework.stereotype.Service;
 
 import java.net.URI;
@@ -17,6 +19,9 @@ import java.time.Duration;
 
 @Service
 public class EmailService {
+
+    private static final tools.jackson.databind.json.JsonMapper JSON =
+        tools.jackson.databind.json.JsonMapper.builder().build();
 
     private final JavaMailSender mailSender;
     private final EmailLogRepository emailLogRepository;
@@ -54,6 +59,16 @@ public class EmailService {
 
     public void sendEmail(User user, String emailType, String recipient, String subject, String body, String idempotencyKey) {
 
+        deliver(user, emailType, recipient, subject, body, idempotencyKey, false);
+    }
+
+    /** Sends generated report HTML without changing existing plain-text callers. */
+    public void sendHtmlEmail(User user, String emailType, String recipient, String subject, String html) {
+        deliver(user, emailType, recipient, subject, html, null, true);
+    }
+
+    private void deliver(User user, String emailType, String recipient, String subject,
+                         String body, String idempotencyKey, boolean html) {
         EmailLog log = new EmailLog();
         log.setUser(user);
         log.setEmailType(emailType);
@@ -62,14 +77,24 @@ public class EmailService {
 
         try {
             if (resendApiKey != null && !resendApiKey.isBlank()) {
-                sendWithResend(recipient, subject, body, idempotencyKey);
+                sendWithResend(recipient, subject, body, idempotencyKey, html);
             } else {
-                sendWithSmtp(recipient, subject, body);
+                if (html) {
+                    var message = mailSender.createMimeMessage();
+                    var helper = new MimeMessageHelper(message, StandardCharsets.UTF_8.name());
+                    helper.setTo(recipient);
+                    helper.setSubject(subject);
+                    helper.setText(body, true);
+                    mailSender.send(message);
+                } else {
+                    sendWithSmtp(recipient, subject, body);
+                }
             }
 
             log.setDeliveryStatus("SENT");
 
         } catch (Exception ex) {
+            if (ex instanceof InterruptedException) Thread.currentThread().interrupt();
             log.setDeliveryStatus("FAILED");
             emailLogRepository.save(log);
             throw new IllegalStateException(
@@ -100,7 +125,8 @@ public class EmailService {
         String recipient,
         String subject,
         String body,
-        String idempotencyKey
+        String idempotencyKey,
+        boolean html
     ) throws Exception {
 
         String requestBody =
@@ -108,7 +134,7 @@ public class EmailService {
             "\"from\":" + jsonString(resendFromEmail) + "," +
             "\"to\":[" + jsonString(recipient) + "]," +
             "\"subject\":" + jsonString(subject) + "," +
-            "\"text\":" + jsonString(body) +
+            (html ? "\"html\":" : "\"text\":") + jsonString(body) +
             "}";
 
         HttpRequest.Builder builder =
@@ -149,17 +175,6 @@ public class EmailService {
     }
 
     private String jsonString(String value) {
-        if (value == null) {
-            return "\"\"";
-        }
-
-        String escaped = value
-            .replace("\\", "\\\\")
-            .replace("\"", "\\\"")
-            .replace("\r", "\\r")
-            .replace("\n", "\\n")
-            .replace("\t", "\\t");
-
-        return "\"" + escaped + "\"";
+        return JSON.writeValueAsString(value == null ? "" : value);
     }
 }
