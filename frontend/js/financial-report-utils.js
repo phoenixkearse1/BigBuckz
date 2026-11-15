@@ -1,0 +1,39 @@
+export function money(value) {
+	return Number(value ?? 0).toLocaleString("en-US", { style: "currency", currency: "USD", minimumFractionDigits: 2, maximumFractionDigits: 2 });
+}
+
+export function todayLocal() {
+	const now = new Date();
+	return [now.getFullYear(), String(now.getMonth() + 1).padStart(2, "0"), String(now.getDate()).padStart(2, "0")].join("-");
+}
+
+export function validateRange(from, to) {
+	if (!from || !to) throw new Error("Choose both a start date and an end date.");
+	if (from > to) throw new Error("The start date cannot be after the end date.");
+}
+
+export function showError(box, error) {
+	box.textContent = error?.message || String(error || "Unable to complete the request.");
+	box.classList.remove("hidden");
+}
+
+export function clearError(box) {
+	box.textContent = "";
+	box.classList.add("hidden");
+}
+
+export function saveBlob(blob, filename) {
+	const url = URL.createObjectURL(blob);
+	const anchor = document.createElement("a");
+	anchor.href = url;
+	anchor.download = filename;
+	document.body.append(anchor);
+	anchor.click();
+	anchor.remove();
+	setTimeout(() => URL.revokeObjectURL(url), 0);
+}
+
+export function filename(report, dates, format) {
+	const datePart = dates.asOf ? dates.asOf : `${dates.from}_to_${dates.to}`;
+	return `${report}_${datePart}.${format}`;
+}
