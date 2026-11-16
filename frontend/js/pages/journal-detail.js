@@ -3,6 +3,7 @@ import { requestConfirmation } from "../confirm-dialog.js";
 import { getSession, requireSession } from "../auth.js";
 import { initializeLayout } from "../layout.js";
 import { journalApi } from "../journal-api.js";
+import { escapeHtml } from "../financial-report-utils.js";
 
 requireSession();
 initializeLayout("journals");
@@ -23,14 +24,14 @@ function render() {
 	const own = Number(journal.createdByUserId) === Number(user?.userId);
 	const lines = [...detail.lines.filter(line => line.side === "DEBIT"), ...detail.lines.filter(line => line.side === "CREDIT")];
 	document.querySelector("#detailHeading").textContent = adjusting ? `Adjusting Entry #${journal.id}` : `Journal #${journal.id}`;
-	document.querySelector("#detailStatus").innerHTML = `<span class="journal-status ${journal.status}">${journal.status}</span>`;
+	document.querySelector("#detailStatus").innerHTML = `<span class="journal-status ${escapeHtml(journal.status)}">${escapeHtml(journal.status)}</span>`;
 	document.querySelector("#detailDate").textContent = journal.entryDate || "—";
 	document.querySelector("#detailCreator").textContent = journal.createdByUserId ?? "—";
 	document.querySelector("#detailReviewer").textContent = journal.reviewedByUserId ?? "—";
 	document.querySelector("#detailDescription").textContent = journal.description || "—";
 	document.querySelector("#rejectionBox").classList.toggle("hidden", !journal.rejectionComment);
 	document.querySelector("#rejectionReason").textContent = journal.rejectionComment || "";
-	document.querySelector("#detailLines").innerHTML = lines.length ? lines.map(line => `<tr class="${line.side === "CREDIT" ? "journal-credit-row" : "journal-debit-row"}"><td>${line.lineNumber}</td><td><a class="account-ledger-link" href="ledger.html?id=${encodeURIComponent(line.accountId)}">${accountName(line.accountId)}</a></td><td>${line.description || "—"}</td><td class="money">${line.side === "DEBIT" ? money(line.amount) : ""}</td><td class="money">${line.side === "CREDIT" ? money(line.amount) : ""}</td></tr>`).join("") : '<tr><td colspan="5"><div class="empty-state">No journal lines.</div></td></tr>';
+	document.querySelector("#detailLines").innerHTML = lines.length ? lines.map(line => `<tr class="${line.side === "CREDIT" ? "journal-credit-row" : "journal-debit-row"}"><td>${escapeHtml(line.lineNumber)}</td><td><a class="account-ledger-link" href="ledger.html?id=${encodeURIComponent(line.accountId)}">${escapeHtml(accountName(line.accountId))}</a></td><td>${escapeHtml(line.description || "—")}</td><td class="money">${line.side === "DEBIT" ? money(line.amount) : ""}</td><td class="money">${line.side === "CREDIT" ? money(line.amount) : ""}</td></tr>`).join("") : '<tr><td colspan="5"><div class="empty-state">No journal lines.</div></td></tr>';
 	document.querySelector("#detailDebits").textContent = money(journal.totalDebits);
 	document.querySelector("#detailCredits").textContent = money(journal.totalCredits);
 	const editable = own && ["DRAFT", "REJECTED"].includes(journal.status);
@@ -43,7 +44,7 @@ function render() {
 	document.querySelector("#approveJournal").disabled = own;
 }
 
-async function loadAttachments() { const items = await journalApi.getAttachments(id); document.querySelector("#detailAttachments").innerHTML = items.length ? items.map(file => `<div class="attachment-item"><div><strong>${file.originalFilename}</strong><div class="small muted">${file.mimeType}</div></div><button class="btn btn-secondary btn-sm" data-download="${file.id}" data-name="${file.originalFilename}" type="button">Download</button></div>`).join("") : '<div class="muted">No supporting documents attached.</div>'; }
+async function loadAttachments() { const items = await journalApi.getAttachments(id); document.querySelector("#detailAttachments").innerHTML = items.length ? items.map(file => `<div class="attachment-item"><div><strong>${escapeHtml(file.originalFilename)}</strong><div class="small muted">${escapeHtml(file.mimeType)}</div></div><button class="btn btn-secondary btn-sm" data-download="${file.id}" data-name="${escapeHtml(file.originalFilename)}" type="button">Download</button></div>`).join("") : '<div class="muted">No supporting documents attached.</div>'; }
 async function refresh() { try { [detail, accounts] = await Promise.all([journalApi.getJournal(id), api.getAccounts({})]); render(); await loadAttachments(); } catch (error) { err(error); } }
 
 document.querySelector("#approveJournal").addEventListener("click", async () => {
