@@ -3,6 +3,7 @@ import { requestConfirmation } from "../confirm-dialog.js";
 import { getSession, requireSession } from "../auth.js";
 import { initializeLayout } from "../layout.js";
 import { journalApi } from "../journal-api.js";
+import { escapeHtml } from "../financial-report-utils.js";
 
 requireSession();
 initializeLayout("reports");
@@ -27,7 +28,7 @@ function nextLineNumber() { return Math.max(0, ...(detail?.lines || []).map(line
 
 async function loadAccounts() {
 	accounts = await api.getAccounts({ active: "true" });
-	document.querySelector("#accountOptions").innerHTML = accounts.map(account => `<option value="${accountDisplay(account).replaceAll('"', '&quot;')}"></option>`).join("");
+	document.querySelector("#accountOptions").innerHTML = accounts.map(account => `<option value="${escapeHtml(accountDisplay(account))}"></option>`).join("");
 }
 
 function render() {
@@ -42,7 +43,7 @@ function render() {
 	document.querySelector("#attachmentFiles").disabled = !canEdit;
 	document.querySelector("#uploadAttachments").disabled = !canEdit;
 	document.querySelector("#resetAdjustment").disabled = !(canEdit && journal?.status === "DRAFT");
-	document.querySelector("#adjustmentLines").innerHTML = ordered.length ? ordered.map(line => `<tr class="${line.side === "CREDIT" ? "journal-credit-row" : "journal-debit-row"}"><td>${line.lineNumber}</td><td><a class="account-ledger-link" href="ledger.html?id=${encodeURIComponent(line.accountId)}">${accountName(line.accountId)}</a></td><td>${line.description || "—"}</td><td class="money">${line.side === "DEBIT" ? money(line.amount) : ""}</td><td class="money">${line.side === "CREDIT" ? money(line.amount) : ""}</td><td>${canEdit ? `<button class="btn btn-secondary btn-sm" data-edit-line="${line.id}" type="button">Edit</button> <button class="btn btn-danger btn-sm" data-delete-line="${line.id}" type="button">Remove</button>` : "—"}</td></tr>`).join("") : '<tr><td colspan="6"><div class="empty-state">No adjusting-entry lines yet.</div></td></tr>';
+	document.querySelector("#adjustmentLines").innerHTML = ordered.length ? ordered.map(line => `<tr class="${line.side === "CREDIT" ? "journal-credit-row" : "journal-debit-row"}"><td>${escapeHtml(line.lineNumber)}</td><td><a class="account-ledger-link" href="ledger.html?id=${encodeURIComponent(line.accountId)}">${escapeHtml(accountName(line.accountId))}</a></td><td>${escapeHtml(line.description || "—")}</td><td class="money">${line.side === "DEBIT" ? money(line.amount) : ""}</td><td class="money">${line.side === "CREDIT" ? money(line.amount) : ""}</td><td>${canEdit ? `<button class="btn btn-secondary btn-sm" data-edit-line="${line.id}" type="button">Edit</button> <button class="btn btn-danger btn-sm" data-delete-line="${line.id}" type="button">Remove</button>` : "—"}</td></tr>`).join("") : '<tr><td colspan="6"><div class="empty-state">No adjusting-entry lines yet.</div></td></tr>';
 	document.querySelector("#debitTotal").textContent = money(journal?.totalDebits);
 	document.querySelector("#creditTotal").textContent = money(journal?.totalCredits);
 	const hasDebit = lines.some(line => line.side === "DEBIT");
@@ -56,7 +57,7 @@ async function loadAttachments() {
 	const list = document.querySelector("#attachmentList");
 	if (!journalId) { list.innerHTML = '<div class="muted">Save the draft before uploading documents.</div>'; return; }
 	const items = await journalApi.getAttachments(journalId);
-	list.innerHTML = items.length ? items.map(file => `<div class="attachment-item"><div><strong>${file.originalFilename}</strong><div class="small muted">${Math.ceil(Number(file.fileSizeBytes || 0) / 1024)} KB</div></div><button class="btn btn-secondary btn-sm" data-download="${file.id}" data-name="${file.originalFilename}" type="button">Download</button></div>`).join("") : '<div class="muted">No supporting documents attached.</div>';
+	list.innerHTML = items.length ? items.map(file => `<div class="attachment-item"><div><strong>${escapeHtml(file.originalFilename)}</strong><div class="small muted">${Math.ceil(Number(file.fileSizeBytes || 0) / 1024)} KB</div></div><button class="btn btn-secondary btn-sm" data-download="${file.id}" data-name="${escapeHtml(file.originalFilename)}" type="button">Download</button></div>`).join("") : '<div class="muted">No supporting documents attached.</div>';
 }
 
 async function refresh() {
