@@ -1,6 +1,6 @@
 import { financialReportApi } from "../financial-report-api.js";
 import { initializeFinancialReportPage } from "../financial-report-page.js";
-import { clearError, money, showError } from "../financial-report-utils.js";
+import { clearError, money, showError, escapeHtml } from "../financial-report-utils.js";
 
 const page = initializeFinancialReportPage();
 const asOf = document.querySelector("#asOfDate");
@@ -21,7 +21,7 @@ async function generate() {
 	]);
 	page.setContentVisible(rows.length > 0, "No trial-balance rows were returned for this date.");
 	if (!rows.length) return;
-	document.querySelector("#reportRows").innerHTML = rows.map(row => `<tr><td>${row.accountNumber ?? "—"}</td><td>${row.accountId != null ? `<a class="account-ledger-link" href="ledger.html?id=${encodeURIComponent(row.accountId)}">${row.accountName ?? "—"}</a>` : (row.accountName ?? "—")}</td><td>${row.category ?? "—"}</td><td>${row.statement ?? "—"}</td><td class="money">${money(row.debitBalance)}</td><td class="money">${money(row.creditBalance)}</td></tr>`).join("");
+	document.querySelector("#reportRows").innerHTML = rows.map(row => `<tr><td>${escapeHtml(row.accountNumber ?? "—")}</td><td>${row.accountId != null ? `<a class="account-ledger-link" href="ledger.html?id=${encodeURIComponent(row.accountId)}">${escapeHtml(row.accountName ?? "—")}</a>` : (row.accountName ?? "—")}</td><td>${escapeHtml(row.category ?? "—")}</td><td>${escapeHtml(row.statement ?? "—")}</td><td class="money">${money(row.debitBalance)}</td><td class="money">${money(row.creditBalance)}</td></tr>`).join("");
 	document.querySelector("#totalDebits").textContent = money(summary.trialDebits);
 	document.querySelector("#totalCredits").textContent = money(summary.trialCredits);
 	document.querySelector("#balanceMessage").textContent = summary.trialBalanced ? `Balanced. Difference: ${money(summary.trialDifference)}.` : `Not balanced. Difference: ${money(summary.trialDifference)}.`;
