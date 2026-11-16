@@ -1,3 +1,192 @@
+.journal-grid {
+	display: grid;
+	gap: 1rem;
+}
+
+.journal-grid.two {
+	grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.journal-grid.four {
+	grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+
+.journal-actions,
+.journal-tabs,
+.journal-attachments {
+	display: flex;
+	gap: 0.75rem;
+	align-items: center;
+	flex-wrap: wrap;
+}
+
+.journal-section {
+	border: 1px solid var(--border, #d8dde3);
+	border-radius: 10px;
+	padding: 1rem;
+	margin-bottom: 1rem;
+}
+
+.journal-section legend {
+	font-weight: 700;
+	padding: 0 0.35rem;
+}
+
+.journal-line-form {
+	display: grid;
+	grid-template-columns: 120px minmax(230px, 2fr) 150px minmax(180px, 2fr) auto;
+	gap: 0.75rem;
+	align-items: end;
+}
+
+.journal-error {
+	color: #b42318;
+	background: #fff1f1;
+	border: 1px solid #f4b8b8;
+	padding: 0.75rem 1rem;
+	border-radius: 8px;
+	margin-bottom: 1rem;
+}
+
+.journal-success {
+	color: #166534;
+	background: #eefbf2;
+	border: 1px solid #b8dfc3;
+	padding: 0.75rem 1rem;
+	border-radius: 8px;
+	margin-bottom: 1rem;
+}
+
+.journal-status {
+	display: inline-flex;
+	border-radius: 999px;
+	padding: 0.2rem 0.65rem;
+	font-size: 0.8rem;
+	font-weight: 700;
+	background: #eef2f5;
+}
+
+.journal-status.PENDING {
+	background: #fff6d8;
+}
+
+.journal-status.APPROVED {
+	background: #e9f8ee;
+	color: #166534;
+}
+
+.journal-status.REJECTED {
+	background: #fff0f0;
+	color: #b42318;
+}
+
+.journal-total-row td {
+	border-top: 2px solid currentColor;
+	font-weight: 700;
+}
+
+.money {
+	font-variant-numeric: tabular-nums;
+	white-space: nowrap;
+}
+
+.attachment-list {
+	display: grid;
+	gap: 0.5rem;
+	margin-top: 0.75rem;
+}
+
+.attachment-item {
+	display: flex;
+	justify-content: space-between;
+	align-items: center;
+	gap: 1rem;
+	border: 1px solid var(--border, #d8dde3);
+	border-radius: 8px;
+	padding: 0.65rem 0.75rem;
+}
+
+.review-card {
+	border-left: 4px solid var(--primary, #4d7894);
+}
+
+.journal-dialog {
+	width: min(520px, calc(100vw - 2rem));
+	border: 0;
+	border-radius: 12px;
+	padding: 1.25rem;
+	box-shadow: 0 24px 70px rgba(0, 0, 0, 0.25);
+}
+
+.journal-dialog::backdrop {
+	background: rgba(0, 0, 0, 0.35);
+}
+
+.calculator-grid {
+	display: grid;
+	grid-template-columns: repeat(4, 64px);
+	gap: 0.5rem;
+}
+
+.calculator-display {
+	width: 100%;
+	text-align: right;
+	font-size: 1.4rem;
+	padding: 0.75rem;
+	margin-bottom: 0.75rem;
+}
+
+@media (max-width: 900px) {
+	.journal-grid.two,
+	.journal-grid.four,
+	.journal-line-form {
+		grid-template-columns: 1fr;
+	}
+}
+
+/* Professor feedback: conventional journal presentation. */
+.journal-credit-row td:nth-child(2),
+.journal-credit-summary {
+  padding-left: 2.25rem;
+}
+.journal-credit-row td:nth-child(2)::before,
+.journal-credit-summary::before {
+  content: "↳ ";
+  color: var(--muted, #68707a);
+}
+.journal-credit-row .account-ledger-link {
+  font-weight: 600;
+}
+.table th:nth-last-child(n),
+.money {
+  font-variant-numeric: tabular-nums;
+}
+.money {
+  text-align: right;
+}
+.journal-entry-link,
+.journal-account-link {
+  color: #0b5ed7;
+  text-decoration: none;
+  font-weight: 650;
+}
+.journal-entry-link:hover,
+.journal-account-link:hover {
+  color: #084298;
+  text-decoration: underline;
+}
+
+/* Keep the currently edited journal line visible while the form is populated. */
+#journalLines tr.journal-line-selected,
+#journalLines tr.journal-line-selected:hover {
+  background: #eaf2ff;
+  box-shadow: inset 4px 0 0 #0b5ed7;
+}
+#journalLines tr.journal-line-selected td {
+  border-bottom-color: #bdd5f8;
+}
+
+/* Sprint 4 ledger/adjustment debit-credit alignment */
 
 #journalLines td:nth-child(4),
 #journalLines td:nth-child(5),
