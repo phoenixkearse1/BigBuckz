@@ -83,8 +83,10 @@ async function adjustments(page) {
 }
 async function report(page, filename) {
   await open(page,filename+'.html');
-  await expect(page.locator('#reportError')).toBeHidden({timeout:30000});
+  // The reports do not auto-generate on page load: click the actual UI control.
+  await page.locator('#generateReport').click();
   await expect(page.locator('#reportContent')).toBeVisible({timeout:30000});
+  await expect(page.locator('#reportError')).toBeHidden({timeout:30000});
 }
 function amount(text) {
   const n=Number(String(text).replace(/[^0-9.-]/g,''));
