@@ -1,0 +1,172 @@
+# Sprint 4 — Registered Read-Only Browser Test Catalog
+
+These 168 checks are **registered but not yet executed against the hosted site**. GitHub Actions browser-run evidence will have matching `TC-S4-RD-###` screenshot folders only after a case passes. Source: the actual Playwright `--list` output from GitHub Actions.
+
+- TC-S4-RD-001 ADMIN DASH [req 93,104] authenticated identity visible
+- TC-S4-RD-002 ADMIN DASH [req 85,96] authenticated role displayed
+- TC-S4-RD-003 ADMIN DASH [req 93,104] dashboard has active navigation
+- TC-S4-RD-004 ADMIN COA [req 94,105,116] account listing heading and table
+- TC-S4-RD-005 ADMIN COA [req 94,105,116] account number is linked
+- TC-S4-RD-006 ADMIN COA [req 94,105,116] account name is linked
+- TC-S4-RD-007 ADMIN COA [req 94,105,116] name and number resolve same account ID
+- TC-S4-RD-008 ADMIN COA [req 92,103] account search field available
+- TC-S4-RD-009 ADMIN COA [req 92,103] category filter available
+- TC-S4-RD-010 ADMIN COA [req 92,103] account filters clear without mutation
+- TC-S4-RD-011 ADMIN LEDGER [req 95,107,118] ledger shows account name and number
+- TC-S4-RD-012 ADMIN LEDGER [req 118] ledger exposes opening balance
+- TC-S4-RD-013 ADMIN LEDGER [req 117] ledger PR column follows Description
+- TC-S4-RD-014 ADMIN LEDGER [req 118] ledger debit and credit columns visible
+- TC-S4-RD-015 ADMIN LEDGER [req 119] ledger from-date filter accepts a date
+- TC-S4-RD-016 ADMIN LEDGER [req 119] ledger to-date filter accepts a date
+- TC-S4-RD-017 ADMIN LEDGER [req 119] ledger account-name search accepts text
+- TC-S4-RD-018 ADMIN LEDGER [req 119] ledger amount filter accepts cents
+- TC-S4-RD-019 ADMIN LEDGER [req 119] ledger clear removes combined criteria
+- TC-S4-RD-020 ADMIN LEDGER [req 94,105] ledger metadata offers account detail link
+- TC-S4-RD-021 ADMIN ADJUSTMENTS [req 88,101] adjustment status tabs exist
+- TC-S4-RD-022 ADMIN ADJUSTMENTS [req 91,102] pending filter activates
+- TC-S4-RD-023 ADMIN ADJUSTMENTS [req 89,101] approved filter activates
+- TC-S4-RD-024 ADMIN ADJUSTMENTS [req 90,101] rejected filter activates
+- TC-S4-RD-025 ADMIN ADJUSTMENTS [req 92,103] account-name filter accepts text
+- TC-S4-RD-026 ADMIN ADJUSTMENTS [req 92,103] amount filter accepts cents
+- TC-S4-RD-027 ADMIN ADJUSTMENTS [req 91,102] date-range inputs exist
+- TC-S4-RD-028 ADMIN ADJUSTMENTS [req 91,102] clear resets all input filters
+- TC-S4-RD-029 ADMIN EVENT [req 93,104] event log page heading
+- TC-S4-RD-030 ADMIN EVENT [req 93,104] event action filter present
+- TC-S4-RD-031 ADMIN EVENT [req 93,104] event date range present
+- TC-S4-RD-032 ADMIN EVENT [req 93,104] event search field present
+- TC-S4-RD-033 MANAGER DASH [req 93,104] authenticated identity visible
+- TC-S4-RD-034 MANAGER DASH [req 85,96] authenticated role displayed
+- TC-S4-RD-035 MANAGER DASH [req 93,104] dashboard has active navigation
+- TC-S4-RD-036 MANAGER COA [req 94,105,116] account listing heading and table
+- TC-S4-RD-037 MANAGER COA [req 94,105,116] account number is linked
+- TC-S4-RD-038 MANAGER COA [req 94,105,116] account name is linked
+- TC-S4-RD-039 MANAGER COA [req 94,105,116] name and number resolve same account ID
+- TC-S4-RD-040 MANAGER COA [req 92,103] account search field available
+- TC-S4-RD-041 MANAGER COA [req 92,103] category filter available
+- TC-S4-RD-042 MANAGER COA [req 92,103] account filters clear without mutation
+- TC-S4-RD-043 MANAGER LEDGER [req 95,107,118] ledger shows account name and number
+- TC-S4-RD-044 MANAGER LEDGER [req 118] ledger exposes opening balance
+- TC-S4-RD-045 MANAGER LEDGER [req 117] ledger PR column follows Description
+- TC-S4-RD-046 MANAGER LEDGER [req 118] ledger debit and credit columns visible
+- TC-S4-RD-047 MANAGER LEDGER [req 119] ledger from-date filter accepts a date
+- TC-S4-RD-048 MANAGER LEDGER [req 119] ledger to-date filter accepts a date
+- TC-S4-RD-049 MANAGER LEDGER [req 119] ledger account-name search accepts text
+- TC-S4-RD-050 MANAGER LEDGER [req 119] ledger amount filter accepts cents
+- TC-S4-RD-051 MANAGER LEDGER [req 119] ledger clear removes combined criteria
+- TC-S4-RD-052 MANAGER LEDGER [req 94,105] ledger metadata offers account detail link
+- TC-S4-RD-053 MANAGER ADJUSTMENTS [req 88,101] adjustment status tabs exist
+- TC-S4-RD-054 MANAGER ADJUSTMENTS [req 91,102] pending filter activates
+- TC-S4-RD-055 MANAGER ADJUSTMENTS [req 89,101] approved filter activates
+- TC-S4-RD-056 MANAGER ADJUSTMENTS [req 90,101] rejected filter activates
+- TC-S4-RD-057 MANAGER ADJUSTMENTS [req 92,103] account-name filter accepts text
+- TC-S4-RD-058 MANAGER ADJUSTMENTS [req 92,103] amount filter accepts cents
+- TC-S4-RD-059 MANAGER ADJUSTMENTS [req 91,102] date-range inputs exist
+- TC-S4-RD-060 MANAGER ADJUSTMENTS [req 91,102] clear resets all input filters
+- TC-S4-RD-061 MANAGER EVENT [req 93,104] event log page heading
+- TC-S4-RD-062 MANAGER EVENT [req 93,104] event action filter present
+- TC-S4-RD-063 MANAGER EVENT [req 93,104] event date range present
+- TC-S4-RD-064 MANAGER EVENT [req 93,104] event search field present
+- TC-S4-RD-065 ACCOUNTANT DASH [req 93,104] authenticated identity visible
+- TC-S4-RD-066 ACCOUNTANT DASH [req 85,96] authenticated role displayed
+- TC-S4-RD-067 ACCOUNTANT DASH [req 93,104] dashboard has active navigation
+- TC-S4-RD-068 ACCOUNTANT COA [req 94,105,116] account listing heading and table
+- TC-S4-RD-069 ACCOUNTANT COA [req 94,105,116] account number is linked
+- TC-S4-RD-070 ACCOUNTANT COA [req 94,105,116] account name is linked
+- TC-S4-RD-071 ACCOUNTANT COA [req 94,105,116] name and number resolve same account ID
+- TC-S4-RD-072 ACCOUNTANT COA [req 92,103] account search field available
+- TC-S4-RD-073 ACCOUNTANT COA [req 92,103] category filter available
+- TC-S4-RD-074 ACCOUNTANT COA [req 92,103] account filters clear without mutation
+- TC-S4-RD-075 ACCOUNTANT LEDGER [req 95,107,118] ledger shows account name and number
+- TC-S4-RD-076 ACCOUNTANT LEDGER [req 118] ledger exposes opening balance
+- TC-S4-RD-077 ACCOUNTANT LEDGER [req 117] ledger PR column follows Description
+- TC-S4-RD-078 ACCOUNTANT LEDGER [req 118] ledger debit and credit columns visible
+- TC-S4-RD-079 ACCOUNTANT LEDGER [req 119] ledger from-date filter accepts a date
+- TC-S4-RD-080 ACCOUNTANT LEDGER [req 119] ledger to-date filter accepts a date
+- TC-S4-RD-081 ACCOUNTANT LEDGER [req 119] ledger account-name search accepts text
+- TC-S4-RD-082 ACCOUNTANT LEDGER [req 119] ledger amount filter accepts cents
+- TC-S4-RD-083 ACCOUNTANT LEDGER [req 119] ledger clear removes combined criteria
+- TC-S4-RD-084 ACCOUNTANT LEDGER [req 94,105] ledger metadata offers account detail link
+- TC-S4-RD-085 ACCOUNTANT ADJUSTMENTS [req 88,101] adjustment status tabs exist
+- TC-S4-RD-086 ACCOUNTANT ADJUSTMENTS [req 91,102] pending filter activates
+- TC-S4-RD-087 ACCOUNTANT ADJUSTMENTS [req 89,101] approved filter activates
+- TC-S4-RD-088 ACCOUNTANT ADJUSTMENTS [req 90,101] rejected filter activates
+- TC-S4-RD-089 ACCOUNTANT ADJUSTMENTS [req 92,103] account-name filter accepts text
+- TC-S4-RD-090 ACCOUNTANT ADJUSTMENTS [req 92,103] amount filter accepts cents
+- TC-S4-RD-091 ACCOUNTANT ADJUSTMENTS [req 91,102] date-range inputs exist
+- TC-S4-RD-092 ACCOUNTANT ADJUSTMENTS [req 91,102] clear resets all input filters
+- TC-S4-RD-093 ACCOUNTANT EVENT [req 93,104] event log page heading
+- TC-S4-RD-094 ACCOUNTANT EVENT [req 93,104] event action filter present
+- TC-S4-RD-095 ACCOUNTANT EVENT [req 93,104] event date range present
+- TC-S4-RD-096 ACCOUNTANT EVENT [req 93,104] event search field present
+- TC-S4-RD-097 MANAGER REPORT [req 85,94] trial-balance opens with correct heading
+- TC-S4-RD-098 MANAGER REPORT [req 85,94] trial-balance has correct date control(s)
+- TC-S4-RD-099 MANAGER REPORT [req 85,94] trial-balance Generate button enabled
+- TC-S4-RD-100 MANAGER REPORT [req 85,94] trial-balance PDF download button enabled
+- TC-S4-RD-101 MANAGER REPORT [req 85,94] trial-balance HTML download button enabled
+- TC-S4-RD-102 MANAGER REPORT [req 85,94] trial-balance Print button available
+- TC-S4-RD-103 MANAGER REPORT [req 85,94] trial-balance email button available without sending
+- TC-S4-RD-104 MANAGER REPORT [req 85,94] trial-balance output has no visible loading error
+- TC-S4-RD-105 MANAGER REPORT [req 85,94] trial-balance report content visible after API load
+- TC-S4-RD-106 MANAGER REPORT [req 85,94] trial-balance financial totals are formatted in cents
+- TC-S4-RD-107 MANAGER REPORT [req 85,94] trial-balance real account number links to ledger
+- TC-S4-RD-108 MANAGER REPORT [req 85,94] trial-balance distinct account name and number links
+- TC-S4-RD-109 MANAGER REPORT [req 85,94] income-statement opens with correct heading
+- TC-S4-RD-110 MANAGER REPORT [req 85,94] income-statement has correct date control(s)
+- TC-S4-RD-111 MANAGER REPORT [req 85,94] income-statement Generate button enabled
+- TC-S4-RD-112 MANAGER REPORT [req 85,94] income-statement PDF download button enabled
+- TC-S4-RD-113 MANAGER REPORT [req 85,94] income-statement HTML download button enabled
+- TC-S4-RD-114 MANAGER REPORT [req 85,94] income-statement Print button available
+- TC-S4-RD-115 MANAGER REPORT [req 85,94] income-statement email button available without sending
+- TC-S4-RD-116 MANAGER REPORT [req 85,94] income-statement output has no visible loading error
+- TC-S4-RD-117 MANAGER REPORT [req 85,94] income-statement report content visible after API load
+- TC-S4-RD-118 MANAGER REPORT [req 85,94] income-statement financial totals are formatted in cents
+- TC-S4-RD-119 MANAGER REPORT [req 85,94] balance-sheet opens with correct heading
+- TC-S4-RD-120 MANAGER REPORT [req 85,94] balance-sheet has correct date control(s)
+- TC-S4-RD-121 MANAGER REPORT [req 85,94] balance-sheet Generate button enabled
+- TC-S4-RD-122 MANAGER REPORT [req 85,94] balance-sheet PDF download button enabled
+- TC-S4-RD-123 MANAGER REPORT [req 85,94] balance-sheet HTML download button enabled
+- TC-S4-RD-124 MANAGER REPORT [req 85,94] balance-sheet Print button available
+- TC-S4-RD-125 MANAGER REPORT [req 85,94] balance-sheet email button available without sending
+- TC-S4-RD-126 MANAGER REPORT [req 85,94] balance-sheet output has no visible loading error
+- TC-S4-RD-127 MANAGER REPORT [req 85,94] balance-sheet report content visible after API load
+- TC-S4-RD-128 MANAGER REPORT [req 85,94] balance-sheet financial totals are formatted in cents
+- TC-S4-RD-129 MANAGER REPORT [req 85,94] balance-sheet real account number links to ledger
+- TC-S4-RD-130 MANAGER REPORT [req 85,94] balance-sheet distinct account name and number links
+- TC-S4-RD-131 MANAGER REPORT [req 85] retained-earnings opens with correct heading
+- TC-S4-RD-132 MANAGER REPORT [req 85] retained-earnings has correct date control(s)
+- TC-S4-RD-133 MANAGER REPORT [req 85] retained-earnings Generate button enabled
+- TC-S4-RD-134 MANAGER REPORT [req 85] retained-earnings PDF download button enabled
+- TC-S4-RD-135 MANAGER REPORT [req 85] retained-earnings HTML download button enabled
+- TC-S4-RD-136 MANAGER REPORT [req 85] retained-earnings Print button available
+- TC-S4-RD-137 MANAGER REPORT [req 85] retained-earnings email button available without sending
+- TC-S4-RD-138 MANAGER REPORT [req 85] retained-earnings output has no visible loading error
+- TC-S4-RD-139 MANAGER REPORT [req 85] retained-earnings report content visible after API load
+- TC-S4-RD-140 MANAGER REPORT [req 85] retained-earnings financial totals are formatted in cents
+- TC-S4-RD-141 MANAGER ACCOUNTING [req 85] trial balance summary debit equals credit
+- TC-S4-RD-142 MANAGER ACCOUNTING [req 85] income statement net equals revenue minus expenses
+- TC-S4-RD-143 MANAGER ACCOUNTING [req 85] balance sheet assets equal liabilities plus equity
+- TC-S4-RD-144 MANAGER ACCOUNTING [req 85] retained earnings bridge includes direct changes
+- TC-S4-RD-145 ADMIN SECURITY [req 85,94] trial-balance visibly rejects non-manager role
+- TC-S4-RD-146 ADMIN SECURITY [req 85,94] trial-balance blocks Generate button
+- TC-S4-RD-147 ADMIN SECURITY [req 85,94] trial-balance blocks emailing financial report
+- TC-S4-RD-148 ADMIN SECURITY [req 85,94] income-statement visibly rejects non-manager role
+- TC-S4-RD-149 ADMIN SECURITY [req 85,94] income-statement blocks Generate button
+- TC-S4-RD-150 ADMIN SECURITY [req 85,94] income-statement blocks emailing financial report
+- TC-S4-RD-151 ADMIN SECURITY [req 85,94] balance-sheet visibly rejects non-manager role
+- TC-S4-RD-152 ADMIN SECURITY [req 85,94] balance-sheet blocks Generate button
+- TC-S4-RD-153 ADMIN SECURITY [req 85,94] balance-sheet blocks emailing financial report
+- TC-S4-RD-154 ADMIN SECURITY [req 85] retained-earnings visibly rejects non-manager role
+- TC-S4-RD-155 ADMIN SECURITY [req 85] retained-earnings blocks Generate button
+- TC-S4-RD-156 ADMIN SECURITY [req 85] retained-earnings blocks emailing financial report
+- TC-S4-RD-157 ACCOUNTANT SECURITY [req 85,94] trial-balance visibly rejects non-manager role
+- TC-S4-RD-158 ACCOUNTANT SECURITY [req 85,94] trial-balance blocks Generate button
+- TC-S4-RD-159 ACCOUNTANT SECURITY [req 85,94] trial-balance blocks emailing financial report
+- TC-S4-RD-160 ACCOUNTANT SECURITY [req 85,94] income-statement visibly rejects non-manager role
+- TC-S4-RD-161 ACCOUNTANT SECURITY [req 85,94] income-statement blocks Generate button
+- TC-S4-RD-162 ACCOUNTANT SECURITY [req 85,94] income-statement blocks emailing financial report
+- TC-S4-RD-163 ACCOUNTANT SECURITY [req 85,94] balance-sheet visibly rejects non-manager role
+- TC-S4-RD-164 ACCOUNTANT SECURITY [req 85,94] balance-sheet blocks Generate button
+- TC-S4-RD-165 ACCOUNTANT SECURITY [req 85,94] balance-sheet blocks emailing financial report
+- TC-S4-RD-166 ACCOUNTANT SECURITY [req 85] retained-earnings visibly rejects non-manager role
+- TC-S4-RD-167 ACCOUNTANT SECURITY [req 85] retained-earnings blocks Generate button
+- TC-S4-RD-168 ACCOUNTANT SECURITY [req 85] retained-earnings blocks emailing financial report
