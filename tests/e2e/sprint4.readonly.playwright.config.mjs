@@ -21,8 +21,8 @@ export default defineConfig({
     actionTimeout: 20_000,
     navigationTimeout: 40_000,
     screenshot: 'only-on-failure',
-    trace: 'retain-on-failure',
-    video: 'retain-on-failure'
+    trace: 'off', // Avoid recording credentials in authentication traces.
+    video: 'off' // Avoid retaining password entry frames.
   },
   projects: [{ name: 'sprint4-chromium', use: { browserName: 'chromium' } }]
 });
