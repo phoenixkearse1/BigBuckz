@@ -81,8 +81,45 @@ jobs:
           npx playwright install --with-deps chromium
       - name: Execute safe browser assertions with screenshot evidence
         run: npx playwright test --config=sprint4.readonly.playwright.config.mjs
-      - name: Upload screenshots, JSON, JUnit and HTML evidence
+      - name: Publish test results to GitHub job summary (no artifact storage required)
         if: always()
+        shell: bash
+        run: |
+          node --input-type=module <<'NODE'
+          import fs from 'node:fs';
+          const report = 'artifacts/sprint4/results.json';
+          const lines = ['## Sprint 4 Browser Evidence — Run #' + process.env.GITHUB_RUN_NUMBER, ''];
+          if (!fs.existsSync(report)) {
+            lines.push('No Playwright JSON report was generated. Check preceding setup and execution steps.');
+          } else {
+            const data = JSON.parse(fs.readFileSync(report, 'utf8'));
+            let passed = 0, failed = 0, skipped = 0;
+            const failedCases = [];
+            const walk = suites => {
+              for (const suite of suites || []) {
+                for (const spec of suite.specs || []) {
+                  for (const t of spec.tests || []) {
+                    const last = t.results?.at(-1);
+                    if (t.status === 'expected' && last?.status === 'passed') passed++;
+                    else if (t.status === 'skipped' || last?.status === 'skipped') skipped++;
+                    else { failed++; failedCases.push(spec.title + ': ' + (last?.error?.message || t.status || 'failure').split('\n')[0].slice(0,220)); }
+                  }
+                }
+                walk(suite.suites);
+              }
+            };
+            walk(data.suites);
+            lines.push('| Passed | Failed | Skipped |','|---:|---:|---:|', '| ' + passed + ' | ' + failed + ' | ' + skipped + ' |', '');
+            if (failedCases.length) {
+              lines.push('### Failed assertions', '');
+              for (const x of failedCases) lines.push('- ' + x);
+            } else lines.push('All reported browser assertions passed.');
+            lines.push('', 'Screenshot files were produced on the runner but are not uploaded while GitHub artifact storage is full.');
+          }
+          fs.appendFileSync(process.env.GITHUB_STEP_SUMMARY, lines.join('\n') + '\n');
+          NODE
+      - name: Upload screenshots, JSON, JUnit and HTML evidence (opt-in after quota clears)
+        if: ${{ always() && vars.BIGBUCKZ_ENABLE_EVIDENCE_UPLOAD == 'true' }}
         uses: actions/upload-artifact@v4
         with:
           name: sprint4-browser-evidence-${{ github.run_number }}
