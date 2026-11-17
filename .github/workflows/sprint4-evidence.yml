@@ -102,7 +102,7 @@ jobs:
                     const last = t.results?.at(-1);
                     if (t.status === 'expected' && last?.status === 'passed') passed++;
                     else if (t.status === 'skipped' || last?.status === 'skipped') skipped++;
-                    else { failed++; failedCases.push(spec.title + ': ' + (last?.error?.message || t.status || 'failure').split('\\n')[0].slice(0,220)); }
+                    else { failed++; failedCases.push(spec.title + ': ' + (last?.error?.message || t.status || 'failure').split('\n')[0].slice(0,220)); }
                   }
                 }
                 walk(suite.suites);
@@ -112,11 +112,11 @@ jobs:
             lines.push('| Passed | Failed | Skipped |','|---:|---:|---:|', '| ' + passed + ' | ' + failed + ' | ' + skipped + ' |', '');
             if (failedCases.length) {
               lines.push('### Failed assertions', '');
-              for (const x of failedCases) lines.push('- ' + x.replace(/\\|/g, '\\\\|'));
+              for (const x of failedCases) lines.push('- ' + x);
             } else lines.push('All reported browser assertions passed.');
             lines.push('', 'Screenshot files were produced on the runner but are not uploaded while GitHub artifact storage is full.');
           }
-          fs.appendFileSync(process.env.GITHUB_STEP_SUMMARY, lines.join('\\n') + '\\n');
+          fs.appendFileSync(process.env.GITHUB_STEP_SUMMARY, lines.join('\n') + '\n');
           NODE
       - name: Upload screenshots, JSON, JUnit and HTML evidence (opt-in after quota clears)
         if: ${{ always() && vars.BIGBUCKZ_ENABLE_EVIDENCE_UPLOAD == 'true' }}
