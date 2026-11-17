@@ -270,3 +270,24 @@
     font-variant-numeric: tabular-nums;
     white-space: nowrap;
 }
+
+/* Journal Detail has an extra PR column between Description and Debit.
+   Keep Debit/Credit and totals directly beneath their respective headings. */
+.journal-detail-table th:nth-child(1), .journal-detail-table td:nth-child(1) { width: 5%; }
+.journal-detail-table th:nth-child(2), .journal-detail-table td:nth-child(2) { width: 35%; }
+.journal-detail-table th:nth-child(3), .journal-detail-table td:nth-child(3) { width: 25%; }
+.journal-detail-table th:nth-child(4), .journal-detail-table td:nth-child(4) {
+    width: 12%;
+    text-align: center;
+}
+.journal-detail-table th:nth-child(5), .journal-detail-table td:nth-child(5),
+.journal-detail-table th:nth-child(6), .journal-detail-table td:nth-child(6) {
+    width: 11.5%;
+    text-align: center;
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+}
+.journal-detail-table .journal-pr-cell {
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+}
