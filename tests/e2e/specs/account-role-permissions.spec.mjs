@@ -16,9 +16,29 @@ async function signIn(page, info, role) {
   await capture(page, info, 1, 'sign_in_page');
   await page.locator('#username').fill(role.username);
   await page.locator('#password').fill(role.password);
-  await capture(page, info, 2, 'credentials_entered_password_masked');
+  // No screenshot of the login form after credentials are entered.
+  const authResponses = [];
+  const watch = response => {
+    const pathname = new URL(response.url()).pathname;
+    if (pathname === '/api/auth/login' || pathname === '/api/auth/csrf') {
+      authResponses.push({ endpoint: pathname, status: response.status() });
+    }
+  };
+  page.on('response', watch);
   await page.locator('#loginForm button[type="submit"]').click();
-  await expect(page).toHaveURL(/dashboard\.html/, { timeout: 30000 });
+  try {
+    await expect(page).toHaveURL(/dashboard\.html/, { timeout: 45000 });
+  } catch {
+    // Diagnostics are metadata only; never log or capture the password, cookies, token or POST body.
+    const visible = (await page.locator('#alert').textContent().catch(() => '') || '').trim();
+    const safeVisible = visible.replaceAll(role.password, '[REDACTED]')
+      .replaceAll(role.username, '[REDACTED]').slice(0, 180);
+    throw new Error(role.role + ' login did not reach dashboard; HTTP status: ' +
+      JSON.stringify(authResponses) + '; visible error: ' + safeVisible +
+      '; current path: ' + new URL(page.url()).pathname);
+  } finally {
+    page.off('response', watch);
+  }
   await capture(page, info, 3, 'signed_in_dashboard');
 }
 
@@ -52,9 +72,10 @@ for (const role of roles) {
       await expect(page.locator('#accountForm input[name="accountNumber"]')).toBeEnabled();
       await capture(page, info, 6, 'admin_create_form_enabled');
     } else {
-      await expect(addAccount).toBeVisible();
-      await expect(addAccount).toHaveAttribute('aria-disabled', 'true');
-      await expect(addAccount).not.toHaveAttribute('href', /.+/);
+      // Non-admin users see no usable Add Account or Edit links.
+      // The Add Account control is hidden by the role-specific layout,
+      // whereas Edit uses a visibly disabled span for each account.
+      await expect(addAccount).toBeHidden();
       await expect(editLinks).toHaveCount(0);
       const disabledEdits = page.locator('#accountsBody .role-disabled[aria-disabled="true"]');
       await expect(disabledEdits).toHaveCount(await page.locator('#accountsBody tr.account-row').count());

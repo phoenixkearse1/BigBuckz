@@ -69,12 +69,12 @@ test('TC-COA-004 Account number must match selected category', async ({ page }, 
   await page.goto('/pages/account-form.html');
   await screenshot(page, info, 1, 'account_form_opened');
   await page.locator('#categoryId').selectOption({ label: 'Asset' });
-  await expect(page.locator('#accountNumberHint')).toContainText('start with 1');
+  await expect(page.locator('#accountNumberHint')).toContainText('1000000000–1999999999');
   await page.locator('#accountNumber').fill('2500000000');
   await screenshot(page, info, 2, 'asset_with_liability_prefix');
   // Do not submit a valid-looking account to the real backend.
   // Verify visible category guidance, and separately test the backend prefix rule in Maven.
-  await expect(page.locator('#accountNumberHint')).toContainText('start with 1');
+  await expect(page.locator('#accountNumberHint')).toContainText('1000000000–1999999999');
   await screenshot(page, info, 3, 'category_guidance_visible');
 });
 
@@ -85,7 +85,9 @@ test('TC-COA-005 Account details and ledger navigation', async ({ page }, info) 
   const cashRow = page.locator('#accountsBody tr.account-row').filter({ has: page.locator('a.account-ledger-link', { hasText: 'Cash' }) }).first();
   await expect(cashRow).toBeVisible();
   await screenshot(page, info, 2, 'cash_row_identified');
-  await cashRow.locator('a.account-ledger-link').click();
+  // Account number and name are both links after Sprint 4.
+  // Choose the Cash NAME explicitly; verify it goes to the same account ledger.
+  await cashRow.locator('a.account-ledger-link', { hasText: 'Cash' }).click();
   await expect(page).toHaveURL(/ledger\.html\?id=/);
   await screenshot(page, info, 3, 'selected_account_ledger');
 });

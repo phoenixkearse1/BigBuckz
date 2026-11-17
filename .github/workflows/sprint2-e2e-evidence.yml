@@ -15,11 +15,13 @@ on:
       - 'tests/e2e/**'
       - '.github/workflows/sprint2-e2e-evidence.yml'
 concurrency:
-  group: sprint2-evidence-live-account
-  cancel-in-progress: false
+  # PR read-only checks should not queue behind abandoned prior test commits.
+  # Keep manually authorized live account mutations in a separate serialized group.
+  group: ${{ github.event_name == 'pull_request' && format('sprint2-pr-{0}', github.event.pull_request.number) || 'sprint2-manual-live-account' }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 jobs:
   browser-evidence:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 20
     defaults:
       run:
@@ -47,8 +49,9 @@ jobs:
       - name: Run controlled account lifecycle (explicit opt-in only)
         if: github.event_name == 'workflow_dispatch' && github.event.inputs.run_live_lifecycle == 'YES'
         run: npx playwright test --grep 'TC-COA-006'
-      - name: Upload evidence and report
-        if: always()
+      - name: Upload evidence and report (manual runs only)
+        # PR checks must not fail solely because historical artifact storage is full.
+        if: ${{ always() && github.event_name == 'workflow_dispatch' }}
         uses: actions/upload-artifact@v4
         with:
           name: sprint2-browser-evidence

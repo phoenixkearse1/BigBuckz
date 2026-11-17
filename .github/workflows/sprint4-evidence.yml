@@ -1,0 +1,91 @@
+name: Sprint 4 Browser Evidence (Read Only)
+
+on:
+  pull_request:
+    paths:
+      - 'tests/e2e/sprint4/**'
+      - 'tests/e2e/sprint4.readonly.playwright.config.mjs'
+      - '.github/workflows/sprint4-evidence.yml'
+  workflow_dispatch:
+    inputs:
+      confirm_readonly:
+        description: 'Type YES to run 100+ READ-ONLY checks against configured application. No financial writes.'
+        required: true
+        default: 'NO'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: sprint4-browser-evidence-readonly
+  cancel-in-progress: false
+
+jobs:
+  catalog:
+    runs-on: ubuntu-24.04
+    defaults:
+      run:
+        working-directory: tests/e2e
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - name: Install test runner
+        run: npm install --no-audit --no-fund
+      - name: Check test and config syntax
+        run: |
+          node --check sprint4/readonly.spec.mjs
+          node --check sprint4.readonly.playwright.config.mjs
+      - name: List independent Sprint 4 browser checks
+        run: |
+          npx playwright test --config=sprint4.readonly.playwright.config.mjs --list | tee sprint4-catalog.txt
+          node --input-type=module -e "import fs from 'node:fs';const s=fs.readFileSync('sprint4-catalog.txt','utf8');const n=Number(s.match(/Total: ([0-9]+) tests? in/)?.[1]||0);console.log('Registered read-only assertions:',n);if(n<100)process.exit(1)"
+  screenshots:
+    if: ${{ github.event_name == 'workflow_dispatch' && inputs.confirm_readonly == 'YES' }}
+    needs: catalog
+    runs-on: ubuntu-24.04
+    timeout-minutes: 180
+    defaults:
+      run:
+        working-directory: tests/e2e
+    env:
+      BIGBUCKZ_SPRINT4_READONLY_CONFIRM: 'YES'
+      BIGBUCKZ_SPRINT4_FRONTEND_URL: ${{ vars.BIGBUCKZ_SPRINT4_FRONTEND_URL }}
+      BIGBUCKZ_SPRINT4_API_URL: ${{ vars.BIGBUCKZ_SPRINT4_API_URL }}
+      BIGBUCKZ_SPRINT4_ADMIN_USERNAME: ${{ secrets.BIGBUCKZ_SPRINT4_ADMIN_USERNAME }}
+      BIGBUCKZ_SPRINT4_ADMIN_PASSWORD: ${{ secrets.BIGBUCKZ_SPRINT4_ADMIN_PASSWORD }}
+      BIGBUCKZ_SPRINT4_MANAGER_USERNAME: ${{ secrets.BIGBUCKZ_SPRINT4_MANAGER_USERNAME }}
+      BIGBUCKZ_SPRINT4_MANAGER_PASSWORD: ${{ secrets.BIGBUCKZ_SPRINT4_MANAGER_PASSWORD }}
+      BIGBUCKZ_SPRINT4_ACCOUNTANT_USERNAME: ${{ secrets.BIGBUCKZ_SPRINT4_ACCOUNTANT_USERNAME }}
+      BIGBUCKZ_SPRINT4_ACCOUNTANT_PASSWORD: ${{ secrets.BIGBUCKZ_SPRINT4_ACCOUNTANT_PASSWORD }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - name: Assert required variables are configured, without printing them
+        shell: bash
+        run: |
+          test -n "$BIGBUCKZ_SPRINT4_FRONTEND_URL"
+          test -n "$BIGBUCKZ_SPRINT4_API_URL"
+          test -n "$BIGBUCKZ_SPRINT4_ADMIN_USERNAME"
+          test -n "$BIGBUCKZ_SPRINT4_ADMIN_PASSWORD"
+          test -n "$BIGBUCKZ_SPRINT4_MANAGER_USERNAME"
+          test -n "$BIGBUCKZ_SPRINT4_MANAGER_PASSWORD"
+          test -n "$BIGBUCKZ_SPRINT4_ACCOUNTANT_USERNAME"
+          test -n "$BIGBUCKZ_SPRINT4_ACCOUNTANT_PASSWORD"
+      - name: Install Chromium runner
+        run: |
+          npm install --no-audit --no-fund
+          npx playwright install --with-deps chromium
+      - name: Execute safe browser assertions with screenshot evidence
+        run: npx playwright test --config=sprint4.readonly.playwright.config.mjs
+      - name: Upload screenshots, JSON, JUnit and HTML evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: sprint4-browser-evidence-${{ github.run_number }}
+          path: tests/e2e/artifacts/sprint4/
+          retention-days: 30
+          if-no-files-found: warn

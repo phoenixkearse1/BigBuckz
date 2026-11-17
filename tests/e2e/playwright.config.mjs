@@ -17,8 +17,8 @@ export default defineConfig({
     baseURL,
     viewport: { width: 1440, height: 900 },
     screenshot: 'off',
-    trace: 'retain-on-failure',
-    video: 'retain-on-failure'
+    trace: 'off', // Do not retain authentication input events.
+    video: 'off' // Do not record sign-in credentials.
   },
   projects: [{ name: 'chromium', use: { browserName: 'chromium' } }]
 });
