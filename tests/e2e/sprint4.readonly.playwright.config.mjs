@@ -20,7 +20,7 @@ export default defineConfig({
     viewport: { width: 1440, height: 900 },
     actionTimeout: 20_000,
     navigationTimeout: 40_000,
-    screenshot: 'only-on-failure',
+    screenshot: 'off', // Custom screenshot capture excludes login failures and passwords.
     trace: 'off', // Avoid recording credentials in authentication traces.
     video: 'off' // Avoid retaining password entry frames.
   },
