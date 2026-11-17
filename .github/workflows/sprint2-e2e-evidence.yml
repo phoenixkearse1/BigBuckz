@@ -15,8 +15,10 @@ on:
       - 'tests/e2e/**'
       - '.github/workflows/sprint2-e2e-evidence.yml'
 concurrency:
-  group: sprint2-evidence-live-account
-  cancel-in-progress: false
+  # PR read-only checks should not queue behind abandoned prior test commits.
+  # Keep manually authorized live account mutations in a separate serialized group.
+  group: ${{ github.event_name == 'pull_request' && format('sprint2-pr-{0}', github.event.pull_request.number) || 'sprint2-manual-live-account' }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 jobs:
   browser-evidence:
     runs-on: ubuntu-24.04
