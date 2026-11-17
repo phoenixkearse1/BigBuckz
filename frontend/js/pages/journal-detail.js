@@ -18,6 +18,13 @@ function err(error) { errorBox.textContent = error?.message || "Unable to comple
 function ok(message) { successBox.textContent = message; successBox.classList.remove("hidden"); errorBox.classList.add("hidden"); }
 function accountName(accountId) { const account = accounts.find(item => Number(item.accountId) === Number(accountId)); return account ? `${account.accountNumber} — ${account.accountName}` : `Account ID ${accountId}`; }
 
+function postingReference(line, approved) {
+    if (!approved) return "—";
+    const account = accounts.find(item => Number(item.accountId) === Number(line.accountId));
+    const accountNumber = account?.accountNumber ?? line.accountId;
+    return `<a class="account-ledger-link" href="ledger.html?id=${encodeURIComponent(line.accountId)}" title="Open posted account ledger">${escapeHtml(accountNumber)}</a>`;
+}
+
 function render() {
 	const journal = detail.journal;
 	const adjusting = detail.entryKind === "ADJUSTING";
@@ -31,7 +38,7 @@ function render() {
 	document.querySelector("#detailDescription").textContent = journal.description || "—";
 	document.querySelector("#rejectionBox").classList.toggle("hidden", !journal.rejectionComment);
 	document.querySelector("#rejectionReason").textContent = journal.rejectionComment || "";
-	document.querySelector("#detailLines").innerHTML = lines.length ? lines.map(line => `<tr class="${line.side === "CREDIT" ? "journal-credit-row" : "journal-debit-row"}"><td>${escapeHtml(line.lineNumber)}</td><td><a class="account-ledger-link" href="ledger.html?id=${encodeURIComponent(line.accountId)}">${escapeHtml(accountName(line.accountId))}</a></td><td>${escapeHtml(line.description || "—")}</td><td class="money">${line.side === "DEBIT" ? money(line.amount) : ""}</td><td class="money">${line.side === "CREDIT" ? money(line.amount) : ""}</td></tr>`).join("") : '<tr><td colspan="5"><div class="empty-state">No journal lines.</div></td></tr>';
+	document.querySelector("#detailLines").innerHTML = lines.length ? lines.map(line => `<tr class="${line.side === "CREDIT" ? "journal-credit-row" : "journal-debit-row"}"><td>${escapeHtml(line.lineNumber)}</td><td><a class="account-ledger-link" href="ledger.html?id=${encodeURIComponent(line.accountId)}">${escapeHtml(accountName(line.accountId))}</a></td><td>${escapeHtml(line.description || "—")}</td><td class="journal-pr-cell">${postingReference(line, journal.status === "APPROVED")}</td><td class="money">${line.side === "DEBIT" ? money(line.amount) : ""}</td><td class="money">${line.side === "CREDIT" ? money(line.amount) : ""}</td></tr>`).join("") : '<tr><td colspan="6"><div class="empty-state">No journal lines.</div></td></tr>';
 	document.querySelector("#detailDebits").textContent = money(journal.totalDebits);
 	document.querySelector("#detailCredits").textContent = money(journal.totalCredits);
 	const editable = own && ["DRAFT", "REJECTED"].includes(journal.status);

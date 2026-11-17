@@ -19,9 +19,8 @@ function render() {
 	$("reportBody").innerHTML = displayed.length ? displayed.map(r => `<tr>
 		<td>${escapeHtml(r.transactionDate)}</td><td><a class="account-ledger-link" href="ledger.html?id=${encodeURIComponent(r.accountId)}">${escapeHtml(r.accountNumber)}</a></td>
 		<td><a href="ledger.html?id=${encodeURIComponent(r.accountId)}">${escapeHtml(r.accountName)}</a></td>
-		<td>${escapeHtml(r.description)}</td><td class="report-number">${money(r.debit)}</td>
-		<td class="report-number">${money(r.credit)}</td><td class="report-number">${money(r.balance)}</td>
-		<td><a href="journal-detail.html?id=${encodeURIComponent(r.journalId)}">#${escapeHtml(r.journalId)}</a></td>
+		<td>${escapeHtml(r.description)}</td><td><a href="journal-detail.html?id=${encodeURIComponent(r.journalId)}">#${escapeHtml(r.journalId)}</a></td>
+		<td class="report-number">${money(r.debit)}</td><td class="report-number">${money(r.credit)}</td><td class="report-number">${money(r.balance)}</td>
 		<td>${escapeHtml(dateTime(r.postedAt))}</td>
 	</tr>`).join("") : '<tr><td colspan="9">No ledger postings match these filters.</td></tr>';
 	const d = displayed.reduce((sum, r) => sum + Number(r.debit || 0), 0);
