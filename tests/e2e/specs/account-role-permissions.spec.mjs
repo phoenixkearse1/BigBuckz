@@ -52,9 +52,10 @@ for (const role of roles) {
       await expect(page.locator('#accountForm input[name="accountNumber"]')).toBeEnabled();
       await capture(page, info, 6, 'admin_create_form_enabled');
     } else {
-      await expect(addAccount).toBeVisible();
-      await expect(addAccount).toHaveAttribute('aria-disabled', 'true');
-      await expect(addAccount).not.toHaveAttribute('href', /.+/);
+      // Non-admin users see no usable Add Account or Edit links.
+      // The Add Account control is hidden by the role-specific layout,
+      // whereas Edit uses a visibly disabled span for each account.
+      await expect(addAccount).toBeHidden();
       await expect(editLinks).toHaveCount(0);
       const disabledEdits = page.locator('#accountsBody .role-disabled[aria-disabled="true"]');
       await expect(disabledEdits).toHaveCount(await page.locator('#accountsBody tr.account-row').count());
