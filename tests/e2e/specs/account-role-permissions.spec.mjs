@@ -16,7 +16,7 @@ async function signIn(page, info, role) {
   await capture(page, info, 1, 'sign_in_page');
   await page.locator('#username').fill(role.username);
   await page.locator('#password').fill(role.password);
-  await capture(page, info, 2, 'credentials_entered_password_masked');
+  // No screenshot of the login form after credentials are entered.
   await page.locator('#loginForm button[type="submit"]').click();
   await expect(page).toHaveURL(/dashboard\.html/, { timeout: 30000 });
   await capture(page, info, 3, 'signed_in_dashboard');
