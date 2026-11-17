@@ -47,8 +47,9 @@ jobs:
       - name: Run controlled account lifecycle (explicit opt-in only)
         if: github.event_name == 'workflow_dispatch' && github.event.inputs.run_live_lifecycle == 'YES'
         run: npx playwright test --grep 'TC-COA-006'
-      - name: Upload evidence and report
-        if: always()
+      - name: Upload evidence and report (manual runs only)
+        # PR checks must not fail solely because historical artifact storage is full.
+        if: ${{ always() && github.event_name == 'workflow_dispatch' }}
         uses: actions/upload-artifact@v4
         with:
           name: sprint2-browser-evidence
