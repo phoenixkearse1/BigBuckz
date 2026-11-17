@@ -185,3 +185,18 @@
 #journalLines tr.journal-line-selected td {
   border-bottom-color: #bdd5f8;
 }
+
+/* Sprint 4 ledger/adjustment debit-credit alignment */
+
+#journalLines td:nth-child(4),
+#journalLines td:nth-child(5),
+#adjustmentLines td:nth-child(4),
+#adjustmentLines td:nth-child(5),
+#detailLines td:nth-child(4),
+#detailLines td:nth-child(5),
+#ledgerBody td:nth-child(3),
+#ledgerBody td:nth-child(4) {
+	text-align: right;
+	font-variant-numeric: tabular-nums;
+	white-space: nowrap;
+}

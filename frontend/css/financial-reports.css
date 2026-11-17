@@ -1,0 +1,119 @@
+.financial-report-controls {
+	display: grid;
+	grid-template-columns: repeat(2, minmax(180px, 1fr));
+	gap: 1rem;
+	align-items: end;
+}
+
+.financial-report-actions,
+.report-card-actions {
+	display: flex;
+	gap: 0.75rem;
+	flex-wrap: wrap;
+	margin-top: 1rem;
+}
+
+.report-card-grid,
+.financial-summary-grid {
+	display: grid;
+	grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+	gap: 1rem;
+}
+
+.report-card-grid .card,
+.financial-summary-item {
+	padding: 1.1rem;
+}
+
+.financial-summary-item {
+	border: 1px solid var(--border);
+	border-radius: 8px;
+	background: #fbfcfd;
+}
+
+.financial-summary-item strong {
+	display: block;
+	font-size: 1.15rem;
+	margin-top: 0.25rem;
+}
+
+.financial-report-note {
+	padding: 0.8rem 1rem;
+	border: 1px solid var(--border);
+	border-radius: 8px;
+	background: #f7f8f9;
+}
+
+.financial-report-table .money {
+	text-align: right;
+	font-variant-numeric: tabular-nums;
+	white-space: nowrap;
+}
+
+@media (max-width: 700px) {
+	.financial-report-controls { grid-template-columns: 1fr; }
+}
+
+@media print {
+	.sidebar,
+	.topbar,
+	.page-heading .actions,
+	.financial-report-controls,
+	.financial-report-actions { display: none !important; }
+	.main-shell,
+	.content { margin: 0 !important; padding: 0 !important; width: 100% !important; }
+	.card { box-shadow: none !important; border: 1px solid #bbb !important; }
+}
+
+
+/* Sprint 4 UI cleanup */
+.report-card-grid {
+	align-items: stretch;
+	row-gap: 1.5rem;
+}
+
+.report-card-grid .card {
+	display: flex;
+	flex-direction: column;
+	min-height: 220px;
+}
+
+.report-card-grid .card p {
+	flex: 1;
+}
+
+.report-card-grid .card .btn {
+	align-self: flex-start;
+	margin-top: auto;
+}
+
+#financialReports {
+	margin-bottom: 2rem;
+}
+
+.financial-report-table th.money,
+.financial-report-table td.money {
+	text-align: right;
+}
+
+#journalLines td:nth-child(4),
+#journalLines td:nth-child(5),
+#adjustmentLines td:nth-child(4),
+#adjustmentLines td:nth-child(5),
+#detailLines td:nth-child(4),
+#detailLines td:nth-child(5) {
+	text-align: right;
+	font-variant-numeric: tabular-nums;
+	white-space: nowrap;
+}
+
+@media print {
+	.financial-report-error,
+	.financial-report-success,
+	.journal-error,
+	.journal-success,
+	[role="alert"],
+	[role="status"] {
+		display: none !important;
+	}
+}

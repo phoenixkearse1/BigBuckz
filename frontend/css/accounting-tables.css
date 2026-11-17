@@ -1,0 +1,81 @@
+.accounting-journal-table {
+	table-layout: fixed;
+	width: 100%;
+}
+
+.accounting-journal-table th:nth-child(1),
+.accounting-journal-table td:nth-child(1) {
+	width: 5%;
+}
+
+.accounting-journal-table th:nth-child(2),
+.accounting-journal-table td:nth-child(2) {
+	width: 40%;
+}
+
+.accounting-journal-table th:nth-child(3),
+.accounting-journal-table td:nth-child(3) {
+	width: 25%;
+}
+
+.accounting-journal-table th:nth-child(4),
+.accounting-journal-table th:nth-child(5) {
+	text-align: center;
+}
+
+.accounting-journal-table tbody td:nth-child(4),
+.accounting-journal-table tbody td:nth-child(5) {
+	text-align: center;
+	font-variant-numeric: tabular-nums;
+	white-space: nowrap;
+}
+
+.accounting-journal-table tfoot td:nth-child(4),
+.accounting-journal-table tfoot td:nth-child(5) {
+	text-align: center;
+	font-variant-numeric: tabular-nums;
+	white-space: nowrap;
+}
+
+.accounting-ledger-table {
+	table-layout: fixed;
+	width: 100%;
+}
+
+.accounting-ledger-table th:nth-child(1),
+.accounting-ledger-table td:nth-child(1) {
+	width: 14%;
+}
+
+.accounting-ledger-table th:nth-child(2),
+.accounting-ledger-table td:nth-child(2) {
+	width: 30%;
+}
+
+.accounting-ledger-table th:nth-child(3),
+.accounting-ledger-table td:nth-child(3),
+.accounting-ledger-table th:nth-child(4),
+.accounting-ledger-table td:nth-child(4),
+.accounting-ledger-table th:nth-child(5),
+.accounting-ledger-table td:nth-child(5) {
+	width: 14%;
+	text-align: right;
+	font-variant-numeric: tabular-nums;
+	white-space: nowrap;
+}
+
+.accounting-ledger-table th:nth-child(6),
+.accounting-ledger-table td:nth-child(6) {
+	width: 14%;
+}
+
+.accounting-ledger-report-table th:nth-child(5),
+.accounting-ledger-report-table td:nth-child(5),
+.accounting-ledger-report-table th:nth-child(6),
+.accounting-ledger-report-table td:nth-child(6),
+.accounting-ledger-report-table th:nth-child(7),
+.accounting-ledger-report-table td:nth-child(7) {
+	text-align: right;
+	font-variant-numeric: tabular-nums;
+	white-space: nowrap;
+}
