@@ -291,3 +291,15 @@
     font-variant-numeric: tabular-nums;
     white-space: nowrap;
 }
+
+/* ID-based legacy alignment must not override the Sprint 4 journal table layout. */
+.accounting-journal-table #journalLines td:nth-child(4),
+.accounting-journal-table #journalLines td:nth-child(5),
+.accounting-journal-table #adjustmentLines td:nth-child(4),
+.accounting-journal-table #adjustmentLines td:nth-child(5),
+.journal-detail-table #detailLines td:nth-child(4),
+.journal-detail-table #detailLines td:nth-child(5),
+.journal-detail-table #detailLines td:nth-child(6),
+.accounting-ledger-table #ledgerBody td:nth-child(3) {
+    text-align: center;
+}
