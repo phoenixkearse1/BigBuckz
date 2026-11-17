@@ -5,6 +5,17 @@ export function escapeHtml(value) {
     })[char]);
 }
 
+/** Sprint 4: every real account reference in a report links to its ledger.
+ * A report-only summary row (no accountId) is plain text, never a dead link.
+ * Always escape display values before constructing HTML.
+ */
+export function accountLedgerLink(accountId, displayValue) {
+    const label = escapeHtml(displayValue ?? "—");
+    const id = String(accountId ?? "");
+    if (!/^[1-9][0-9]*$/.test(id)) return label;
+    return `<a class="account-ledger-link" href="ledger.html?id=${encodeURIComponent(id)}">${label}</a>`;
+}
+
 export function money(value) {
 	return Number(value ?? 0).toLocaleString("en-US", { style: "currency", currency: "USD", minimumFractionDigits: 2, maximumFractionDigits: 2 });
 }
