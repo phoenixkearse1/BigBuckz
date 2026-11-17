@@ -60,7 +60,8 @@ public class SecurityConfig {
                         PathPatternRequestMatcher.pathPattern("/api/accounts"),
                         PathPatternRequestMatcher.pathPattern("/api/accounts/**"),
                         PathPatternRequestMatcher.pathPattern("/api/journals"),
-                        PathPatternRequestMatcher.pathPattern("/api/journals/**")
+                        PathPatternRequestMatcher.pathPattern("/api/journals/**"),
+                        PathPatternRequestMatcher.pathPattern("/api/reports/financial/*/email")
                     )
                 ))
             )
@@ -94,6 +95,8 @@ public class SecurityConfig {
                 ).permitAll()
 
                 // Sprint 4 financial report calculations are a Manager-only feature (requirement 85).
+                .requestMatchers(HttpMethod.POST, "/api/reports/financial/*/email")
+                    .hasRole("MANAGER")
                 .requestMatchers(HttpMethod.GET, "/api/reports/financial/**")
                     .hasRole("MANAGER")
                 .requestMatchers(HttpMethod.PUT, "/api/journals/*/approve", "/api/journals/*/reject")

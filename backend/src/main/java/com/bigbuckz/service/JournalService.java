@@ -213,7 +213,12 @@ public class JournalService {
     }
 
     private JournalDetailResponse detail(long id) {
-        return new JournalDetailResponse(required(id), lines.findByJournal(id));
+        JournalResponse journal = required(id);
+        String entryKind = journals.findEntryKind(id);
+        if (entryKind == null) throw failure(HttpStatus.NOT_FOUND, "NOT_FOUND");
+        if (!Set.of("STANDARD", "ADJUSTING").contains(entryKind))
+            throw failure(HttpStatus.SERVICE_UNAVAILABLE, "UNAVAILABLE");
+        return new JournalDetailResponse(journal, lines.findByJournal(id), entryKind);
     }
 
     private JournalResponse required(long id) {
