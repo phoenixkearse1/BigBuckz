@@ -57,9 +57,25 @@ async function evidence(page, info) {
 function register(role, area, req, label, fn) {
   const id = 'TC-S4-RD-' + String(++serial).padStart(3,'0');
   test(id + ' ' + role + ' ' + area + ' [req ' + req + '] ' + label, async ({page},info) => {
+    // Never capture a login failure: the password field may still be populated.
     await login(page,role);
-    await fn(page);
-    await evidence(page,info);
+    try {
+      await fn(page);
+      await evidence(page,info);
+    } catch (failure) {
+      const folder = path.resolve('artifacts/sprint4/evidence',id);
+      fs.mkdirSync(folder,{recursive:true});
+      const name = '99_assertion_failed.png';
+      try {
+        const screenshot=await page.screenshot({path:path.join(folder,name),fullPage:true,animations:'disabled'});
+        await info.attach(name,{body:screenshot,contentType:'image/png'});
+      } catch { /* Preserve the original test assertion on screenshot capture failure. */ }
+      fs.writeFileSync(path.join(folder,'assertion.json'),JSON.stringify({
+        testId:id, title:info.title, result:'FAIL', pagePath:new URL(page.url()).pathname,
+        timestamp:new Date().toISOString()
+      },null,2));
+      throw failure;
+    }
   });
 }
 async function firstAccount(page) {
