@@ -14,7 +14,7 @@ function filters() {
 function render() {
 	body.innerHTML = rows.length ? rows.map(e => {
 		const p = e.posting;
-		return `<tr><td>${p.transactionDate || "—"}</td><td>${p.description || ""}</td><td>${Number(p.debit || 0) ? money(p.debit) : ""}</td><td>${Number(p.credit || 0) ? money(p.credit) : ""}</td><td>${money(e.balance)}</td><td><a href="journal-detail.html?id=${p.postReference}">${p.postReference}</a></td></tr>`;
+		return `<tr><td>${p.transactionDate || "—"}</td><td>${p.description || ""}</td><td><a href="journal-detail.html?id=${p.postReference}">${p.postReference}</a></td><td>${Number(p.debit || 0) ? money(p.debit) : ""}</td><td>${Number(p.credit || 0) ? money(p.credit) : ""}</td><td>${money(e.balance)}</td></tr>`;
 	}).join("") : '<tr><td colspan="6"><div class="empty-state">No ledger entries match these filters.</div></td></tr>';
 }
 async function load(reset = true) {
