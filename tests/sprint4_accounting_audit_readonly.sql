@@ -82,10 +82,10 @@ WHERE error_code LIKE 'S4%'
 GROUP BY error_code ORDER BY error_code;
 
 -- ACCT-010: all approved ADJUSTING entries in register, for traceability.
-SELECT journal_id,entry_kind,status,entry_date,created_by_user_id,
-       reviewed_by_user_id,posted_at
-FROM public.v_bb_s4_adjusting_journals
-WHERE status='APPROVED'
-ORDER BY journal_id DESC LIMIT 30;
+SELECT j.id AS journal_id,j.entry_kind,j.status,j.entry_date,
+       j.created_by_user_id,j.reviewed_by_user_id
+FROM public.journal_entries j
+WHERE j.entry_kind='ADJUSTING' AND j.status='APPROVED'
+ORDER BY j.id DESC LIMIT 30;
 
 ROLLBACK;
