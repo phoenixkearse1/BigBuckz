@@ -1,6 +1,6 @@
 import { financialReportApi } from "../financial-report-api.js";
 import { initializeFinancialReportPage } from "../financial-report-page.js";
-import { clearError, money, showError, escapeHtml } from "../financial-report-utils.js";
+import { clearError, money, showError, escapeHtml, accountLedgerLink } from "../financial-report-utils.js";
 
 const page = initializeFinancialReportPage();
 const from = document.querySelector("#fromDate");
@@ -18,7 +18,7 @@ async function generate() {
 	const [rows, summary] = await Promise.all([financialReportApi.getIncomeStatement(selected.from, selected.to), financialReportApi.getSummary(selected.from, selected.to)]);
 	page.setContentVisible(rows.length > 0, "No income-statement activity was returned for this period.");
 	if (!rows.length) return;
-	document.querySelector("#reportRows").innerHTML = rows.map(row => `<tr><td>${escapeHtml(row.accountNumber ?? "—")}</td><td>${row.accountId != null ? `<a class="account-ledger-link" href="ledger.html?id=${encodeURIComponent(row.accountId)}">${escapeHtml(row.accountName ?? "—")}</a>` : (row.accountName ?? "—")}</td><td>${escapeHtml(row.category ?? "—")}</td><td class="money">${money(row.periodAmount)}</td></tr>`).join("");
+	document.querySelector("#reportRows").innerHTML = rows.map(row => `<tr><td>${accountLedgerLink(row.accountId, row.accountNumber)}</td><td>${accountLedgerLink(row.accountId, row.accountName)}</td><td>${escapeHtml(row.category ?? "—")}</td><td class="money">${money(row.periodAmount)}</td></tr>`).join("");
 	document.querySelector("#summaryRevenue").textContent = money(summary.revenue);
 	document.querySelector("#summaryExpenses").textContent = money(summary.expenses);
 	document.querySelector("#summaryNetIncome").textContent = money(summary.netIncome);
