@@ -109,7 +109,11 @@ function amount(text) {
   if(!Number.isFinite(n))throw new Error('Non-finite displayed money: '+text);
   return n;
 }
-async function checkMoney(locator) { expect(await locator.textContent()).toMatch(/-?\$[\d,]+\.\d{2}/); }
+async function checkMoney(locator) {
+  // The page renders an initial placeholder while the async ledger API loads.
+  // Wait for the actual formatted amount instead of reading the placeholder.
+  await expect(locator).toHaveText(/-?\$[\d,]+\.\d{2}/, { timeout: 30000 });
+}
 
 // Cross-role, real read-only UI checks. Different assertions per test.
 for (const role of roles) {
