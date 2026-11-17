@@ -41,12 +41,6 @@ jobs:
         run: |
           npx playwright test --config=sprint4.readonly.playwright.config.mjs --list | tee sprint4-catalog.txt
           node --input-type=module -e "import fs from 'node:fs';const s=fs.readFileSync('sprint4-catalog.txt','utf8');const n=Number(s.match(/Total: ([0-9]+) tests? in/)?.[1]||0);console.log('Registered read-only assertions:',n);if(n<100)process.exit(1)"
-      - uses: actions/upload-artifact@v4
-        with:
-          name: sprint4-readonly-test-catalog
-          path: tests/e2e/sprint4-catalog.txt
-          retention-days: 30
-
   screenshots:
     if: ${{ github.event_name == 'workflow_dispatch' && inputs.confirm_readonly == 'YES' }}
     needs: catalog
