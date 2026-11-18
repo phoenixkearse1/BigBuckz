@@ -75,3 +75,8 @@ supabase/.temp/
 
 # Uploaded/source documents used only for local testing
 local_uploads/
+
+# Local Sprint 4 Playwright evidence contains private user/account data
+tests/e2e/artifacts/
+tests/e2e/playwright-report/
+sprint4-evidence-exports/
