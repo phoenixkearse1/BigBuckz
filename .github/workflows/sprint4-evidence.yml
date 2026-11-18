@@ -85,6 +85,33 @@ jobs:
         if: always()
         run: node sprint4/report-summary.mjs
 
+      - name: Upload evidence to private Google Drive (outside GitHub artifacts)
+        if: ${{ always() && github.event_name == 'workflow_dispatch' && vars.BIGBUCKZ_SPRINT4_EVIDENCE_DESTINATION == 'google-drive' }}
+        env:
+          RCLONE_CONFIG_SECRET: ${{ secrets.BIGBUCKZ_GDRIVE_RCLONE_CONFIG }}
+          DRIVE_FOLDER: ${{ vars.BIGBUCKZ_GDRIVE_EVIDENCE_FOLDER || 'BigBuckz/Sprint4' }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          test -n "$RCLONE_CONFIG_SECRET"
+          test -d artifacts/sprint4
+          # The full OAuth config is passed as a masked GitHub Secret, never printed.
+          config="$(mktemp)"
+          trap 'rm -f "$config"' EXIT
+          chmod 600 "$config"
+          printf '%s' "$RCLONE_CONFIG_SECRET" > "$config"
+          sudo -n apt-get update -qq
+          sudo -n apt-get install -y -qq rclone >/dev/null
+          # The dedicated remote must be named 'bigbuckzdrive' in the secret config.
+          rclone --config "$config" listremotes | grep -qx 'bigbuckzdrive:'
+          # A separate folder per workflow attempt protects prior submission evidence.
+          destination="bigbuckzdrive:${DRIVE_FOLDER}/run-${GITHUB_RUN_ID}-attempt-${GITHUB_RUN_ATTEMPT}"
+          rclone --config "$config" copy artifacts/sprint4 "$destination" \
+            --transfers 4 --checkers 4 --retries 3 --low-level-retries 10 \
+            --log-level ERROR
+          echo "Screenshot evidence uploaded to private Google Drive folder." >> "$GITHUB_STEP_SUMMARY"
+          echo "Folder: ${DRIVE_FOLDER}/run-${GITHUB_RUN_ID}-attempt-${GITHUB_RUN_ATTEMPT}" >> "$GITHUB_STEP_SUMMARY"
+
       - name: Upload evidence to private S3-compatible storage (outside GitHub artifacts)
         if: ${{ always() && github.event_name == 'workflow_dispatch' && vars.BIGBUCKZ_SPRINT4_EVIDENCE_BUCKET != '' }}
         env:
