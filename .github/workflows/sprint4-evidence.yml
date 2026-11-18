@@ -81,11 +81,39 @@ jobs:
           npx playwright install --with-deps chromium
       - name: Execute safe browser assertions with screenshot evidence
         run: npx playwright test --config=sprint4.readonly.playwright.config.mjs
-      - name: Upload screenshots, JSON, JUnit and HTML evidence
+      - name: Summarize assertions without GitHub artifact storage
         if: always()
+        run: node sprint4/report-summary.mjs
+
+      - name: Upload evidence to private S3-compatible storage (outside GitHub artifacts)
+        if: ${{ always() && github.event_name == 'workflow_dispatch' && vars.BIGBUCKZ_SPRINT4_EVIDENCE_BUCKET != '' }}
+        env:
+          AWS_ACCESS_KEY_ID: ${{ secrets.BIGBUCKZ_EVIDENCE_ACCESS_KEY_ID }}
+          AWS_SECRET_ACCESS_KEY: ${{ secrets.BIGBUCKZ_EVIDENCE_SECRET_ACCESS_KEY }}
+          AWS_DEFAULT_REGION: ${{ vars.BIGBUCKZ_EVIDENCE_REGION || 'us-east-1' }}
+          AWS_EC2_METADATA_DISABLED: 'true'
+          EVIDENCE_BUCKET: ${{ vars.BIGBUCKZ_SPRINT4_EVIDENCE_BUCKET }}
+          EVIDENCE_ENDPOINT: ${{ vars.BIGBUCKZ_EVIDENCE_S3_ENDPOINT }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          test -n "$AWS_ACCESS_KEY_ID"
+          test -n "$AWS_SECRET_ACCESS_KEY"
+          test -d artifacts/sprint4
+          aws --version
+          args=(--region "$AWS_DEFAULT_REGION")
+          if [[ -n "$EVIDENCE_ENDPOINT" ]]; then args+=(--endpoint-url "$EVIDENCE_ENDPOINT"); fi
+          aws "${args[@]}" s3 sync artifacts/sprint4/ \
+            "s3://$EVIDENCE_BUCKET/bigbuckz/sprint4/run-${GITHUB_RUN_ID}-attempt-${GITHUB_RUN_ATTEMPT}/" \
+            --sse AES256 --no-follow-symlinks --only-show-errors
+          echo "Screenshot evidence uploaded to the configured private bucket."
+          echo "Evidence location: bigbuckz/sprint4/run-${GITHUB_RUN_ID}-attempt-${GITHUB_RUN_ATTEMPT}/" >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Upload to GitHub artifacts only when re-enabled
+        if: ${{ always() && vars.BIGBUCKZ_ENABLE_EVIDENCE_UPLOAD == 'true' }}
         uses: actions/upload-artifact@v4
         with:
           name: sprint4-browser-evidence-${{ github.run_number }}
           path: tests/e2e/artifacts/sprint4/
-          retention-days: 30
+          retention-days: 7
           if-no-files-found: warn
