@@ -1,6 +1,6 @@
 import { financialReportApi } from "../financial-report-api.js";
 import { initializeFinancialReportPage } from "../financial-report-page.js";
-import { clearError, money, showError, escapeHtml, accountLedgerLink, nonZeroReportRows } from "../financial-report-utils.js";
+import { clearError, money, showError, escapeHtml, accountLedgerLink, nonZeroReportRows, summaryBarChart } from "../financial-report-utils.js";
 
 const page = initializeFinancialReportPage();
 const from = document.querySelector("#fromDate");
@@ -22,6 +22,9 @@ async function generate() {
 	document.querySelector("#summaryRevenue").textContent = money(summary.revenue);
 	document.querySelector("#summaryExpenses").textContent = money(summary.expenses);
 	document.querySelector("#summaryNetIncome").textContent = money(summary.netIncome);
+ document.querySelector("#financialComparison").innerHTML = summaryBarChart([
+  {label:"Revenue",amount:summary.revenue},{label:"Expenses",amount:summary.expenses}
+ ]);
 }
 
 document.querySelector("#generateReport").addEventListener("click", () => generate().catch(error => showError(page.errorBox, error)));
