@@ -1,3 +1,5 @@
+import { previewAttachment } from "../attachment-preview.js";
+import { journalReference } from "../journal-reference.js";
 import { api } from "../api.js";
 import { requestConfirmation } from "../confirm-dialog.js";
 import { getSession, requireSession } from "../auth.js";
@@ -20,9 +22,7 @@ function accountName(accountId) { const account = accounts.find(item => Number(i
 
 function postingReference(line, approved) {
     if (!approved) return "—";
-    const account = accounts.find(item => Number(item.accountId) === Number(line.accountId));
-    const accountNumber = account?.accountNumber ?? line.accountId;
-    return `<a class="account-ledger-link" href="ledger.html?id=${encodeURIComponent(line.accountId)}" title="Open posted account ledger">${escapeHtml(accountNumber)}</a>`;
+    return `<a class="journal-posting-reference" href="journal-detail.html?id=${encodeURIComponent(line.journalEntryId)}" title="View source journal">${escapeHtml(journalReference(line.journalEntryId))}</a>`;
 }
 
 function render() {
@@ -51,7 +51,7 @@ function render() {
 	document.querySelector("#approveJournal").disabled = own;
 }
 
-async function loadAttachments() { const items = await journalApi.getAttachments(id); document.querySelector("#detailAttachments").innerHTML = items.length ? items.map(file => `<div class="attachment-item"><div><strong>${escapeHtml(file.originalFilename)}</strong><div class="small muted">${escapeHtml(file.mimeType)}</div></div><button class="btn btn-secondary btn-sm" data-download="${file.id}" data-name="${escapeHtml(file.originalFilename)}" type="button">Download</button></div>`).join("") : '<div class="muted">No supporting documents attached.</div>'; }
+async function loadAttachments() { const items = await journalApi.getAttachments(id); document.querySelector("#detailAttachments").innerHTML = items.length ? items.map(file => `<div class="attachment-item"><div><strong>${escapeHtml(file.originalFilename)}</strong><div class="small muted">${escapeHtml(file.mimeType)}</div></div><button class="btn btn-secondary btn-sm" data-download="${file.id}" data-name="${escapeHtml(file.originalFilename)}" type="button">Download</button> <button class="btn btn-secondary btn-sm" data-preview="${file.id}" type="button">View</button></div>`).join("") : '<div class="muted">No supporting documents attached.</div>'; }
 async function refresh() { try { [detail, accounts] = await Promise.all([journalApi.getJournal(id), api.getAccounts({})]); render(); await loadAttachments(); } catch (error) { err(error); } }
 
 document.querySelector("#approveJournal").addEventListener("click", async () => {
@@ -63,5 +63,5 @@ const dialog = document.querySelector("#rejectDialog");
 document.querySelector("#openReject").addEventListener("click", () => dialog.showModal());
 document.querySelector("#cancelReject").addEventListener("click", () => dialog.close());
 document.querySelector("#confirmReject").addEventListener("click", async () => { const comment = document.querySelector("#rejectComment").value.trim(); if (!comment) return err(new Error("A rejection reason is required.")); try { detail = await journalApi.rejectJournal(id, comment); dialog.close(); ok(detail.entryKind === "ADJUSTING" ? "Adjusting entry rejected." : "Journal rejected."); render(); } catch (error) { err(error); } });
-document.querySelector("#detailAttachments").addEventListener("click", async event => { const attachmentId = event.target.dataset.download; if (!attachmentId) return; try { const result = await journalApi.downloadAttachment(id, attachmentId); const url = URL.createObjectURL(result.blob); const anchor = document.createElement("a"); anchor.href = url; anchor.download = event.target.dataset.name || "attachment"; anchor.click(); URL.revokeObjectURL(url); } catch (error) { err(error); } });
+document.querySelector("#detailAttachments").addEventListener("click", async event => { if (event.target.dataset.preview) { try { await previewAttachment(() => journalApi.downloadAttachment(id, event.target.dataset.preview)); } catch(error) { err(error); } return; } const attachmentId = event.target.dataset.download; if (!attachmentId) return; try { const result = await journalApi.downloadAttachment(id, attachmentId); const url = URL.createObjectURL(result.blob); const anchor = document.createElement("a"); anchor.href = url; anchor.download = event.target.dataset.name || "attachment"; anchor.click(); URL.revokeObjectURL(url); } catch (error) { err(error); } });
 refresh();

@@ -303,3 +303,9 @@
 .accounting-ledger-table #ledgerBody td:nth-child(3) {
     text-align: center;
 }
+
+/* Keep Description below transaction inputs, rather than beside debit/credit. */
+.journal-grid .journal-description-field,
+.journal-line-form .journal-description-field {
+  grid-column: 1 / -1;
+}

@@ -17,6 +17,7 @@ public final class FinancialReportFormatter {
         StringBuilder html = start("Trial Balance", asOf(asOf));
         table(html, "Account number", "Account name", "Debit", "Credit");
         for (var line : lines) {
+            if (isZero(line.debitBalance()) && isZero(line.creditBalance())) continue;
             row(html, Long.toString(line.accountNumber()), line.accountName(),
                 money(line.debitBalance()), money(line.creditBalance()));
         }
@@ -29,6 +30,7 @@ public final class FinancialReportFormatter {
         StringBuilder html = start("Income Statement", period(from, to));
         table(html, "Category", "Account number", "Account name", "Amount");
         for (var line : lines) {
+            if (isZero(line.periodAmount())) continue;
             row(html, line.category(), Long.toString(line.accountNumber()), line.accountName(),
                 money(line.periodAmount()));
         }
@@ -43,6 +45,7 @@ public final class FinancialReportFormatter {
         StringBuilder html = start("Balance Sheet", asOf(asOf));
         table(html, "Section", "Account number", "Account name", "Amount");
         for (var line : lines) {
+            if (isZero(line.amount())) continue;
             row(html, line.section(), line.accountNumber() == null ? "" : line.accountNumber().toString(),
                 line.accountName(), money(line.amount()));
         }
@@ -63,6 +66,11 @@ public final class FinancialReportFormatter {
         row(html, "Direct retained earnings changes", money(report.directReChange()));
         row(html, "Ending retained earnings", money(report.endingRetainedEarnings()));
         return finish(html, false);
+    }
+
+    /** Exact currency zero check; do not change database-calculated report totals. */
+    private static boolean isZero(BigDecimal value) {
+        return value == null || value.compareTo(BigDecimal.ZERO) == 0;
     }
 
     private static String asOf(LocalDate date) {
@@ -98,6 +106,8 @@ public final class FinancialReportFormatter {
             caption { text-align: left; font-weight: bold; margin-bottom: .5rem; }
             th, td { border-bottom: 1px solid #bbb; padding: .6rem; text-align: left; }
             th { background: #eee; } td { vertical-align: top; overflow-wrap: anywhere; }
+            tbody tr:last-child td { border-top: 1px solid #111; border-bottom: 4px double #111; font-weight: bold; }
+            td:last-child, th:last-child { font-variant-numeric: tabular-nums; }
             @media print {
               body { margin: 0; font-size: 10pt; }
               thead { display: table-header-group; } tr { break-inside: avoid; }

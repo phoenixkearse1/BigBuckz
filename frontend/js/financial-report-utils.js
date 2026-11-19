@@ -55,3 +55,25 @@ export function filename(report, dates, format) {
 	const datePart = dates.asOf ? dates.asOf : `${dates.from}_to_${dates.to}`;
 	return `${report}_${datePart}.${format}`;
 }
+
+/** Display-only filtering. Never alter the summary totals returned by the database. */
+export function nonZeroReportRows(rows, fields) {
+    return rows.filter(row => fields.some(field => {
+        const value = Number(row[field] ?? 0);
+        return Number.isFinite(value) && Math.abs(value) >= 0.005;
+    }));
+}
+
+/** Accessible proportional bars for an at-a-glance comparison; values come
+ * from the existing SQL report and never substitute for the numeric table. */
+export function summaryBarChart(items) {
+    const max = Math.max(0, ...items.map(item => Math.abs(Number(item.amount) || 0)));
+    return items.map(item => {
+        const amount = Number(item.amount) || 0;
+        const percentage = max > 0 ? Math.abs(amount) / max * 100 : 0;
+        return `<div class="financial-bar-row"><span class="financial-bar-label">${escapeHtml(item.label)}</span>
+          <div class="financial-bar-track" role="img" aria-label="${escapeHtml(item.label)}: ${escapeHtml(money(amount))}">
+            <span class="financial-bar-fill" style="width:${percentage.toFixed(2)}%"></span>
+          </div><strong class="financial-bar-value">${escapeHtml(money(amount))}</strong></div>`;
+    }).join("");
+}

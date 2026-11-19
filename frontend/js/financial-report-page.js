@@ -37,6 +37,30 @@ export function initializeFinancialReportPage() {
 	}
 
 	function bindActions(report, getDates) {
+		// Open the preview tab synchronously to avoid popup blockers; reuse the
+		// server-generated PDF to keep previews and downloads identical.
+		const previewButton = document.querySelector("#previewPdf");
+		previewButton?.addEventListener("click", async event => {
+			let tab = null;
+			try {
+				ensureManager();
+				const dates = getDates();
+				tab = window.open("about:blank", "_blank");
+				if (!tab) throw new Error("Your browser blocked the preview. Allow pop-ups for BigBuckz.");
+				tab.document.title = "Loading financial report...";
+				await busy(event.currentTarget, async () => {
+					const result = await financialReportApi.downloadReport(report, dates, "pdf");
+					const blobUrl = URL.createObjectURL(new Blob([result.blob], { type: "application/pdf" }));
+					tab.location.replace(blobUrl);
+					// The new tab holds its own resource until closed. Delay revocation for
+					// browsers that asynchronously load PDF documents.
+					setTimeout(() => URL.revokeObjectURL(blobUrl), 120000);
+				});
+			} catch (error) {
+				if (tab && !tab.closed) tab.close();
+				showError(errorBox, error);
+			}
+		});
 		for (const [selector, format] of [["#downloadPdf", "pdf"], ["#downloadHtml", "html"]]) {
 			document.querySelector(selector).addEventListener("click", async event => {
 				try {

@@ -1,3 +1,4 @@
+import { journalReference } from "../journal-reference.js";
 import { requireSession } from "../auth.js";
 import { initializeLayout } from "../layout.js";
 import { escapeHtml, dateTime, reportRequest, exportRows } from "../report-utils.js";
@@ -52,7 +53,7 @@ function render() {
 		<td>${r.accountId ? `<a href="ledger.html?id=${encodeURIComponent(r.accountId)}">${escapeHtml(r.accountName || r.accountId)}</a>` : escapeHtml(r.accountName || "—")}</td>
 		<td>${escapeHtml(r.entityType)} #${escapeHtml(r.entityId)}</td>
 		<td>${escapeHtml(r.changedByUsername || r.changedByUserId || "—")}</td>
-		<td>${r.journalId ? `<a href="journal-detail.html?id=${encodeURIComponent(r.journalId)}">#${escapeHtml(r.journalId)}</a>` : "—"}</td>
+		<td>${r.journalId ? `<a href="journal-detail.html?id=${encodeURIComponent(r.journalId)}">${escapeHtml(journalReference(r.journalId))}</a>` : "—"}</td>
 		<td><details><summary>Before</summary><pre class="report-detail">${displaySnapshot(r.beforeData, changedSnapshotKeys(r.beforeData, r.afterData), "before")}</pre></details></td>
 		<td><details><summary>After</summary><pre class="report-detail">${displaySnapshot(r.afterData, changedSnapshotKeys(r.beforeData, r.afterData), "after")}</pre></details></td>
 	</tr>`).join("") : '<tr><td colspan="9">No events match these filters.</td></tr>';

@@ -1,3 +1,4 @@
+import { previewAttachment } from "../attachment-preview.js";
 import { api } from "../api.js";
 import { requestConfirmation } from "../confirm-dialog.js";
 import { getSession, requireSession } from "../auth.js";
@@ -47,7 +48,7 @@ async function loadAttachments() {
 		return;
 	}
 	const items = await journalApi.getAttachments(journalId);
-	list.innerHTML = items.length ? items.map(f => `<div class="attachment-item"><div><strong>${f.originalFilename}</strong><div class="small muted">${Math.ceil(Number(f.fileSizeBytes || 0) / 1024)} KB</div></div><button class="btn btn-secondary btn-sm" data-download="${f.id}" data-name="${f.originalFilename}" type="button">Download</button></div>`).join("") : '<div class="muted">No supporting documents attached.</div>';
+	list.innerHTML = items.length ? items.map(f => `<div class="attachment-item"><div><strong>${f.originalFilename}</strong><div class="small muted">${Math.ceil(Number(f.fileSizeBytes || 0) / 1024)} KB</div></div><button class="btn btn-secondary btn-sm" data-download="${f.id}" data-name="${f.originalFilename}" type="button">Download</button> <button class="btn btn-secondary btn-sm" data-preview="${f.id}" type="button">View</button></div>`).join("") : '<div class="muted">No supporting documents attached.</div>';
 }
 async function refresh() {
 	if (!journalId) {
@@ -171,7 +172,7 @@ document.querySelector("#uploadAttachments").addEventListener("click", async () 
 		showError(e);
 	}
 });
-document.querySelector("#attachmentList").addEventListener("click", async (e) => {
+document.querySelector("#attachmentList").addEventListener("click", async (e) => { if (e.target.dataset.preview) { try { await previewAttachment(() => journalApi.downloadAttachment(journalId, e.target.dataset.preview)); } catch (error) { showError(error); } return; }
 	const id = e.target.dataset.download;
 	if (!id)
 		return;
