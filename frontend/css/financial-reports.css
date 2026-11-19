@@ -141,3 +141,16 @@
         border-bottom: 4px double #111 !important;
     }
 }
+
+/* Optional professor-requested graphs: always keep numeric source figures visible. */
+.financial-graph-heading { margin-top: 1.5rem; font-size: 1.05rem; }
+.financial-comparison { margin: .75rem 0 1rem; display: grid; gap: .7rem; }
+.financial-bar-row { display: grid; grid-template-columns: minmax(100px,150px) 1fr 125px; align-items: center; gap: .8rem; }
+.financial-bar-label { font-weight: 650; }
+.financial-bar-track { background: #e6eaf0; border: 1px solid #c5ced9; border-radius: 7px; overflow: hidden; height: 15px; }
+.financial-bar-fill { background: #407ca6; height: 100%; display: block; border-radius: 6px; }
+.financial-bar-value { font-variant-numeric: tabular-nums; text-align: right; }
+@media (max-width: 600px) {
+  .financial-bar-row { grid-template-columns: 1fr auto; }
+  .financial-bar-track { grid-column: 1 / -1; grid-row: 2; }
+}
