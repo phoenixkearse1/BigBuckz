@@ -1,0 +1,33 @@
+name: Safari Same-Origin Docker Build
+on:
+  pull_request:
+    paths:
+      - "Dockerfile.same-origin"
+      - "frontend/**"
+      - "backend/**"
+      - ".github/workflows/safari-same-origin-build.yml"
+  push:
+    branches: [main]
+    paths:
+      - "Dockerfile.same-origin"
+      - ".github/workflows/safari-same-origin-build.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Checkout source
+        uses: actions/checkout@v4
+      - name: Build same-origin Docker image
+        run: docker build -f Dockerfile.same-origin -t bigbuckz-safari-test .
+      - name: Verify packaged frontend exists in Spring Boot executable JAR
+        run: |
+          cid=$(docker create bigbuckz-safari-test)
+          trap 'docker rm -f "$cid" >/dev/null' EXIT
+          docker cp "$cid:/app/app.jar" /tmp/bigbuckz-safari-test.jar
+          unzip -l /tmp/bigbuckz-safari-test.jar | grep 'BOOT-INF/classes/static/index.html'
+          unzip -l /tmp/bigbuckz-safari-test.jar | grep 'BOOT-INF/classes/static/js/api.js'
