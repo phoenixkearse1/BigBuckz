@@ -17,7 +17,9 @@ SET LOCAL search_path=public,pg_catalog;
 -- Stop other journal writers for the duration of this short, one-time migration.
 LOCK TABLE public.journal_entries, public.journal_entry_lines, public.ledger_entries,
   public.journal_source_documents, public.journal_notification_outbox,
-  public.journal_event_log IN ACCESS EXCLUSIVE MODE;
+  public.journal_event_log, public.journal_attachments,
+  public.journal_approval_history, public.journal_notifications,
+  public.ledger_postings IN ACCESS EXCLUSIVE MODE;
 
 DO $$
 BEGIN
@@ -170,8 +172,9 @@ BEGIN
  IF (SELECT count(*) FROM public.journal_source_documents d JOIN bb_extra_journals e ON e.id=d.journal_entry_id)<>86
  THEN RAISE EXCEPTION 'Expected exactly 86 extra document metadata records; re-run audit'; END IF;
 
- -- Fail closed if some *other* application table has a FK to these accounting
- -- tables; review its relationship explicitly before deleting anything.
+ -- The five additional legacy FKs were discovered with the Supabase
+ -- production pg_constraint audit. Verify their exact names and key fields;
+ -- no blanket schema/table exemptions and no foreign-key trigger disablement.
  IF EXISTS (
   SELECT 1 FROM pg_constraint fk
   WHERE fk.contype='f'
@@ -179,6 +182,12 @@ BEGIN
        'public.journal_entries'::regclass,
        'public.journal_entry_lines'::regclass,
        'public.ledger_entries'::regclass)
+    AND fk.conname NOT IN (
+       'journal_approval_history_journal_entry_id_fkey',
+       'journal_attachments_journal_entry_id_fkey',
+       'journal_notifications_journal_entry_id_fkey',
+       'ledger_postings_journal_entry_id_fkey',
+       'ledger_postings_journal_entry_line_id_fkey')
     AND fk.conrelid NOT IN (
        'public.journal_entry_lines'::regclass,
        'public.ledger_entries'::regclass,
@@ -186,6 +195,32 @@ BEGIN
        'public.journal_notification_outbox'::regclass,
        'public.bb_s4_closing_journals'::regclass)
  ) THEN RAISE EXCEPTION 'Unknown foreign key dependency discovered; revise cleanup plan'; END IF;
+ IF (
+  SELECT count(*) FROM pg_constraint fk
+  WHERE fk.contype='f' AND fk.conname IN (
+       'journal_approval_history_journal_entry_id_fkey',
+       'journal_attachments_journal_entry_id_fkey',
+       'journal_notifications_journal_entry_id_fkey',
+       'ledger_postings_journal_entry_id_fkey',
+       'ledger_postings_journal_entry_line_id_fkey')
+ )<>5 THEN RAISE EXCEPTION 'Expected five legacy journal foreign keys; schema changed'; END IF;
+ IF EXISTS (
+  SELECT 1 FROM pg_constraint fk
+  WHERE fk.contype='f' AND fk.conname IN (
+       'journal_approval_history_journal_entry_id_fkey',
+       'journal_attachments_journal_entry_id_fkey',
+       'journal_notifications_journal_entry_id_fkey',
+       'ledger_postings_journal_entry_id_fkey',
+       'ledger_postings_journal_entry_line_id_fkey')
+   AND (
+     fk.confrelid NOT IN ('public.journal_entries'::regclass,'public.journal_entry_lines'::regclass)
+     OR fk.conrelid NOT IN (
+       'public.journal_approval_history'::regclass,
+       'public.journal_attachments'::regclass,
+       'public.journal_notifications'::regclass,
+       'public.ledger_postings'::regclass)
+   )
+ ) THEN RAISE EXCEPTION 'Legacy journal FK targets differ from reviewed inventory'; END IF;
 
  SELECT * INTO s FROM public.bb_s4_financial_summary(DATE '2010-04-01',DATE '2010-04-30');
  IF s.trial_debits<>36195 OR s.trial_credits<>36195
@@ -217,6 +252,24 @@ CREATE TABLE bb_cleanup_archive_20261119.journal_event_log AS
  (a.entity_name='journal_entry_lines' AND EXISTS(
    SELECT 1 FROM public.journal_entry_lines l JOIN bb_extra_journals x
    ON x.id=l.journal_entry_id WHERE l.id=a.entity_id));
+-- These legacy tables were found by Supabase FK introspection on Nov 19.
+-- Archive their EXACT rows before deletion; never touch originals' legacy data.
+CREATE TABLE bb_cleanup_archive_20261119.journal_attachments AS
+ SELECT a.* FROM public.journal_attachments a
+ JOIN bb_extra_journals x ON x.id=a.journal_entry_id;
+CREATE TABLE bb_cleanup_archive_20261119.journal_approval_history AS
+ SELECT a.* FROM public.journal_approval_history a
+ JOIN bb_extra_journals x ON x.id=a.journal_entry_id;
+CREATE TABLE bb_cleanup_archive_20261119.journal_notifications AS
+ SELECT a.* FROM public.journal_notifications a
+ JOIN bb_extra_journals x ON x.id=a.journal_entry_id;
+CREATE TABLE bb_cleanup_archive_20261119.ledger_postings AS
+ SELECT p.* FROM public.ledger_postings p
+ WHERE EXISTS(SELECT 1 FROM bb_extra_journals x WHERE x.id=p.journal_entry_id)
+    OR EXISTS(SELECT 1 FROM public.journal_entry_lines l
+              JOIN bb_extra_journals x ON x.id=l.journal_entry_id
+              WHERE l.id=p.journal_entry_line_id);
+
 CREATE TABLE bb_cleanup_archive_20261119.object_paths AS
  SELECT id AS document_id, journal_entry_id, storage_bucket,storage_object_path
  FROM bb_cleanup_archive_20261119.journal_source_documents;
@@ -227,7 +280,11 @@ CREATE TABLE bb_cleanup_archive_20261119.cleanup_manifest AS
  (SELECT count(*) FROM bb_cleanup_archive_20261119.ledger_entries) AS ledger_postings,
  (SELECT count(*) FROM bb_cleanup_archive_20261119.journal_source_documents) AS attachment_metadata,
  (SELECT count(*) FROM bb_cleanup_archive_20261119.journal_notification_outbox) AS notifications,
- (SELECT count(*) FROM bb_cleanup_archive_20261119.journal_event_log) AS audit_events;
+ (SELECT count(*) FROM bb_cleanup_archive_20261119.journal_event_log) AS audit_events,
+ (SELECT count(*) FROM bb_cleanup_archive_20261119.journal_attachments) AS legacy_attachments,
+ (SELECT count(*) FROM bb_cleanup_archive_20261119.journal_approval_history) AS legacy_approvals,
+ (SELECT count(*) FROM bb_cleanup_archive_20261119.journal_notifications) AS legacy_notifications,
+ (SELECT count(*) FROM bb_cleanup_archive_20261119.ledger_postings) AS legacy_ledger_postings;
 
 REVOKE ALL ON ALL TABLES IN SCHEMA bb_cleanup_archive_20261119 FROM PUBLIC,anon,authenticated;
 
@@ -238,6 +295,20 @@ ALTER TABLE public.journal_entry_lines DISABLE TRIGGER trg_bb_s3_guard_line;
 ALTER TABLE public.journal_entry_lines DISABLE TRIGGER trg_bb_s3_audit_line;
 ALTER TABLE public.journal_entries DISABLE TRIGGER trg_bb_s3_guard_header;
 ALTER TABLE public.journal_entries DISABLE TRIGGER trg_bb_s3_audit_header;
+
+-- Delete only legacy children of extra journals, before parent rows.
+-- FK constraints stay ENABLED. If legacy triggers enforce immutability, abort
+-- and roll back rather than bypassing unknown application protections.
+DELETE FROM public.ledger_postings p
+ WHERE EXISTS(SELECT 1 FROM bb_cleanup_archive_20261119.ledger_postings a
+              WHERE a.journal_entry_id=p.journal_entry_id
+                AND a.journal_entry_line_id=p.journal_entry_line_id);
+DELETE FROM public.journal_approval_history a USING bb_extra_journals x
+ WHERE a.journal_entry_id=x.id;
+DELETE FROM public.journal_attachments a USING bb_extra_journals x
+ WHERE a.journal_entry_id=x.id;
+DELETE FROM public.journal_notifications a USING bb_extra_journals x
+ WHERE a.journal_entry_id=x.id;
 
 DELETE FROM public.journal_event_log a
  WHERE (a.entity_name='journal_entries' AND EXISTS(
@@ -270,6 +341,11 @@ BEGIN
     OR (SELECT count(*) FROM public.journal_entry_lines)<>67
     OR (SELECT count(*) FROM public.ledger_entries)<>67
     OR (SELECT count(*) FROM public.journal_entries WHERE id NOT BETWEEN 8 AND 35)<>0
+    OR (SELECT count(*) FROM public.journal_attachments a JOIN bb_extra_journals x ON x.id=a.journal_entry_id)<>0
+    OR (SELECT count(*) FROM public.journal_approval_history a JOIN bb_extra_journals x ON x.id=a.journal_entry_id)<>0
+    OR (SELECT count(*) FROM public.journal_notifications a JOIN bb_extra_journals x ON x.id=a.journal_entry_id)<>0
+    OR (SELECT count(*) FROM public.ledger_postings p JOIN bb_cleanup_archive_20261119.ledger_postings a
+          ON a.journal_entry_id=p.journal_entry_id AND a.journal_entry_line_id=p.journal_entry_line_id)<>0
  THEN RAISE EXCEPTION 'Post-cleanup journal/ledger row counts mismatch; rolled back'; END IF;
  SELECT * INTO s FROM public.bb_s4_financial_summary(DATE '2010-04-01',DATE '2010-04-30');
  IF s.trial_debits<>36195 OR s.trial_credits<>36195
