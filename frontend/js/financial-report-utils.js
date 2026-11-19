@@ -53,7 +53,8 @@ export function saveBlob(blob, filename) {
 
 export function filename(report, dates, format) {
 	const datePart = dates.asOf ? dates.asOf : `${dates.from}_to_${dates.to}`;
-	return `${report}_${datePart}.${format}`;
+	const stagePart = report === "trial-balance" && dates.stage ? `_${dates.stage}` : "";
+	return `${report}${stagePart}_${datePart}.${format}`;
 }
 
 /** Display-only filtering. Never alter the summary totals returned by the database. */
