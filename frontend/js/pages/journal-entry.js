@@ -180,6 +180,7 @@ document.querySelector("#uploadAttachments").addEventListener("click", async () 
 		input.value = "";
 		showSuccess("Supporting documents uploaded.");
 		await loadAttachments();
+		render();
 	}
 	catch (e) {
 		showError(e);
