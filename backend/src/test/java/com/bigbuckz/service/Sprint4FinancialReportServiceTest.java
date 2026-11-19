@@ -69,6 +69,36 @@ class Sprint4FinancialReportServiceTest {
         verifyNoInteractions(reports);
     }
 
+    @Test void selectableStageRequiresManagerAndRoutesToNewReportProjection() {
+        var dec31 = LocalDate.of(2010,12,31);
+        service.trialBalance("manager",dec31,"adjusted");
+        service.trialBalance("manager",dec31,"post-closing");
+        verify(reports).trialBalanceStage(dec31,"adjusted");
+        verify(reports).trialBalanceStage(dec31,"post-closing");
+
+        assertEquals("INVALID_REQUEST", assertThrows(JournalOperationException.class,
+            () -> service.trialBalance("manager",dec31,"unknown")).getCode());
+        verify(reports,never()).trialBalanceStage(dec31,"unknown");
+        assertThrows(JournalOperationException.class,
+            () -> service.trialBalance("missing",dec31,"adjusted"));
+    }
+
+    @Test void stageSpecificExportTotalsComeFromStageSpecificLines() {
+        var dec31 = LocalDate.of(2010,12,31);
+        var rows = java.util.List.of(
+            new com.bigbuckz.dto.Sprint4FinancialReportDtos.TrialBalanceLine(
+                1L,1000000000L,"Cash","Asset","BS",
+                new java.math.BigDecimal("27295.00"),java.math.BigDecimal.ZERO),
+            new com.bigbuckz.dto.Sprint4FinancialReportDtos.TrialBalanceLine(
+                2L,3010000000L,"Capital","Equity","BS",
+                java.math.BigDecimal.ZERO,new java.math.BigDecimal("27295.00")));
+        when(reports.trialBalanceStage(dec31,"post-closing")).thenReturn(rows);
+        String html = service.trialBalanceHtml("manager",dec31,"post-closing");
+        assertTrue(html.contains("Post-closing Trial Balance"));
+        assertTrue(html.contains("27,295.00"));
+        verify(reports,never()).summary(any(),any());
+    }
+
     @Test void unknownIdentityCannotAccessFinancialData() {
         assertThrows(JournalOperationException.class,()->service.summary("missing",start,end));
         verifyNoInteractions(reports);
