@@ -119,7 +119,9 @@ public final class FinancialReportPdf {
             for (String cell : cells) wrapped.add(wrap(cell, width - 12));
             int count = wrapped.stream().mapToInt(List::size).max().orElse(1);
             float rowHeight = count * LEADING + 4;
-            if (rowHeight <= 509 - MARGIN && y - rowHeight < MARGIN) nextPage();
+            // Reserve space for the ruled total *before* drawing the row, so the
+            // final amount and its double underline can never split across pages.
+            if (rowHeight <= 509 - MARGIN && y - rowHeight - (finalTotal ? 9 : 0) < MARGIN) nextPage();
             for (int line = 0; line < count; line++) {
                 if (y < MARGIN + LEADING) nextPage();
                 for (int col = 0; col < wrapped.size(); col++) {
@@ -130,15 +132,27 @@ public final class FinancialReportPdf {
             }
             y -= 4;
             if (finalTotal) {
-                // Double underline the final statement total with two independent strokes.
-                if (y < MARGIN + 7) nextPage();
-                stream.setLineWidth(0.75f);
-                stream.moveTo(MARGIN, y - 1);
-                stream.lineTo(MARGIN + WIDTH, y - 1);
-                stream.moveTo(MARGIN, y - 4);
-                stream.lineTo(MARGIN + WIDTH, y - 4);
-                stream.stroke();
-                y -= 8;
+                // Accounting double-rule belongs under the final monetary amounts,
+                // not stretched across the entire page below the table.
+                // Trial balance has two money columns; other statements have one.
+                int firstMoneyColumn = "Trial Balance".equals(table.title)
+                    ? Math.max(0, cells.size() - 2) : cells.size() - 1;
+                float lowerBaseline = y + 14; // last printed baseline minus 4 points
+                for (int col = firstMoneyColumn; col < cells.size(); col++) {
+                    String amount = cells.get(col);
+                    if (amount == null || amount.isBlank()) continue;
+                    // Match the actual amount width, with a minimum for $0.00.
+                    float amountWidth = Math.max(28f, font.getStringWidth(amount) * SIZE / 1000f);
+                    float x = MARGIN + col * width;
+                    float end = Math.min(x + amountWidth, MARGIN + (col + 1) * width - 4);
+                    stream.setLineWidth(0.7f);
+                    stream.moveTo(x, lowerBaseline);
+                    stream.lineTo(end, lowerBaseline);
+                    stream.moveTo(x, lowerBaseline - 3);
+                    stream.lineTo(end, lowerBaseline - 3);
+                    stream.stroke();
+                }
+                y -= 9;
             }
         }
         private List<String> wrap(String value, float maxWidth) throws IOException {

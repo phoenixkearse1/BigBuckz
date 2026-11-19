@@ -36,6 +36,31 @@ class Sprint4ReportOutputTest {
         }
     }
 
+    @Test void pdfDoubleRulesAreRestrictedToFinalAmounts() throws Exception {
+        String trial=formatter.trialBalance(DATE,
+            List.of(new TrialBalanceLine(1L,1240000000L,"Cash",
+                "Asset","BS",new BigDecimal("100.00"),BigDecimal.ZERO)),
+            new BigDecimal("100.00"),new BigDecimal("100.00"));
+        String income=formatter.incomeStatement(DATE,DATE,
+            List.of(new IncomeStatementLine(1L,4000000000L,"Services",
+                "Revenue",new BigDecimal("100.00"))),
+            new BigDecimal("100.00"),BigDecimal.ZERO,new BigDecimal("100.00"));
+        // Each monetary total uses two PDF line segments. Trial balance has
+        // two monetary totals, whereas income statement has only one.
+        assertEquals(4, countPdfLineSegments(new FinancialReportPdf().render(trial)));
+        assertEquals(2, countPdfLineSegments(new FinancialReportPdf().render(income)));
+    }
+
+    private static long countPdfLineSegments(byte[] bytes) throws Exception {
+        try (var document=Loader.loadPDF(bytes)) {
+            var parser=new org.apache.pdfbox.pdfparser.PDFStreamParser(document.getPage(0));
+            return parser.parse().stream()
+                .filter(t -> t instanceof org.apache.pdfbox.contentstream.operator.Operator)
+                .map(t -> ((org.apache.pdfbox.contentstream.operator.Operator)t).getName())
+                .filter("l"::equals).count();
+        }
+    }
+
     @Test void allStatementsRenderWithoutRecomputingAmounts() {
         String income=formatter.incomeStatement(DATE,DATE,
             List.of(new IncomeStatementLine(1,4000000000L,"Revenue","Revenue",new BigDecimal("500.00"))),
