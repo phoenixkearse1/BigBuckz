@@ -29,8 +29,9 @@ public final class FinancialReportPdf {
             document.getDocumentInformation().setAuthor("BigBuckz");
             try (var writer = new Pages(document, font, table)) {
                 writer.nextPage();
-                for (var row : table.rows) writer.row(row);
-                for (String note : table.notes) writer.row(List.of(note));
+                for (int i = 0; i < table.rows.size(); i++)
+                    writer.row(table.rows.get(i), i == table.rows.size()-1);
+                for (String note : table.notes) writer.row(List.of(note), false);
             }
             document.save(bytes);
             return bytes.toByteArray();
@@ -112,7 +113,7 @@ public final class FinancialReportPdf {
                 text(table.headings.get(c), MARGIN + c * columnWidth, y, SIZE);
             y -= LEADING * 1.5f;
         }
-        void row(List<String> cells) throws IOException {
+        void row(List<String> cells, boolean finalTotal) throws IOException {
             float width = WIDTH / table.headings.size();
             List<List<String>> wrapped = new ArrayList<>();
             for (String cell : cells) wrapped.add(wrap(cell, width - 12));
@@ -128,6 +129,17 @@ public final class FinancialReportPdf {
                 y -= LEADING;
             }
             y -= 4;
+            if (finalTotal) {
+                // Double underline the final statement total with two independent strokes.
+                if (y < MARGIN + 7) nextPage();
+                stream.setLineWidth(0.75f);
+                stream.moveTo(MARGIN, y - 1);
+                stream.lineTo(MARGIN + WIDTH, y - 1);
+                stream.moveTo(MARGIN, y - 4);
+                stream.lineTo(MARGIN + WIDTH, y - 4);
+                stream.stroke();
+                y -= 8;
+            }
         }
         private List<String> wrap(String value, float maxWidth) throws IOException {
             List<String> lines = new ArrayList<>();
