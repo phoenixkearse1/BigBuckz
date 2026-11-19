@@ -22,6 +22,14 @@ public class Sprint4FinancialReportRepository {
                 rs.getBigDecimal("debit_balance"),rs.getBigDecimal("credit_balance")), asOf);
     }
 
+    /** Stage-specific as-of projection: never mutate posted closing journals. */
+    public List<TrialBalanceLine> trialBalanceStage(LocalDate asOf, String stage) {
+        return jdbc.query("SELECT * FROM public.bb_s4_trial_balance_stage(?,?)",
+            (rs,n) -> new TrialBalanceLine(rs.getLong("account_id"),rs.getLong("account_number"),
+                rs.getString("account_name"),rs.getString("category"),rs.getString("statement"),
+                rs.getBigDecimal("debit_balance"),rs.getBigDecimal("credit_balance")), asOf,stage);
+    }
+
     public List<IncomeStatementLine> incomeStatement(LocalDate from,LocalDate to) {
         return jdbc.query("SELECT * FROM public.bb_s4_income_statement(?,?)",
             (rs,n) -> new IncomeStatementLine(rs.getLong("account_id"),rs.getLong("account_number"),
