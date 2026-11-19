@@ -27,7 +27,7 @@ class FinancialReportEmailServiceTest {
     }
 
     @Test void sendsHtmlReportToAuthenticatedManagerByDefault() {
-        when(reports.trialBalanceHtml("manager",date)).thenReturn("<h1>Trial Balance</h1>");
+        when(reports.trialBalanceHtml("manager",date,"adjusted")).thenReturn("<h1>Trial Balance</h1>");
         service.send("manager","trial-balance",date,null,null);
         verify(mail).sendHtmlEmail(eq(manager),eq("FINANCIAL_REPORT"),eq("manager@example.com"),
             contains("Trial Balance"),eq("<h1>Trial Balance</h1>"));
@@ -55,7 +55,7 @@ class FinancialReportEmailServiceTest {
     }
 
     @Test void deliveryFailureReturnsSafeUnavailableWithoutRetry() {
-        when(reports.trialBalanceHtml("manager",date)).thenReturn("<h1>Test</h1>");
+        when(reports.trialBalanceHtml("manager",date,"adjusted")).thenReturn("<h1>Test</h1>");
         doThrow(new IllegalStateException("provider secret")).when(mail)
             .sendHtmlEmail(any(),anyString(),anyString(),anyString(),anyString());
         var failure=assertThrows(JournalOperationException.class,()->
