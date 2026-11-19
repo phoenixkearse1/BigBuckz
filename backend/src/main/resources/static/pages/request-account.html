@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="en">
+	<head>
+		<meta charset="utf-8">
+		<meta name="viewport" content="width=device-width, initial-scale=1">
+		<title>Request an Account | Big Buckz</title>
+		<link rel="stylesheet" href="../css/variables.css">
+		<link rel="stylesheet" href="../css/base.css">
+		<link rel="stylesheet" href="../css/components.css">
+		<link rel="stylesheet" href="../css/auth.css">
+		<link rel="stylesheet" href="../css/pages.css">
+	</head>
+	<body>
+		<main class="auth-shell">
+			<section class="card auth-card">
+				<div class="brand">
+					<span class="brand-mark">↗</span>
+					<span>Big Buckz</span>
+				</div>
+				<h1>Request an Account</h1>
+				<p class="auth-subtitle">Complete the form below. Administrator approval is required before you can log in.</p>
+				<div id="alert" class="alert hidden">
+				</div>
+				<form id="requestForm" class="auth-form">
+					<div class="form-grid">
+						<div class="field">
+							<label>
+								First Name
+								<span class="required">*</span>
+							</label>
+							<input class="input" name="firstName" placeholder="John">
+						</div>
+						<div class="field">
+							<label>
+								Last Name
+								<span class="required">*</span>
+							</label>
+							<input class="input" name="lastName" placeholder="Doe">
+						</div>
+						<div class="field span-2">
+							<label>
+								Corporate Email
+								<span class="required">*</span>
+							</label>
+							<input class="input" name="email" type="email" placeholder="e.g. john.doe@company.com">
+						</div>
+						<div class="field span-2">
+							<label>
+								Address
+								<span class="required">*</span>
+							</label>
+							<input class="input" name="address" placeholder="Street, City, State">
+						</div>
+						<div class="field span-2">
+							<label>
+								Date of Birth
+								<span class="required">*</span>
+							</label>
+							<input class="input" name="dateOfBirth" type="date">
+						</div>
+					</div>
+					<button class="btn btn-primary btn-block" type="submit">Submit Request</button>
+					<button class="btn btn-secondary btn-block" type="reset">Clear All</button>
+				</form>
+				<div class="auth-links">
+					<a href="../index.html">Back to Login</a>
+				</div>
+			</section>
+		</main>
+		<script type="module" src="../js/pages/request-account.js">
+		</script>
+	</body>
+</html>

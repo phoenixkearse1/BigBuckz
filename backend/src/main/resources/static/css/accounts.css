@@ -1,0 +1,168 @@
+.account-filter-grid {
+	display: grid;
+	grid-template-columns: minmax(220px, 2fr) repeat(5, minmax(140px, 1fr)) auto;
+	gap: 0.75rem;
+	align-items: center;
+}
+
+.account-row {
+	cursor: pointer;
+}
+
+.account-form-card {
+	max-width: 980px;
+}
+
+.account-detail-grid {
+	display: grid;
+	grid-template-columns: repeat(2, minmax(0, 1fr));
+	gap: 1rem;
+}
+
+.account-detail-grid > div {
+	display: grid;
+	gap: 0.25rem;
+	padding: 0.8rem;
+	border: 1px solid var(--border);
+	border-radius: 8px;
+	background: #fbfcfd;
+}
+
+.account-detail-grid .span-2 {
+	grid-column: span 2;
+}
+
+.event-json {
+	max-width: 420px;
+	max-height: 260px;
+	overflow: auto;
+	white-space: pre-wrap;
+	font-size: 0.76rem;
+	background: #f7f8f9;
+	border: 1px solid var(--border);
+	border-radius: 6px;
+	padding: 0.75rem;
+}
+
+.account-form-section {
+	border: 0;
+	padding: 0;
+	margin: 0 0 1.75rem;
+}
+
+.account-form-section + .account-form-section {
+	border-top: 1px solid var(--border);
+	padding-top: 1.5rem;
+}
+
+.account-form-section legend {
+	font-size: 1.05rem;
+	font-weight: 700;
+	padding: 0;
+	margin-bottom: 0.25rem;
+}
+
+.section-help {
+	margin: 0.15rem 0 1rem;
+	color: var(--muted, #68707a);
+	line-height: 1.45;
+}
+
+.field .small {
+	line-height: 1.35;
+	margin-top: 0.35rem;
+}
+
+.readonly-input {
+	background: #f7f8f9;
+	cursor: not-allowed;
+}
+
+.automatic-summary {
+	padding: 0.75rem 0.9rem;
+	border: 1px solid var(--border);
+	border-radius: 8px;
+	background: #f7f8f9;
+	line-height: 1.4;
+	color: var(--muted, #68707a);
+}
+
+.account-advanced {
+	border-top: 1px solid var(--border);
+	padding-top: 1.35rem;
+	margin-top: 0.25rem;
+}
+
+.account-advanced summary {
+	cursor: pointer;
+	font-weight: 700;
+	font-size: 1rem;
+	margin-bottom: 0.75rem;
+}
+
+.account-advanced[open] summary {
+	margin-bottom: 0.35rem;
+}
+
+@media (max-width: 1100px) {
+	.account-filter-grid {
+		grid-template-columns: repeat(2, minmax(0, 1fr));
+	}
+}
+
+@media (max-width: 700px) {
+	.account-filter-grid,
+	.account-detail-grid {
+		grid-template-columns: 1fr;
+	}
+	.account-detail-grid .span-2 {
+		grid-column: span 1;
+	}
+}
+
+.event-data {
+	min-width: 250px;
+	display: grid;
+	gap: 0.35rem;
+	padding: 0.65rem 0;
+}
+
+.event-field {
+	display: grid;
+	grid-template-columns: minmax(120px, 0.8fr) minmax(140px, 1.2fr);
+	gap: 0.75rem;
+	padding: 0.3rem 0;
+	border-bottom: 1px solid var(--border);
+}
+
+.event-field:last-child {
+	border-bottom: 0;
+}
+
+.account-ledger-link {
+	color: inherit;
+	text-decoration: underline;
+	text-underline-offset: 2px;
+}
+
+.ledger-account-summary {
+	display: grid;
+	grid-template-columns: repeat(3, minmax(0, 1fr));
+	gap: 1rem;
+}
+
+.ledger-account-summary > div {
+	display: grid;
+	gap: 0.3rem;
+}
+
+.ledger-heading {
+	margin-bottom: 0.75rem;
+}
+
+@media (max-width: 700px) {
+	.event-field,
+	.ledger-account-summary {
+		grid-template-columns: 1fr;
+	}
+}

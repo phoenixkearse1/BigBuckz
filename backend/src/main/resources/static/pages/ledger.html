@@ -1,0 +1,131 @@
+<!doctype html>
+<html lang="en">
+	<head>
+		<meta charset="utf-8">
+		<meta name="viewport" content="width=device-width,initial-scale=1">
+		<title>Account Ledger | Big Buckz</title>
+		<link rel="stylesheet" href="../css/variables.css">
+		<link rel="stylesheet" href="../css/base.css">
+		<link rel="stylesheet" href="../css/components.css">
+		<link rel="stylesheet" href="../css/layout.css">
+		<link rel="stylesheet" href="../css/pages.css">
+		<link rel="stylesheet" href="../css/accounts.css">
+		<link rel="stylesheet" href="../css/journal.css">
+	</head>
+	<body>
+		<div class="app-shell">
+			<aside class="sidebar">
+				<div class="brand">
+					<span class="brand-mark">↗</span>
+					<span>Big Buckz</span>
+				</div>
+				<nav class="nav">
+					<a href="dashboard.html">â–¦ Dashboard</a>
+					<a href="accounts.html">â–¤ Chart of Accounts</a>
+					<a href="journal-entry.html">â‰¡ Journalizing</a>
+					<a href="journals.html">â–¥ Journal Status</a>
+				</nav>
+				<div class="sidebar-bottom nav">
+					<a href="javascript:void(0)" data-logout>↪ Sign Out</a>
+				</div>
+			</aside>
+			<div class="main-shell">
+				<header class="topbar">
+					<button class="mobile-menu-btn" data-mobile-menu>☰</button>
+					<div>
+					</div>
+					<div class="user-menu">
+						<div class="avatar" data-user-avatar>BB</div>
+						<div class="user-meta">
+							<strong data-user-name>Big Buckz</strong>
+							<span data-user-role>User</span>
+						</div>
+					</div>
+				</header>
+				<main class="content">
+					<div class="page-heading">
+						<div>
+							<h1>Account Ledger</h1>
+							<p class="muted">Approved journal postings for the selected account.</p>
+						</div>
+						<div class="actions">
+							<a class="btn btn-secondary" href="report-ledger.html">All Ledgers Report</a>
+							<a class="btn btn-secondary" href="accounts.html">Back to Accounts</a>
+							<a class="btn btn-secondary" id="detailsLink" href="#">Account Details</a>
+						</div>
+					</div>
+					<div id="ledgerError" class="journal-error hidden">
+					</div>
+					<section class="card card-pad">
+						<div class="journal-grid four">
+							<div>
+								<span class="small muted">Account</span>
+								<a class="account-ledger-link" id="ledgerAccountName" href="#">â€”</a>
+							</div>
+							<div>
+								<span class="small muted">Number</span>
+								<a class="account-ledger-link" id="ledgerAccountNumber" href="#">â€”</a>
+							</div>
+							<div>
+								<span class="small muted">Normal Side</span>
+								<strong id="ledgerNormalSide">â€”</strong>
+							</div>
+							<div>
+								<span class="small muted">Initial Balance</span>
+								<strong id="ledgerInitialBalance">â€”</strong>
+							</div>
+						</div>
+					</section>
+					<section class="card card-pad mt-2">
+						<div class="journal-grid four">
+							<div class="field">
+								<label>From</label>
+								<input class="input" id="ledgerFrom" type="date">
+							</div>
+							<div class="field">
+								<label>To</label>
+								<input class="input" id="ledgerTo" type="date">
+							</div>
+							<div class="field">
+								<label>Account Name</label>
+								<input class="input" id="ledgerAccountSearch">
+							</div>
+							<div class="field">
+								<label>Exact Amount</label>
+								<input class="input" id="ledgerAmount" inputmode="decimal">
+							</div>
+						</div>
+						<div class="journal-actions mt-2">
+							<button class="btn btn-primary" id="applyLedgerFilters">Apply Filters</button>
+							<button class="btn btn-secondary" id="clearLedgerFilters">Clear</button>
+						</div>
+					</section>
+					<section class="card mt-2">
+						<div class="table-wrap">
+							<table class="table accounting-ledger-table">
+								<thead>
+									<tr>
+										<th>Date</th>
+										<th>Description</th>
+										<th>PR</th>
+										<th>Debit</th>
+										<th>Credit</th>
+										<th>Balance</th>
+									</tr>
+								</thead>
+								<tbody id="ledgerBody">
+								</tbody>
+							</table>
+						</div>
+						<div class="card-pad">
+							<button class="btn btn-secondary hidden" id="loadMoreLedger">Load More</button>
+						</div>
+					</section>
+				</main>
+			</div>
+		</div>
+		<script type="module" src="../js/pages/ledger.js">
+		</script>
+	</body>
+</html>
+
