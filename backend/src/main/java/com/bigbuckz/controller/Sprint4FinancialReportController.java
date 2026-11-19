@@ -22,8 +22,9 @@ public class Sprint4FinancialReportController {
     }
 
     @GetMapping("/trial-balance")
-    public List<TrialBalanceLine> trialBalance(Authentication auth,@RequestParam LocalDate asOf) {
-        return service.trialBalance(auth.getName(),asOf);
+    public List<TrialBalanceLine> trialBalance(Authentication auth,@RequestParam LocalDate asOf,
+            @RequestParam(defaultValue = "adjusted") String stage) {
+        return service.trialBalance(auth.getName(),asOf,stage);
     }
 
     @GetMapping("/income-statement")
@@ -51,9 +52,12 @@ public class Sprint4FinancialReportController {
 
     @GetMapping("/trial-balance/download")
     public ResponseEntity<byte[]> trialBalanceDownload(Authentication auth, @RequestParam LocalDate asOf,
-            @RequestParam(defaultValue = "html") String format) {
+            @RequestParam(defaultValue = "html") String format,
+            @RequestParam(defaultValue = "adjusted") String stage) {
         validateFormat(format);
-        return download("trial-balance-" + asOf, service.trialBalanceHtml(auth.getName(), asOf), format);
+        String validated = Sprint4FinancialReportService.validateTrialStage(stage);
+        return download("trial-balance-" + validated + "-" + asOf,
+            service.trialBalanceHtml(auth.getName(), asOf, validated), format);
     }
 
     @GetMapping("/income-statement/download")
