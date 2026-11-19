@@ -28,6 +28,11 @@ public class FinancialReportEmailService {
 
     public void send(String username, String report, LocalDate asOf, LocalDate from, LocalDate to,
                      String recipientEmail) {
+        send(username, report, asOf, from, to, recipientEmail, "adjusted");
+    }
+
+    public void send(String username, String report, LocalDate asOf, LocalDate from, LocalDate to,
+                     String recipientEmail, String stage) {
         var manager = username == null ? null : users.findByUsername(username).orElse(null);
         if (manager == null || manager.getRole() == null
                 || !"MANAGER".equalsIgnoreCase(manager.getRole().getName())
@@ -51,8 +56,9 @@ public class FinancialReportEmailService {
         String title;
         switch (report) {
             case "trial-balance" -> {
-                title = "Trial Balance";
-                html = reports.trialBalanceHtml(username, asOf);
+                String validated = Sprint4FinancialReportService.validateTrialStage(stage);
+                title = "adjusted".equals(validated) ? "Adjusted Trial Balance (Pre-closing)" : "Post-closing Trial Balance";
+                html = reports.trialBalanceHtml(username, asOf, validated);
             }
             case "income-statement" -> {
                 title = "Income Statement";
