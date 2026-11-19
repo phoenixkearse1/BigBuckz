@@ -10,9 +10,14 @@ const isLocalhost = window.location.hostname === "localhost" ||
 const configuredApiUrl = typeof window.__BIGBUCKZ_API_BASE_URL === "string"
   && /^https?:\/\//.test(window.__BIGBUCKZ_API_BASE_URL)
   ? window.__BIGBUCKZ_API_BASE_URL.replace(/\/$/, "") : null;
-export const API_BASE_URL = configuredApiUrl || (isLocalhost
-  ? "http://localhost:8080"
-  : "https://bigbuckz.onrender.com");
+// When frontend assets are packaged into the backend's own static resources,
+// use the current origin for all requests. This keeps JSESSIONID and the CSRF
+// token first-party in Safari; credentials: include does NOT override Safari's
+// third-party cookie restrictions when hosted on a separate Render site.
+const isSameOriginBackend = window.location.hostname === "bigbuckz.onrender.com";
+export const API_BASE_URL = configuredApiUrl || (isSameOriginBackend
+  ? window.location.origin
+  : isLocalhost ? "http://localhost:8080" : "https://bigbuckz.onrender.com");
 const delay = (ms = 250) => new Promise(resolve => setTimeout(resolve, ms));
 function jsonHeaders() {
 	return { "Content-Type": "application/json" };
