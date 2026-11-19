@@ -499,3 +499,26 @@ a.role-disabled {
   margin: .15rem 0;
   padding: .2rem .45rem;
 }
+
+/* Audit differences should stand out without relying on color alone. */
+.audit-value-before {
+  background: #fff0ee;
+  color: #7b1d14;
+  border-left: 5px solid #c13b30;
+  font-weight: 700;
+  padding: 0.18rem 0.35rem;
+  display: block;
+}
+.audit-value-after {
+  background: #d7f9e1;
+  color: #164c2f;
+  border-left: 5px solid #128043;
+  font-weight: 700;
+  padding: 0.18rem 0.35rem;
+  display: block;
+}
+.audit-value-unchanged {
+  opacity: .70;
+  display: block;
+  padding: 0.12rem 0.35rem;
+}
