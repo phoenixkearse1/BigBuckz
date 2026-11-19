@@ -30,6 +30,7 @@ class JournalServiceTest {
         when(journals.lock(1)).thenReturn(true);
         when(journals.findById(1)).thenReturn(journal("DRAFT", 7L));
         when(journals.findEntryKind(1)).thenReturn("STANDARD");
+        when(journals.hasSourceDocuments(1)).thenReturn(true);
         when(lines.findByJournal(1)).thenReturn(List.of());
     }
 
@@ -111,6 +112,22 @@ class JournalServiceTest {
         service.updateLine("author", 1, 3,
             new JournalLineRequest(1, 22L, "DEBIT", new BigDecimal("12.00"), null));
         verify(lines).updateLine(eq(1L), eq(3L), any());
+    }
+
+    @Test void balancedDraftWithoutDocumentCannotBeSubmitted() {
+        when(journals.hasSourceDocuments(1)).thenReturn(false);
+        var ex=assertThrows(JournalOperationException.class, ()-> service.submit("author",1));
+        assertEquals("JRN012",ex.getCode());
+        assertEquals(409,ex.getStatus().value());
+        verify(journals,never()).submit(anyLong());
+    }
+
+    @Test void pendingJournalWithoutDocumentCannotBeApproved() {
+        manager();
+        when(journals.hasSourceDocuments(1)).thenReturn(false);
+        var ex=assertThrows(JournalOperationException.class, ()-> service.approve("manager",1));
+        assertEquals("JRN012",ex.getCode());
+        verify(journals,never()).approve(anyLong(),anyLong());
     }
 
     @Test void rejectedLinesCanBeCorrectedAndResubmitted() {
