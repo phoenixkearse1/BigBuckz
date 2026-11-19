@@ -300,9 +300,9 @@ ALTER TABLE public.journal_entries DISABLE TRIGGER trg_bb_s3_audit_header;
 -- FK constraints stay ENABLED. If legacy triggers enforce immutability, abort
 -- and roll back rather than bypassing unknown application protections.
 DELETE FROM public.ledger_postings p
- WHERE EXISTS(SELECT 1 FROM bb_cleanup_archive_20261119.ledger_postings a
-              WHERE a.journal_entry_id=p.journal_entry_id
-                AND a.journal_entry_line_id=p.journal_entry_line_id);
+ WHERE EXISTS(SELECT 1 FROM bb_extra_journals x WHERE x.id=p.journal_entry_id)
+    OR EXISTS(SELECT 1 FROM bb_cleanup_archive_20261119.journal_entry_lines l
+              WHERE l.id=p.journal_entry_line_id);
 DELETE FROM public.journal_approval_history a USING bb_extra_journals x
  WHERE a.journal_entry_id=x.id;
 DELETE FROM public.journal_attachments a USING bb_extra_journals x
@@ -344,8 +344,10 @@ BEGIN
     OR (SELECT count(*) FROM public.journal_attachments a JOIN bb_extra_journals x ON x.id=a.journal_entry_id)<>0
     OR (SELECT count(*) FROM public.journal_approval_history a JOIN bb_extra_journals x ON x.id=a.journal_entry_id)<>0
     OR (SELECT count(*) FROM public.journal_notifications a JOIN bb_extra_journals x ON x.id=a.journal_entry_id)<>0
-    OR (SELECT count(*) FROM public.ledger_postings p JOIN bb_cleanup_archive_20261119.ledger_postings a
-          ON a.journal_entry_id=p.journal_entry_id AND a.journal_entry_line_id=p.journal_entry_line_id)<>0
+    OR (SELECT count(*) FROM public.ledger_postings p
+       WHERE EXISTS(SELECT 1 FROM bb_extra_journals x WHERE x.id=p.journal_entry_id)
+          OR EXISTS(SELECT 1 FROM bb_cleanup_archive_20261119.journal_entry_lines l
+                    WHERE l.id=p.journal_entry_line_id))<>0
  THEN RAISE EXCEPTION 'Post-cleanup journal/ledger row counts mismatch; rolled back'; END IF;
  SELECT * INTO s FROM public.bb_s4_financial_summary(DATE '2010-04-01',DATE '2010-04-30');
  IF s.trial_debits<>36195 OR s.trial_credits<>36195
