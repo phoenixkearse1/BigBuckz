@@ -20,6 +20,8 @@ import java.time.Duration;
 @Service
 public class EmailService {
 
+    private static final org.slf4j.Logger LOG = org.slf4j.LoggerFactory.getLogger(EmailService.class);
+
     private static final tools.jackson.databind.json.JsonMapper JSON =
         tools.jackson.databind.json.JsonMapper.builder().build();
 
@@ -95,6 +97,14 @@ public class EmailService {
 
         } catch (Exception ex) {
             if (ex instanceof InterruptedException) Thread.currentThread().interrupt();
+            // Log status and transport only; never log recipient data, mail content,
+            // provider response bodies or the API token.
+            String provider = resendApiKey != null && !resendApiKey.isBlank() ? "Resend" : "SMTP";
+            LOG.warn("Email delivery rejected: provider={}, errorType={}, detail={}",
+                provider, ex.getClass().getSimpleName(),
+                ex instanceof IllegalStateException && ex.getMessage() != null
+                        && ex.getMessage().matches("Resend email API returned HTTP [0-9]{3}")
+                    ? ex.getMessage() : "Transport or provider failure");
             log.setDeliveryStatus("FAILED");
             emailLogRepository.save(log);
             throw new IllegalStateException(
