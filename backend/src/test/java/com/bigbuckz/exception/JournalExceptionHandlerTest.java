@@ -62,6 +62,15 @@ class JournalExceptionHandlerTest {
         assertEquals("Debits and credits must balance.", result.getBody().get("error"));
     }
 
+    @Test void missingSourceDocumentSqlErrorReturnsFriendlyCode() {
+        when(catalog.findMessage("JRN012")).thenReturn("Attach a source document before submitting.");
+        var result=handler.database(new DataIntegrityViolationException("internal SQL",
+            new SQLException("JRN012: Trigger validation", "P0001")));
+        assertEquals(HttpStatus.BAD_REQUEST,result.getStatusCode());
+        assertEquals("JRN012",result.getBody().get("code"));
+        assertEquals("Attach a source document before submitting.",result.getBody().get("error"));
+    }
+
     @ParameterizedTest @ValueSource(strings = {"23505", "23503", "23514", "08006"})
     void mapsSqlStatesToSafeResponses(String state) {
         var result = handler.database(new DataIntegrityViolationException("secret SQL", new SQLException("secret constraint", state)));

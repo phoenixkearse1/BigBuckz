@@ -27,7 +27,7 @@ import java.util.regex.Pattern;
 @Order(Ordered.HIGHEST_PRECEDENCE)
 @RestControllerAdvice(assignableTypes = {JournalController.class, LedgerController.class, JournalAttachmentController.class, AccountEmailController.class, Sprint4FinancialReportController.class, FinancialReportEmailController.class})
 public class JournalExceptionHandler {
-    private static final Pattern JOURNAL_CODE = Pattern.compile("\\bJRN00[1-9]\\b|\\bJRN01[01]\\b");
+    private static final Pattern JOURNAL_CODE = Pattern.compile("\\bJRN00[1-9]\\b|\\bJRN01[0-2]\\b");
     private final ObjectProvider<JournalErrorRepository> errors;
 
     // Resolve lazily: unrelated MVC controller slices also discover global advice beans.
@@ -108,6 +108,7 @@ public class JournalExceptionHandler {
                 case "METHOD_NOT_ALLOWED" -> "This request method is not supported.";
                 case "FORBIDDEN" -> "You do not have permission to change this journal.";
                 case "SELF_APPROVAL" -> "A manager cannot approve a journal they created.";
+                case "JRN012" -> "Attach at least one valid source document before submitting this journal.";
                 case "ATTACHMENT_TYPE" -> "Provide a valid PDF, Word, Excel, UTF-8 CSV, JPG or PNG source document.";
                 case "ATTACHMENT_SIZE" -> "Source documents must be no larger than 10 MiB.";
                 case "STORAGE_UNAVAILABLE" -> "Unable to access the source document. Please try again.";
