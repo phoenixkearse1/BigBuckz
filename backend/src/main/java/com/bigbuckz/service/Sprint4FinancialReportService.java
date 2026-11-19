@@ -48,6 +48,19 @@ public class Sprint4FinancialReportService {
         manager(username);asOf(asOf);return reports.trialBalance(asOf);
     }
 
+    public static String validateTrialStage(String stage) {
+        if (stage == null || stage.isBlank() || "adjusted".equalsIgnoreCase(stage))
+            return "adjusted";
+        if ("post-closing".equalsIgnoreCase(stage)) return "post-closing";
+        throw new JournalOperationException(HttpStatus.BAD_REQUEST, "INVALID_REQUEST");
+    }
+
+    public List<TrialBalanceLine> trialBalance(String username, LocalDate asOf, String stage) {
+        manager(username);
+        asOf(asOf);
+        return reports.trialBalanceStage(asOf, validateTrialStage(stage));
+    }
+
     public List<IncomeStatementLine> incomeStatement(String username,LocalDate from,LocalDate to) {
         manager(username);period(from,to);return reports.incomeStatement(from,to);
     }
@@ -66,9 +79,19 @@ public class Sprint4FinancialReportService {
 
     // Each export reads rows and SQL-calculated totals in the same repeatable-read snapshot.
     public String trialBalanceHtml(String username, LocalDate asOf) {
-        var rows = trialBalance(username, asOf);
-        var totals = reports.summary(asOf, asOf);
-        return formatter.trialBalance(asOf, rows, totals.trialDebits(), totals.trialCredits());
+        return trialBalanceHtml(username, asOf, "adjusted");
+    }
+
+    public String trialBalanceHtml(String username, LocalDate asOf, String stage) {
+        var normalized = validateTrialStage(stage);
+        var rows = trialBalance(username, asOf, normalized);
+        var debits = rows.stream().map(TrialBalanceLine::debitBalance)
+            .reduce(java.math.BigDecimal.ZERO, java.math.BigDecimal::add);
+        var credits = rows.stream().map(TrialBalanceLine::creditBalance)
+            .reduce(java.math.BigDecimal.ZERO, java.math.BigDecimal::add);
+        String title = "adjusted".equals(normalized)
+            ? "Adjusted Trial Balance (Pre-closing)" : "Post-closing Trial Balance";
+        return formatter.trialBalance(asOf, rows, debits, credits, title);
     }
 
     public String incomeStatementHtml(String username, LocalDate from, LocalDate to) {
