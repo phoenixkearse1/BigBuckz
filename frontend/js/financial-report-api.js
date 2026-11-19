@@ -51,7 +51,7 @@ function reportPath(report, action, dates, format = null) {
 }
 
 export const financialReportApi = {
-	getTrialBalance(asOf) { return request(`/api/reports/financial/trial-balance?${query({ asOf })}`); },
+	getTrialBalance(asOf, stage = "adjusted") { return request(`/api/reports/financial/trial-balance?${query({ asOf, stage })}`); },
 	getIncomeStatement(from, to) { return request(`/api/reports/financial/income-statement?${query({ from, to })}`); },
 	getBalanceSheet(asOf) { return request(`/api/reports/financial/balance-sheet?${query({ asOf })}`); },
 	getRetainedEarnings(from, to) { return request(`/api/reports/financial/retained-earnings?${query({ from, to })}`); },
