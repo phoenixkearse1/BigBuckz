@@ -134,8 +134,9 @@ public final class FinancialReportPdf {
             if (finalTotal) {
                 // Accounting double-rule belongs under the final monetary amounts,
                 // not stretched across the entire page below the table.
-                // Trial balance has two money columns; other statements have one.
-                int firstMoneyColumn = "Trial Balance".equals(table.title)
+                // Both adjusted and post-closing trial balances have two money columns;
+                // all other financial statements have one.
+                int firstMoneyColumn = table.title.contains("Trial Balance")
                     ? Math.max(0, cells.size() - 2) : cells.size() - 1;
                 float lowerBaseline = y + 14; // last printed baseline minus 4 points
                 for (int col = firstMoneyColumn; col < cells.size(); col++) {
