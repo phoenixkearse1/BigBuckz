@@ -201,6 +201,18 @@ public class JournalRepository {
         return jdbc.update("DELETE FROM public.journal_entries WHERE id=? AND status='DRAFT'", id);
     }
 
+    /** Checked inside the locked journal transaction, before submission or approval. */
+    public boolean hasSourceDocuments(long id) {
+        Boolean found = jdbc.queryForObject("""
+            SELECT EXISTS(
+                SELECT 1 FROM public.journal_source_documents
+                WHERE journal_entry_id = ? AND file_size_bytes > 0
+                  AND storage_object_path IS NOT NULL
+            )
+            """, Boolean.class, id);
+        return Boolean.TRUE.equals(found);
+    }
+
     public int submit(long id) {
         return jdbc.update("""
             UPDATE public.journal_entries SET status='PENDING'
