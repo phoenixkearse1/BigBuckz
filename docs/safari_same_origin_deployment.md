@@ -25,3 +25,19 @@ Safari settings may temporarily allow third-party tracking cookies if `Prevent C
 - Do not change the production Postgres journal data: the 28 solved-problem journals are fully reconciled.
 
 The local development `localhost:5500` -> `localhost:8080` routing and the existing standalone frontend remain untouched until an intentional deployment switch.
+
+
+## Render configuration-free deployment (selected for current production)
+The current Render backend service is already configured with Root Directory `backend/`, Dockerfile `./Dockerfile`, Docker context `.`, and automatic deploy on commits to `main`. Changing these dashboard settings is not necessary.
+
+The companion PR `phoenix/safari-same-origin-embedded-assets` embeds **all 91** files from `frontend/` into `backend/src/main/resources/static/` in the same Git commit, using identical Git blobs. Spring Boot's existing Docker build packages them into the existing executable JAR. The new `Embedded frontend parity` GitHub Actions check asserts the two directories are identical; any future frontend change **must be mirrored** into the backend static directory before merging or the CI check will fail.
+
+To update both copies locally:
+```powershell
+Copy-Item frontend\* backend\src\main\resources\static\ -Recurse -Force
+```
+For deletions, perform a proper directory synchronization (remove stale assets from embedded copy) before commit. The parity CI enforces equality.
+
+Once this PR merges and Render's **existing automatic backend deploy** succeeds, use `https://bigbuckz.onrender.com/index.html` on Safari. The earlier PR #85 API helper recognizes this hostname and routes requests to the same origin. No environment-secret, database or session-security changes were made. `SESSION_COOKIE_SECURE=true` on the existing HTTPS backend remains recommended; the Safari fix does not depend on changing any credentials.
+
+The earlier Dockerfile.same-origin plan is still available for future deployments but is **not required** for the embedded-assets route. This route avoids a Render dashboard settings change.
