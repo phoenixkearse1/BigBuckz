@@ -117,3 +117,27 @@
 		display: none !important;
 	}
 }
+
+/* Professor feedback: ruled statement totals, clear currency alignment. */
+.financial-report-table tfoot .financial-final-total td,
+.financial-report-table tfoot tr:last-child td {
+    border-top: 1px solid currentColor;
+    border-bottom: 4px double currentColor;
+    font-weight: 750;
+}
+.financial-final-amount {
+    display: inline-block;
+    width: fit-content;
+    padding-bottom: 0.22rem;
+    border-bottom: 4px double currentColor;
+    font-variant-numeric: tabular-nums;
+}
+.financial-summary-item strong, .financial-report-table .money {
+    font-variant-numeric: tabular-nums;
+}
+@media print {
+    .financial-final-amount,
+    .financial-report-table tfoot tr:last-child td {
+        border-bottom: 4px double #111 !important;
+    }
+}
