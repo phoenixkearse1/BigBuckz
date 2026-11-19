@@ -54,8 +54,7 @@ class Sprint4ReportOutputTest {
     private static long countPdfLineSegments(byte[] bytes) throws Exception {
         try (var document=Loader.loadPDF(bytes)) {
             var parser=new org.apache.pdfbox.pdfparser.PDFStreamParser(document.getPage(0));
-            parser.parse();
-            return parser.getTokens().stream()
+            return parser.parse().stream()
                 .filter(t -> t instanceof org.apache.pdfbox.contentstream.operator.Operator)
                 .map(t -> ((org.apache.pdfbox.contentstream.operator.Operator)t).getName())
                 .filter("l"::equals).count();
