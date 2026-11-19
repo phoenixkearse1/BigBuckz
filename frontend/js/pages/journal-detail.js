@@ -1,3 +1,4 @@
+import { journalReference } from "../journal-reference.js";
 import { api } from "../api.js";
 import { requestConfirmation } from "../confirm-dialog.js";
 import { getSession, requireSession } from "../auth.js";
@@ -20,9 +21,7 @@ function accountName(accountId) { const account = accounts.find(item => Number(i
 
 function postingReference(line, approved) {
     if (!approved) return "—";
-    const account = accounts.find(item => Number(item.accountId) === Number(line.accountId));
-    const accountNumber = account?.accountNumber ?? line.accountId;
-    return `<a class="account-ledger-link" href="ledger.html?id=${encodeURIComponent(line.accountId)}" title="Open posted account ledger">${escapeHtml(accountNumber)}</a>`;
+    return `<a class="journal-posting-reference" href="journal-detail.html?id=${encodeURIComponent(line.journalEntryId)}" title="View source journal">${escapeHtml(journalReference(line.journalEntryId))}</a>`;
 }
 
 function render() {
