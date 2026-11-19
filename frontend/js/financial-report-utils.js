@@ -55,3 +55,11 @@ export function filename(report, dates, format) {
 	const datePart = dates.asOf ? dates.asOf : `${dates.from}_to_${dates.to}`;
 	return `${report}_${datePart}.${format}`;
 }
+
+/** Display-only filtering. Never alter the summary totals returned by the database. */
+export function nonZeroReportRows(rows, fields) {
+    return rows.filter(row => fields.some(field => {
+        const value = Number(row[field] ?? 0);
+        return Number.isFinite(value) && Math.abs(value) >= 0.005;
+    }));
+}
