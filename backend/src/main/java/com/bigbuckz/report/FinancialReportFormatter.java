@@ -14,7 +14,12 @@ import java.util.Objects;
 public final class FinancialReportFormatter {
     public String trialBalance(LocalDate asOf, List<TrialBalanceLine> lines,
                                BigDecimal totalDebits, BigDecimal totalCredits) {
-        StringBuilder html = start("Trial Balance", asOf(asOf));
+        return trialBalance(asOf, lines, totalDebits, totalCredits, "Adjusted Trial Balance (Pre-closing)");
+    }
+
+    public String trialBalance(LocalDate asOf, List<TrialBalanceLine> lines,
+                               BigDecimal totalDebits, BigDecimal totalCredits, String title) {
+        StringBuilder html = start(title, asOf(asOf));
         table(html, "Account number", "Account name", "Debit", "Credit");
         for (var line : lines) {
             if (isZero(line.debitBalance()) && isZero(line.creditBalance())) continue;
