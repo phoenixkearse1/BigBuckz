@@ -1,3 +1,4 @@
+import { journalReference } from "../journal-reference.js";
 import { api } from "../api.js";
 import { requestConfirmation } from "../confirm-dialog.js";
 import { getSession, requireSession } from "../auth.js";
@@ -83,7 +84,7 @@ function render(rows) {
 	currentRows = rows;
 	updateSummary(rows);
 	body.innerHTML = rows.length ? rows.map(r => `<tr>
-		<td><a class="journal-entry-link" href="journal-detail.html?id=${r.id}">#${r.id}</a></td>
+		<td><a class="journal-entry-link" href="journal-detail.html?id=${r.id}">${escapeHtml(journalReference(r.id))}</a></td>
 		<td>${r.entryDate || "—"}</td>
 		<td>${escapeHtml(r.description || "—")}</td>
 		<td>${accountHtml(r, "DEBIT") || "—"}</td>
