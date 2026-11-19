@@ -24,8 +24,9 @@ public class FinancialReportEmailController {
             @RequestParam(required = false) LocalDate asOf,
             @RequestParam(required = false) LocalDate from,
             @RequestParam(required = false) LocalDate to,
+            @RequestParam(defaultValue = "adjusted") String stage,
             @RequestBody(required = false) FinancialReportEmailRequest request) {
         service.send(auth.getName(), report, asOf, from, to,
-            request == null ? null : request.recipientEmail());
+            request == null ? null : request.recipientEmail(), stage);
     }
 }
