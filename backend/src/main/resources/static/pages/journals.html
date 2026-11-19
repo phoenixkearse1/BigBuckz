@@ -1,0 +1,188 @@
+<!doctype html>
+<html lang="en">
+	<head>
+		<meta charset="utf-8">
+		<meta name="viewport" content="width=device-width, initial-scale=1">
+		<title>Journal Reports | Big Buckz</title>
+		<link rel="stylesheet" href="../css/variables.css">
+		<link rel="stylesheet" href="../css/base.css">
+		<link rel="stylesheet" href="../css/components.css">
+		<link rel="stylesheet" href="../css/layout.css">
+		<link rel="stylesheet" href="../css/pages.css">
+		<link rel="stylesheet" href="../css/accounts.css">
+		<link rel="stylesheet" href="../css/journal.css">
+		<style>
+			.report-summary { display:grid; grid-template-columns:repeat(5,minmax(0,1fr)); gap:1rem; }
+			.report-summary .card { padding:1rem; }
+			.report-summary strong { display:block; font-size:1.35rem; margin-top:.25rem; }
+			.report-toolbar { display:flex; gap:.75rem; flex-wrap:wrap; align-items:end; justify-content:space-between; }
+			.report-downloads { display:flex; gap:.5rem; flex-wrap:wrap; }
+			.report-filter-grid { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:1rem; }
+			@media (max-width:1100px) { .report-summary,.report-filter-grid { grid-template-columns:repeat(2,minmax(0,1fr)); } }
+			@media (max-width:700px) { .report-summary,.report-filter-grid { grid-template-columns:1fr; } }
+			.journal-row-actions { display:flex; flex-direction:column; align-items:stretch; gap:10px; min-width:116px; }
+			.journal-row-actions .btn { display:flex; justify-content:center; align-items:center; min-height:36px; white-space:nowrap; }
+			.journal-action-notice { position:sticky; bottom:12px; z-index:20; padding:12px 16px; border-radius:8px; margin-top:12px; font-weight:600; box-shadow:0 4px 16px #0002; }
+			.journal-notice-error { background:#fff0f0; color:#8e2020; border:1px solid #d99191; }
+			.journal-notice-success { background:#edf9ef; color:#195c31; border:1px solid #92c49d; }
+			@media print {
+				.journal-action-notice { display:none !important; }
+				.sidebar,.topbar,.journal-actions,.journal-tabs,.report-downloads,#createJournalLink { display:none !important; }
+				.main-shell,.content { margin:0 !important; padding:0 !important; }
+				.card { box-shadow:none !important; border:1px solid #ccc !important; }
+				.table { font-size:10pt; }
+			}
+		</style>
+	</head>
+	<body>
+		<div class="app-shell">
+			<aside class="sidebar">
+				<div class="brand">
+					<span class="brand-mark">↗</span>
+					<span>Big Buckz</span>
+				</div>
+				<nav class="nav">
+					<a href="dashboard.html" data-page="dashboard">▦ Dashboard</a>
+					<a href="accounts.html" data-page="accounts">▤ Chart of Accounts</a>
+					<a href="journal-entry.html" data-page="journal">≡ Journalizing</a>
+					<a href="users.html" data-page="users">♙ User Management</a>
+					<a href="pending-requests.html" data-page="requests">◫ Pending Requests</a>
+					<a href="report-users.html" data-page="reports">▥ Reports</a>
+				</nav>
+				<div class="sidebar-bottom nav">
+					<a href="javascript:void(0)" data-logout>↪ Sign Out</a>
+				</div>
+			</aside>
+			<div class="main-shell">
+				<header class="topbar">
+					<button class="mobile-menu-btn" data-mobile-menu type="button">☰</button>
+					<div></div>
+					<div class="user-menu">
+						<div class="avatar" data-user-avatar>BB</div>
+						<div class="user-meta">
+							<strong data-user-name>Big Buckz</strong>
+							<span data-user-role>User</span>
+						</div>
+					</div>
+				</header>
+				<main class="content">
+					<div class="page-heading">
+						<div>
+							<h1>Journal Entries & Reports</h1>
+							<p class="muted">Search, filter, summarize, print, and download journal-entry reports.</p>
+						</div>
+						<a class="btn btn-primary" id="createJournalLink" href="journal-entry.html">Create Journal Entry</a>
+					</div>
+
+					<div id="journalListError" class="journal-error hidden"></div>
+                    <div id="journalActionNotice" class="journal-action-notice hidden" role="status" aria-live="polite"></div>
+
+					<section class="report-summary mt-2" aria-label="Journal report summary">
+						<div class="card"><span class="muted">Entries</span><strong id="summaryEntries">0</strong></div>
+						<div class="card"><span class="muted">Total Debits</span><strong id="summaryDebits">$0.00</strong></div>
+						<div class="card"><span class="muted">Total Credits</span><strong id="summaryCredits">$0.00</strong></div>
+						<div class="card"><span class="muted">Pending</span><strong id="summaryPending">0</strong></div>
+						<div class="card"><span class="muted">Rejected</span><strong id="summaryRejected">0</strong></div>
+					</section>
+
+					<section class="card card-pad mt-2">
+						<div class="report-toolbar">
+							<div class="field" style="min-width:260px">
+								<label for="journalReportPreset">Report Type</label>
+								<select class="input" id="journalReportPreset">
+									<option value="ALL">Full Journal Register</option>
+									<option value="PENDING">Pending Approval Report</option>
+									<option value="APPROVED">Approved Journal Report</option>
+									<option value="REJECTED">Rejected Journal Report</option>
+									<option value="DRAFT">Draft Journal Report</option>
+									<option value="POSTED">Posted Journal Report</option>
+									<option value="UNPOSTED">Unposted Journal Report</option>
+									<option value="BALANCED">Balanced Entries Report</option>
+									<option value="UNBALANCED">Unbalanced Entries Report</option>
+								</select>
+							</div>
+							<div class="report-downloads">
+								<button class="btn btn-secondary" id="downloadJournalCsv" type="button">Download CSV</button>
+								<button class="btn btn-secondary" id="downloadJournalJson" type="button">Download JSON</button>
+								<button class="btn btn-secondary" id="printJournalReport" type="button">Print / Save PDF</button>
+							</div>
+						</div>
+
+						<div class="journal-tabs mt-2">
+							<button class="btn btn-secondary active" data-status type="button">All</button>
+							<button class="btn btn-secondary" data-status="PENDING" type="button">Pending</button>
+							<button class="btn btn-secondary" data-status="APPROVED" type="button">Approved</button>
+							<button class="btn btn-secondary" data-status="REJECTED" type="button">Rejected</button>
+							<button class="btn btn-secondary" data-status="DRAFT" type="button">Draft</button>
+						</div>
+
+						<div class="report-filter-grid mt-2">
+							<div class="field">
+								<label for="journalFrom">From Date</label>
+								<input class="input" id="journalFrom" type="date">
+							</div>
+							<div class="field">
+								<label for="journalTo">To Date</label>
+								<input class="input" id="journalTo" type="date">
+							</div>
+							<div class="field">
+								<label for="journalAccount">Account Name</label>
+								<input class="input" id="journalAccount" type="text" placeholder="Search account name">
+							</div>
+							<div class="field">
+								<label for="journalAmount">Exact Line Amount</label>
+								<input class="input" id="journalAmount" type="text" inputmode="decimal" placeholder="0.00">
+							</div>
+							<div class="field">
+								<label for="journalDescription">Description Contains</label>
+								<input class="input" id="journalDescription" type="text" placeholder="e.g. rent, supplies">
+							</div>
+							<div class="field">
+								<label for="journalId">Journal ID</label>
+								<input class="input" id="journalId" type="number" min="1" placeholder="Entry ID">
+							</div>
+							<div class="field">
+								<label for="journalMinTotal">Minimum Entry Total</label>
+								<input class="input" id="journalMinTotal" type="number" min="0" step="0.01" placeholder="0.00">
+							</div>
+							<div class="field">
+								<label for="journalMaxTotal">Maximum Entry Total</label>
+								<input class="input" id="journalMaxTotal" type="number" min="0" step="0.01" placeholder="No maximum">
+							</div>
+						</div>
+
+						<div class="journal-actions mt-2">
+							<button class="btn btn-primary" id="applyJournalFilters" type="button">Apply Filters</button>
+							<button class="btn btn-secondary" id="clearJournalFilters" type="button">Clear All</button>
+						</div>
+					</section>
+
+					<section class="card mt-2">
+						<div class="table-wrap">
+							<table class="table journal-register-table">
+								<thead>
+									<tr>
+										<th>ID</th>
+										<th>Date</th>
+										<th>Description</th>
+										<th>Debit Accounts (Number — Name)</th>
+										<th>Credit Accounts (Number — Name)</th>
+										<th>Status</th>
+										<th>Lines</th>
+										<th>Debits</th>
+										<th>Credits</th>
+										<th>Balanced</th>
+										<th>Posted</th>
+										<th>Actions</th>
+									</tr>
+								</thead>
+								<tbody id="journalsBody"></tbody>
+							</table>
+						</div>
+					</section>
+				</main>
+			</div>
+		</div>
+		<script type="module" src="../js/pages/journals.js"></script>
+	</body>
+</html>

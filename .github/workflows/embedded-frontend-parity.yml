@@ -1,0 +1,27 @@
+name: Embedded frontend parity
+on:
+  pull_request:
+    paths:
+      - "frontend/**"
+      - "backend/src/main/resources/static/**"
+      - ".github/workflows/embedded-frontend-parity.yml"
+  push:
+    branches: [main]
+    paths:
+      - "frontend/**"
+      - "backend/src/main/resources/static/**"
+permissions:
+  contents: read
+jobs:
+  parity:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - name: Verify backend-hosted frontend is identical to static frontend
+        run: diff -qr frontend backend/src/main/resources/static
+      - name: Verify key files are included
+        run: |
+          test -f backend/src/main/resources/static/index.html
+          test -f backend/src/main/resources/static/js/api.js
+          test -f backend/src/main/resources/static/pages/dashboard.html

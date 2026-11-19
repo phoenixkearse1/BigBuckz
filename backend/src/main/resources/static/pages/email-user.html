@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="en">
+	<head>
+		<meta charset="utf-8">
+		<meta name="viewport" content="width=device-width, initial-scale=1">
+		<title>Email User | Big Buckz</title>
+		<link rel="stylesheet" href="../css/variables.css">
+		<link rel="stylesheet" href="../css/base.css">
+		<link rel="stylesheet" href="../css/components.css">
+		<link rel="stylesheet" href="../css/layout.css">
+		<link rel="stylesheet" href="../css/pages.css">
+	</head>
+	<body>
+		<div class="app-shell">
+			<aside class="sidebar">
+				<div class="brand">
+					<span class="brand-mark">↗</span>
+					<span>Big Buckz</span>
+				</div>
+				<nav class="nav">
+					<a href="dashboard.html" data-page="dashboard">▦ Dashboard</a>
+					<a href="users.html" data-page="users">♙ User Management</a>
+					<a href="pending-requests.html" data-page="requests">◫ Pending Requests</a>
+					<a href="report-users.html" data-page="reports">▤ Reports</a>
+				</nav>
+				<div class="sidebar-bottom nav">
+					<a href="javascript:void(0)" data-logout>↪ Sign Out</a>
+				</div>
+			</aside>
+			<div class="main-shell">
+				<header class="topbar">
+					<button class="mobile-menu-btn" data-mobile-menu>☰</button>
+					<div>
+					</div>
+					<div class="user-menu">
+						<button type="button" class="avatar" data-user-avatar data-profile-upload aria-label="Change profile picture" title="Change profile picture" style="cursor: pointer; border: none;">JD</button>
+						<input type="file" id="profile-picture-input" accept="image/png,image/jpeg,image/webp" style="display: none;">
+						<dialog id="profile-picture-dialog">
+							<h2>Change Profile Picture</h2>
+							<p>Choose a JPG, PNG, or WebP image to use as your profile picture.</p>
+							<button type="button" id="choose-profile-picture">Choose Picture</button>
+							<button type="button" id="cancel-profile-picture">Cancel</button>
+						</dialog>
+						<div class="user-meta">
+							<strong data-user-name>John Doe</strong>
+							<span data-user-role>Administrator</span>
+						</div>
+					</div>
+				</header>
+				<main class="content">
+					<div class="page-heading">
+						<div>
+							<h1>Email User</h1>
+							<p class="muted">Send an email to a system user from within Big Buckz.</p>
+						</div>
+						<a class="btn btn-secondary" href="users.html">Back to Users</a>
+					</div>
+					<div id="alert" class="alert hidden">
+					</div>
+					<section class="card card-pad" style="max-width:760px">
+						<form id="emailForm" class="auth-form">
+							<div class="field">
+								<label for="recipient">Recipient <span class="required">*</span></label>
+								<select id="recipient" name="recipient" class="select" required>
+									<option value="">Loading users...</option>
+								</select>
+								<p class="small muted">Choose a recipient, or use Email from User Management to preselect one.</p>
+							</div>
+							<div class="field">
+								<label>
+									Subject
+									<span class="required">*</span>
+								</label>
+								<select class="select" name="subject">
+									<option value>Select a subject</option>
+									<option value="Account Update">Account Update</option>
+									<option value="Access Request Follow-up">Access Request Follow-up</option>
+									<option value="Password Notice">Password Notice</option>
+									<option value="General Message">General Message</option>
+								</select>
+							</div>
+							<div class="field">
+								<label>
+									Message
+									<span class="required">*</span>
+								</label>
+								<textarea class="textarea" name="message" placeholder="Write your message...">
+								</textarea>
+							</div>
+							<div class="toolbar">
+								<button class="btn btn-primary" type="submit" disabled>Send Email</button>
+								<button class="btn btn-secondary" type="reset">Clear All</button>
+							</div>
+						</form>
+					</section>
+					<script type="module" src="../js/pages/email-user.js">
+					</script>
+				</main>
+			</div>
+		</div>
+	</body>
+</html>

@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="en">
+	<head>
+		<meta charset="utf-8">
+		<meta name="viewport" content="width=device-width, initial-scale=1">
+		<title>Balance Sheet | Big Buckz</title>
+		<link rel="stylesheet" href="../css/variables.css">
+		<link rel="stylesheet" href="../css/base.css">
+		<link rel="stylesheet" href="../css/components.css">
+		<link rel="stylesheet" href="../css/layout.css">
+		<link rel="stylesheet" href="../css/pages.css">
+		<link rel="stylesheet" href="../css/journal.css">
+		<link rel="stylesheet" href="../css/financial-reports.css">
+	</head>
+	<body>
+		<div class="app-shell">
+			<aside class="sidebar"><div class="brand"><span class="brand-mark">↗</span><span>Big Buckz</span></div><nav class="nav"></nav><div class="sidebar-bottom nav"><a href="javascript:void(0)" data-logout>↪ Sign Out</a></div></aside>
+			<div class="main-shell">
+				<header class="topbar"><button class="mobile-menu-btn" data-mobile-menu type="button">☰</button><div></div><div class="user-menu"><div class="avatar" data-user-avatar>BB</div><div class="user-meta"><strong data-user-name>Big Buckz</strong><span data-user-role>User</span></div></div></header>
+				<main class="content">
+					<div class="page-heading"><div><h1>Balance Sheet</h1><p class="muted">Ending assets, liabilities, and equity as of the selected date.</p></div><div class="actions"><a class="btn btn-secondary" href="reports.html">Back to Reports</a></div></div>
+					<div id="reportError" class="journal-error hidden"></div><div id="reportSuccess" class="journal-success hidden"></div>
+					<section class="card card-pad"><div class="financial-report-controls"><div class="field"><label for="asOfDate">As Of Date</label><input class="input" id="asOfDate" type="date" required></div></div><div class="financial-report-actions"><button class="btn btn-primary" id="generateReport" type="button">Generate / Refresh</button><button class="btn btn-secondary" id="previewPdf" type="button">View PDF</button><button class="btn btn-secondary" id="downloadPdf" type="button">Download PDF</button><button class="btn btn-secondary" id="downloadHtml" type="button">Download HTML</button><button class="btn btn-secondary" id="emailReport" type="button">Email</button><button class="btn btn-secondary" id="printReport" type="button">Print</button></div></section>
+					<section class="card card-pad mt-2"><div id="reportEmpty" class="empty-state">Choose dates and generate the report.</div><div id="reportContent" class="hidden"><div class="table-wrap"><table class="table financial-report-table"><thead><tr><th>Section</th><th>Account #</th><th>Account</th><th>Amount</th></tr></thead><tbody id="reportRows"></tbody></table></div><h2 class="financial-graph-heading">Account Summary</h2><div class="financial-comparison" id="financialComparison" aria-label="Financial comparison"></div><div class="financial-summary-grid mt-2"><div class="financial-summary-item"><span class="muted">Assets</span><strong id="summaryAssets">$0.00</strong></div><div class="financial-summary-item"><span class="muted">Liabilities</span><strong id="summaryLiabilities">$0.00</strong></div><div class="financial-summary-item"><span class="muted">Equity</span><strong class="financial-final-amount" id="summaryEquity">$0.00</strong></div></div><p class="financial-report-note mt-2" id="balanceMessage"></p></div></section>
+				</main>
+			</div>
+		</div>
+		<script type="module" src="../js/pages/balance-sheet.js"></script>
+	</body>
+</html>

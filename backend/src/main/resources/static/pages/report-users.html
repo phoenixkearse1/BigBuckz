@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="en">
+	<head>
+		<meta charset="utf-8">
+		<meta name="viewport" content="width=device-width, initial-scale=1">
+		<title>All Users Report | Big Buckz</title>
+		<link rel="stylesheet" href="../css/variables.css">
+		<link rel="stylesheet" href="../css/base.css">
+		<link rel="stylesheet" href="../css/components.css">
+		<link rel="stylesheet" href="../css/layout.css">
+		<link rel="stylesheet" href="../css/pages.css">
+	</head>
+	<body>
+		<div class="app-shell">
+			<aside class="sidebar">
+				<div class="brand">
+					<span class="brand-mark">↗</span>
+					<span>Big Buckz</span>
+				</div>
+				<nav class="nav">
+					<a href="dashboard.html" data-page="dashboard">▦ Dashboard</a>
+					<a href="users.html" data-page="users">♙ User Management</a>
+					<a href="pending-requests.html" data-page="requests">◫ Pending Requests</a>
+					<a href="report-users.html" data-page="reports">▤ Reports</a>
+				</nav>
+				<div class="sidebar-bottom nav">
+					<a href="javascript:void(0)" data-logout>↪ Sign Out</a>
+				</div>
+			</aside>
+			<div class="main-shell">
+				<header class="topbar">
+					<button class="mobile-menu-btn" data-mobile-menu>☰</button>
+					<div>
+					</div>
+					<div class="user-menu">
+						<button type="button" class="avatar" data-user-avatar data-profile-upload aria-label="Change profile picture" title="Change profile picture" style="cursor: pointer; border: none;">JD</button>
+						<input type="file" id="profile-picture-input" accept="image/png,image/jpeg,image/webp" style="display: none;">
+						<dialog id="profile-picture-dialog">
+							<h2>Change Profile Picture</h2>
+							<p>Choose a JPG, PNG, or WebP image to use as your profile picture.</p>
+							<button type="button" id="choose-profile-picture">Choose Picture</button>
+							<button type="button" id="cancel-profile-picture">Cancel</button>
+						</dialog>
+						<div class="user-meta">
+							<strong data-user-name>John Doe</strong>
+							<span data-user-role>Administrator</span>
+						</div>
+					</div>
+				</header>
+				<main class="content">
+					<div class="page-heading">
+						<div>
+							<h1>All Users Report</h1>
+							<p class="muted">Administrator report of all users in the system.</p>
+						</div>
+						<div class="report-links">
+							<a class="btn btn-secondary" href="reports.html">All Reports</a>
+							<a class="btn btn-secondary" href="journals.html">Journal Report</a>
+							<a class="btn btn-secondary" href="report-ledger.html">Ledger Report</a>
+							<a class="btn btn-secondary" href="event-logs.html">Event Logs</a>
+							<a class="btn btn-secondary" href="report-expired-passwords.html">Expired Passwords</a>
+							<a class="btn btn-secondary" href="report-passwords-expiring.html">Expiring Soon</a>
+							<a class="btn btn-secondary" href="report-requests.html">Access Requests</a>
+						</div>
+					</div>
+					<div class="report-summary">
+						<div class="card">
+							<div class="small muted">Report Count</div>
+							<strong id="reportTotals">Loading...</strong>
+						</div>
+					</div>
+					<div class="report-toolbar">
+						<input class="input" id="reportSearch" placeholder="Filter by name, username, or email...">
+						<select class="select" id="roleFilter">
+							<option value>Role: All</option>
+							<option value="ADMIN">Administrator</option>
+							<option value="MANAGER">Manager</option>
+							<option value="ACCOUNTANT">Accountant</option>
+						</select>
+						<select class="select" id="statusFilter">
+							<option value>Status: All</option>
+							<option value="ACTIVE">Active</option>
+							<option value="INACTIVE">Inactive</option>
+							<option value="SUSPENDED">Suspended</option>
+						</select>
+						<button class="btn btn-primary" id="printReport" type="button">Download / Print PDF</button>
+					</div>
+					<section class="card">
+						<div class="table-wrap">
+							<table class="table">
+								<thead>
+									<tr>
+										<th>Username</th>
+										<th>Name</th>
+										<th>Email</th>
+										<th>Role</th>
+										<th>Status</th>
+										<th>Created</th>
+									</tr>
+								</thead>
+								<tbody id="reportBody">
+								</tbody>
+							</table>
+						</div>
+					</section>
+					<script type="module" src="../js/pages/report-users.js">
+					</script>
+				</main>
+			</div>
+		</div>
+	</body>
+</html>
