@@ -23,6 +23,21 @@ class Sprint4ReportOutputTest {
         assertTrue(html.contains("1240000000"));
     }
 
+    @Test void trialBalanceShowsZeroRetainedEarningsAndDividends() {
+        String html=formatter.trialBalance(DATE,
+            List.of(
+                new TrialBalanceLine(1L,3100000000L,"Retained Earnings","Equity","RE",
+                    BigDecimal.ZERO,BigDecimal.ZERO),
+                new TrialBalanceLine(2L,3200000000L,"Dividends Declared","Equity","RE",
+                    BigDecimal.ZERO,BigDecimal.ZERO),
+                new TrialBalanceLine(3L,1200000000L,"Unused Asset","Asset","BS",
+                    BigDecimal.ZERO,BigDecimal.ZERO)),
+            BigDecimal.ZERO,BigDecimal.ZERO);
+        assertTrue(html.contains("Retained Earnings"));
+        assertTrue(html.contains("Dividends Declared"));
+        assertFalse(html.contains("Unused Asset"));
+    }
+
     @Test void pdfGeneratorEmitsReadableDocumentFromReportHtml() throws Exception {
         String html=formatter.trialBalance(DATE,
             List.of(new TrialBalanceLine(1L,1240000000L,"Cash",

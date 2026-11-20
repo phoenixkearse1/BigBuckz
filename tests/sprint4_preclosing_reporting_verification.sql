@@ -1,4 +1,4 @@
--- Run after database/sprint4_preclosing_reporting_fix.sql (read-only).
+-- Run after database/sprint4_year_end_adjusted_trial_balance.sql (read-only).
 -- The original April 2010 solved-problem fixture expects:
 -- adjusted TB 36,195; post-closing TB 27,295; net income 4,525;
 -- balance sheet A=26,795, L=2,020, E=24,775.
@@ -11,6 +11,11 @@ SELECT 'adjusted_tb' AS check_name,
        SUM(debit_balance) AS debits,SUM(credit_balance) AS credits,
        SUM(debit_balance)=36195.00 AND SUM(credit_balance)=36195.00 AS expected
 FROM public.bb_s4_trial_balance(DATE '2010-04-30');
+
+SELECT 'year_end_adjusted_tb' AS check_name,
+       SUM(debit_balance) AS debits,SUM(credit_balance) AS credits,
+       SUM(debit_balance)=36195.00 AND SUM(credit_balance)=36195.00 AS expected
+FROM public.bb_s4_trial_balance(DATE '2010-12-31');
 
 SELECT 'post_closing_tb' AS check_name,
        SUM(debit_balance) AS debits,SUM(credit_balance) AS credits,

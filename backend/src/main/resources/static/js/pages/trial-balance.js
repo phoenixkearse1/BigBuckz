@@ -1,6 +1,6 @@
 import { financialReportApi } from "../financial-report-api.js";
 import { initializeFinancialReportPage } from "../financial-report-page.js";
-import { clearError, money, showError, escapeHtml, accountLedgerLink, nonZeroReportRows } from "../financial-report-utils.js";
+import { clearError, money, showError, escapeHtml, accountLedgerLink } from "../financial-report-utils.js";
 
 const page = initializeFinancialReportPage();
 const asOf = document.querySelector("#asOfDate");
@@ -21,7 +21,10 @@ async function generate() {
 	]);
 	page.setContentVisible(rows.length > 0, "No trial-balance rows were returned for this date.");
 	if (!rows.length) return;
-	document.querySelector("#reportRows").innerHTML = nonZeroReportRows(rows, ["debitBalance", "creditBalance"]).map(row => `<tr><td>${accountLedgerLink(row.accountId, row.accountNumber)}</td><td>${accountLedgerLink(row.accountId, row.accountName)}</td><td>${escapeHtml(row.category ?? "—")}</td><td>${escapeHtml(row.statement ?? "—")}</td><td class="money">${money(row.debitBalance)}</td><td class="money">${money(row.creditBalance)}</td></tr>`).join("");
+	document.querySelector("#reportRows").innerHTML = rows.filter(row =>
+		(row.category === "Equity" && row.statement === "RE") ||
+		Number(row.debitBalance) !== 0 || Number(row.creditBalance) !== 0
+	).map(row => `<tr><td>${accountLedgerLink(row.accountId, row.accountNumber)}</td><td>${accountLedgerLink(row.accountId, row.accountName)}</td><td>${escapeHtml(row.category ?? "—")}</td><td>${escapeHtml(row.statement ?? "—")}</td><td class="money">${money(row.debitBalance)}</td><td class="money">${money(row.creditBalance)}</td></tr>`).join("");
 	document.querySelector("#totalDebits").textContent = money(summary.trialDebits);
 	document.querySelector("#totalCredits").textContent = money(summary.trialCredits);
 	document.querySelector("#balanceMessage").textContent = summary.trialBalanced ? `Balanced. Difference: ${money(summary.trialDifference)}.` : `Not balanced. Difference: ${money(summary.trialDifference)}.`;
