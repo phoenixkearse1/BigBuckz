@@ -36,6 +36,8 @@ class Sprint4ReportOutputTest {
         assertTrue(html.contains("Retained Earnings"));
         assertTrue(html.contains("Dividends Declared"));
         assertFalse(html.contains("Unused Asset"));
+        assertFalse(html.contains("Retained Earnings</td><td>0.00</td><td>0.00"));
+        assertFalse(html.contains("Dividends Declared</td><td>0.00</td><td>0.00"));
     }
 
     @Test void pdfGeneratorEmitsReadableDocumentFromReportHtml() throws Exception {
@@ -90,5 +92,8 @@ class Sprint4ReportOutputTest {
                 new BigDecimal("1100.00"),new BigDecimal("-600.00"),
                 BigDecimal.ZERO,BigDecimal.ZERO,new BigDecimal("3925.00")));
         assertTrue(re.contains("3,925.00"));
+        assertFalse(re.contains("Period revenue"));
+        assertFalse(re.contains("Period expenses"));
+        assertTrue(income.indexOf("Revenues") < income.indexOf("Expenses"));
     }
 }
