@@ -129,11 +129,18 @@
 }
 
 .calculator-display {
-	width: 100%;
+	width: 280px;
+	max-width: 100%;
 	text-align: right;
 	font-size: 1.4rem;
 	padding: 0.75rem;
 	margin-bottom: 0.75rem;
+}
+
+.calculator-grid [data-calc="C"] {
+	grid-column: 1 / -1;
+	justify-self: center;
+	width: 64px;
 }
 
 @media (max-width: 900px) {
