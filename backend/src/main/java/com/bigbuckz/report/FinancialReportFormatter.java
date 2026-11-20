@@ -15,12 +15,12 @@ public final class FinancialReportFormatter {
     public String trialBalance(LocalDate asOf, List<TrialBalanceLine> lines,
                                BigDecimal totalDebits, BigDecimal totalCredits) {
         StringBuilder html = start("Trial Balance", asOf(asOf));
-        table(html, "Account number", "Account name", "Debit", "Credit");
+        table(html, "trial-balance-table", "Account number", "Account name", "Debit", "Credit");
         for (var line : lines) {
             boolean retainedEarningsAccount = "Equity".equals(line.category()) && "RE".equals(line.statement());
             if (!retainedEarningsAccount && isZero(line.debitBalance()) && isZero(line.creditBalance())) continue;
             row(html, Long.toString(line.accountNumber()), line.accountName(),
-                money(line.debitBalance()), money(line.creditBalance()));
+                blankZero(line.debitBalance()), blankZero(line.creditBalance()));
         }
         row(html, "", "Total", money(totalDebits), money(totalCredits));
         return finish(html, lines.isEmpty());
@@ -29,22 +29,29 @@ public final class FinancialReportFormatter {
     public String incomeStatement(LocalDate from, LocalDate to, List<IncomeStatementLine> lines,
                                   BigDecimal revenue, BigDecimal expenses, BigDecimal netIncome) {
         StringBuilder html = start("Income Statement", period(from, to));
-        table(html, "Category", "Account number", "Account name", "Amount");
+        table(html, "income-statement-table", "Category", "Account number", "Account name", "Amount");
+        sectionRow(html, 4, "Revenues");
         for (var line : lines) {
-            if (isZero(line.periodAmount())) continue;
+            if (isZero(line.periodAmount()) || !"Revenue".equalsIgnoreCase(line.category())) continue;
             row(html, line.category(), Long.toString(line.accountNumber()), line.accountName(),
                 money(line.periodAmount()));
         }
-        row(html, "", "", "Total revenue", money(revenue));
-        row(html, "", "", "Total expenses", money(expenses));
-        row(html, "", "", "Net income (loss)", money(netIncome));
+        rowClass(html, "subtotal", "", "", "Total revenue", money(revenue));
+        sectionRow(html, 4, "Expenses");
+        for (var line : lines) {
+            if (isZero(line.periodAmount()) || !"Expense".equalsIgnoreCase(line.category())) continue;
+            row(html, line.category(), Long.toString(line.accountNumber()), line.accountName(),
+                money(line.periodAmount()));
+        }
+        rowClass(html, "subtotal", "", "", "Total expenses", money(expenses));
+        rowClass(html, "final-total", "", "", "Net income (loss)", money(netIncome));
         return finish(html, lines.isEmpty());
     }
 
     public String balanceSheet(LocalDate asOf, List<BalanceSheetLine> lines,
                                BigDecimal assets, BigDecimal liabilities, BigDecimal equity) {
         StringBuilder html = start("Balance Sheet", asOf(asOf));
-        table(html, "Section", "Account number", "Account name", "Amount");
+        table(html, "balance-sheet-table", "Section", "Account number", "Account name", "Amount");
         for (var line : lines) {
             if (isZero(line.amount())) continue;
             row(html, line.section(), line.accountNumber() == null ? "" : line.accountNumber().toString(),
@@ -58,20 +65,22 @@ public final class FinancialReportFormatter {
 
     public String retainedEarnings(LocalDate from, LocalDate to, RetainedEarnings report) {
         StringBuilder html = start("Retained Earnings Statement", period(from, to));
-        table(html, "Description", "Amount");
+        table(html, "retained-earnings-table", "Description", "Amount");
         row(html, "Beginning retained earnings", money(report.beginningRetainedEarnings()));
-        row(html, "Period revenue", money(report.periodRevenue()));
-        row(html, "Period expenses", money(report.periodExpenses()));
         row(html, "Net income (loss)", money(report.netIncome()));
         row(html, "Dividends", money(report.periodDividends()));
-        row(html, "Direct retained earnings changes", money(report.directReChange()));
-        row(html, "Ending retained earnings", money(report.endingRetainedEarnings()));
+        if (!isZero(report.directReChange())) row(html, "Direct retained earnings changes", money(report.directReChange()));
+        rowClass(html, "final-total", "Ending retained earnings", money(report.endingRetainedEarnings()));
         return finish(html, false);
     }
 
     /** Exact currency zero check; do not change database-calculated report totals. */
     private static boolean isZero(BigDecimal value) {
         return value == null || value.compareTo(BigDecimal.ZERO) == 0;
+    }
+
+    private static String blankZero(BigDecimal value) {
+        return isZero(value) ? "" : money(value);
     }
 
     private static String asOf(LocalDate date) {
@@ -103,32 +112,54 @@ public final class FinancialReportFormatter {
             <style>
             body { font: 16px Arial, sans-serif; color: #111; margin: 2rem; }
             main { max-width: 70rem; margin: auto; }
+            .report-brand { text-align: center; font-weight: bold; margin-bottom: .25rem; }
+            .report-title { text-align: center; margin: 0; }
+            .report-period { text-align: center; margin-top: .35rem; }
             table { border-collapse: collapse; width: 100%%; margin-top: 1.5rem; }
             caption { text-align: left; font-weight: bold; margin-bottom: .5rem; }
             th, td { border-bottom: 1px solid #bbb; padding: .6rem; text-align: left; }
             th { background: #eee; } td { vertical-align: top; overflow-wrap: anywhere; }
-            tbody tr:last-child td { border-top: 1px solid #111; border-bottom: 4px double #111; font-weight: bold; }
-            td:last-child, th:last-child { font-variant-numeric: tabular-nums; }
+            .section-row td { border-bottom: 0; padding-top: 1rem; font-weight: bold; }
+            .subtotal td { border-top: 1px solid #111; font-weight: bold; }
+            tbody tr:last-child td, .final-total td { border-top: 1px solid #111; border-bottom: 4px double #111; font-weight: bold; }
+            .trial-balance-table th:nth-child(3), .trial-balance-table td:nth-child(3),
+            .trial-balance-table th:nth-child(4), .trial-balance-table td:nth-child(4),
+            .income-statement-table th:nth-child(4), .income-statement-table td:nth-child(4),
+            .balance-sheet-table th:nth-child(4), .balance-sheet-table td:nth-child(4),
+            .retained-earnings-table th:nth-child(2), .retained-earnings-table td:nth-child(2) {
+              text-align: right; font-variant-numeric: tabular-nums;
+            }
             @media print {
               body { margin: 0; font-size: 10pt; }
               thead { display: table-header-group; } tr { break-inside: avoid; }
               @page { margin: 15mm; }
             }
             </style></head><body><main>
-            <h1>BigBuckz</h1><h2>%s</h2><p>%s</p>
+            <div class="report-brand">BigBuckz</div><h1 class="report-title">%s</h1><p class="report-period">%s</p>
             """.formatted(escape(title), escape(title), escape(dates)));
     }
 
-    private static void table(StringBuilder html, String... headings) {
-        html.append("<table><caption>Amounts in reporting currency</caption><thead><tr>");
+    private static void table(StringBuilder html, String tableClass, String... headings) {
+        html.append("<table class=\"").append(escape(tableClass)).append("\"><caption>Amounts in reporting currency</caption><thead><tr>");
         for (String heading : headings) html.append("<th scope=\"col\">").append(escape(heading)).append("</th>");
         html.append("</tr></thead><tbody>");
     }
 
     private static void row(StringBuilder html, String... cells) {
-        html.append("<tr>");
+        rowClass(html, "", cells);
+    }
+
+    private static void rowClass(StringBuilder html, String rowClass, String... cells) {
+        html.append("<tr");
+        if (!rowClass.isBlank()) html.append(" class=\"").append(escape(rowClass)).append("\"");
+        html.append(">");
         for (String cell : cells) html.append("<td>").append(escape(cell)).append("</td>");
         html.append("</tr>\n");
+    }
+
+    private static void sectionRow(StringBuilder html, int columns, String label) {
+        html.append("<tr class=\"section-row\"><td colspan=\"").append(columns).append("\">")
+            .append(escape(label)).append("</td></tr>\n");
     }
 
     private static String finish(StringBuilder html, boolean empty) {
