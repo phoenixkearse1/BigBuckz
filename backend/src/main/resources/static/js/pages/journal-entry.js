@@ -19,9 +19,14 @@ function own() { return detail?.journal && Number(detail.journal.createdByUserId
 function editable() { return ["DRAFT", "REJECTED"].includes(detail?.journal?.status); }
 function accountDisplay(a) { return `${a.accountNumber} — ${a.accountName}`; }
 function resolveAccount(v) { const n = v.trim().toLowerCase(); return accounts.find(a => accountDisplay(a).toLowerCase() === n || String(a.accountId) === n || String(a.accountNumber) === n); }
+function usedAccountIds() { return new Set((detail?.lines || []).filter(l => Number(l.id) !== Number(editingLineId)).map(l => Number(l.accountId))); }
+function refreshAccountOptions() {
+	const used = usedAccountIds();
+	document.querySelector("#accountOptions").innerHTML = accounts.map(a => `<option value="${accountDisplay(a).replaceAll('"', '&quot;')}"${used.has(Number(a.accountId)) ? " disabled" : ""}></option>`).join("");
+}
 function accountName(id) { const a = accounts.find(x => Number(x.accountId) === Number(id)); return a ? accountDisplay(a) : `Account ID ${id}`; }
 function nextLineNumber() { return Math.max(0, ...(detail?.lines || []).map(l => Number(l.lineNumber) || 0)) + 1; }
-async function loadAccounts() { accounts = await api.getAccounts({ active: "true" }); document.querySelector("#accountOptions").innerHTML = accounts.map(a => `<option value="${accountDisplay(a).replaceAll('"', '&quot;')}"></option>`).join(""); }
+async function loadAccounts() { accounts = await api.getAccounts({ active: "true" }); refreshAccountOptions(); }
 function render() {
 	const j = detail?.journal, lines = detail?.lines || [], debits = lines.filter(l => l.side === "DEBIT"), credits = lines.filter(l => l.side === "CREDIT"), ordered = [...debits, ...credits];
 	document.querySelector("#journalHeading").textContent = j ? `Journal Entry #${j.id}` : "Create Journal Entry";
@@ -41,6 +46,7 @@ function render() {
 	const valid = Boolean(j?.balanced) && debits.length > 0 && credits.length > 0;
 	document.querySelector("#balanceState").textContent = valid ? "Balanced" : "Not balanced";
 	document.querySelector("#submitJournal").disabled = !(canEdit && valid && sourceDocumentCount > 0);
+	refreshAccountOptions();
 	const requiredNote = document.querySelector("#sourceDocumentRequired");
 	if (requiredNote) requiredNote.textContent = canEdit && sourceDocumentCount === 0
 		? "Required: upload at least one source document before submission." : "";
@@ -94,6 +100,8 @@ document.querySelector("#lineForm").addEventListener("submit", async (e) => {
 	const a = resolveAccount(document.querySelector("#lineAccount").value), amount = document.querySelector("#lineAmount").value.trim();
 	if (!a)
 		return showError(new Error("Choose an active account from the Chart of Accounts."));
+	if ((detail?.lines || []).some(l => Number(l.accountId) === Number(a.accountId) && Number(l.id) !== Number(editingLineId)))
+		return showError(new Error("That account is already used in this journal entry."));
 	if (!/^\d+(\.\d{1,2})?$/.test(amount) || Number(amount) <= 0)
 		return showError(new Error("Enter a positive amount with no more than two decimal places."));
 	const existing = editingLineId ? detail.lines.find(l => Number(l.id) === Number(editingLineId)) : null, payload = { lineNumber: existing?.lineNumber || nextLineNumber(), accountId: a.accountId, side: document.querySelector("#lineSide").value, amount, description: document.querySelector("#lineDescription").value.trim() || null };
