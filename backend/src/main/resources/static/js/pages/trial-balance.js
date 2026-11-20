@@ -4,6 +4,7 @@ import { clearError, money, showError, escapeHtml, accountLedgerLink } from "../
 
 const page = initializeFinancialReportPage();
 const asOf = document.querySelector("#asOfDate");
+const displayMoney = value => Number(value ?? 0) === 0 ? "" : money(value);
 asOf.value = page.todayLocal();
 
 function dates() {
@@ -24,9 +25,9 @@ async function generate() {
 	document.querySelector("#reportRows").innerHTML = rows.filter(row =>
 		(row.category === "Equity" && row.statement === "RE") ||
 		Number(row.debitBalance) !== 0 || Number(row.creditBalance) !== 0
-	).map(row => `<tr><td>${accountLedgerLink(row.accountId, row.accountNumber)}</td><td>${accountLedgerLink(row.accountId, row.accountName)}</td><td>${escapeHtml(row.category ?? "—")}</td><td>${escapeHtml(row.statement ?? "—")}</td><td class="money">${money(row.debitBalance)}</td><td class="money">${money(row.creditBalance)}</td></tr>`).join("");
-	document.querySelector("#totalDebits").textContent = money(summary.trialDebits);
-	document.querySelector("#totalCredits").textContent = money(summary.trialCredits);
+	).map(row => `<tr><td>${accountLedgerLink(row.accountId, row.accountNumber)}</td><td>${accountLedgerLink(row.accountId, row.accountName)}</td><td>${escapeHtml(row.category ?? "—")}</td><td>${escapeHtml(row.statement ?? "—")}</td><td class="money">${displayMoney(row.debitBalance)}</td><td class="money">${displayMoney(row.creditBalance)}</td></tr>`).join("");
+	document.querySelector("#totalDebits").textContent = displayMoney(summary.trialDebits);
+	document.querySelector("#totalCredits").textContent = displayMoney(summary.trialCredits);
 	document.querySelector("#balanceMessage").textContent = summary.trialBalanced ? `Balanced. Difference: ${money(summary.trialDifference)}.` : `Not balanced. Difference: ${money(summary.trialDifference)}.`;
 }
 
