@@ -1,3 +1,7 @@
+.financial-report-title {
+	text-align: center;
+}
+
 .financial-report-controls {
 	display: grid;
 	grid-template-columns: repeat(2, minmax(180px, 1fr));
