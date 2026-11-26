@@ -17,8 +17,7 @@ public final class FinancialReportFormatter {
         StringBuilder html = start("Trial Balance", asOf(asOf));
         table(html, "trial-balance-table", "Account number", "Account name", "Debit", "Credit");
         for (var line : lines) {
-            boolean retainedEarningsAccount = "Equity".equals(line.category()) && "RE".equals(line.statement());
-            if (!retainedEarningsAccount && isZero(line.debitBalance()) && isZero(line.creditBalance())) continue;
+            if (isZero(line.debitBalance()) && isZero(line.creditBalance())) continue;
             row(html, Long.toString(line.accountNumber()), line.accountName(),
                 blankZero(line.debitBalance()), blankZero(line.creditBalance()));
         }
@@ -29,33 +28,33 @@ public final class FinancialReportFormatter {
     public String incomeStatement(LocalDate from, LocalDate to, List<IncomeStatementLine> lines,
                                   BigDecimal revenue, BigDecimal expenses, BigDecimal netIncome) {
         StringBuilder html = start("Income Statement", period(from, to));
-        table(html, "income-statement-table", "Category", "Account number", "Account name", "Amount");
+        table(html, "income-statement-table", "Account number", "Account name", "Category", "Amount");
         sectionRow(html, 4, "Revenues");
         for (var line : lines) {
             if (isZero(line.periodAmount()) || !"Revenue".equalsIgnoreCase(line.category())) continue;
-            row(html, line.category(), Long.toString(line.accountNumber()), line.accountName(),
+            row(html, Long.toString(line.accountNumber()), line.accountName(), line.category(),
                 money(line.periodAmount()));
         }
-        rowClass(html, "subtotal", "", "", "Total revenue", money(revenue));
+        rowClass(html, "subtotal", "", "Revenue Total", "", money(revenue));
         sectionRow(html, 4, "Expenses");
         for (var line : lines) {
             if (isZero(line.periodAmount()) || !"Expense".equalsIgnoreCase(line.category())) continue;
-            row(html, line.category(), Long.toString(line.accountNumber()), line.accountName(),
+            row(html, Long.toString(line.accountNumber()), line.accountName(), line.category(),
                 money(line.periodAmount()));
         }
-        rowClass(html, "subtotal", "", "", "Total expenses", money(expenses));
-        rowClass(html, "final-total", "", "", "Net income (loss)", money(netIncome));
+        rowClass(html, "subtotal", "", "Expenses Total", "", money(expenses));
+        rowClass(html, "final-total", "", "Net Income (Loss)", "", money(netIncome));
         return finish(html, lines.isEmpty());
     }
 
     public String balanceSheet(LocalDate asOf, List<BalanceSheetLine> lines,
                                BigDecimal assets, BigDecimal liabilities, BigDecimal equity) {
         StringBuilder html = start("Balance Sheet", asOf(asOf));
-        table(html, "balance-sheet-table", "Section", "Account number", "Account name", "Amount");
+        table(html, "balance-sheet-table", "Account number", "Account name", "Section", "Amount");
         for (var line : lines) {
             if (isZero(line.amount())) continue;
-            row(html, line.section(), line.accountNumber() == null ? "" : line.accountNumber().toString(),
-                line.accountName(), money(line.amount()));
+            row(html, line.accountNumber() == null ? "" : line.accountNumber().toString(),
+                line.accountName(), line.section(), money(line.amount()));
         }
         row(html, "", "", "Total assets", money(assets));
         row(html, "", "", "Total liabilities", money(liabilities));
@@ -68,7 +67,7 @@ public final class FinancialReportFormatter {
         table(html, "retained-earnings-table", "Description", "Amount");
         row(html, "Beginning retained earnings", money(report.beginningRetainedEarnings()));
         row(html, "Net income (loss)", money(report.netIncome()));
-        row(html, "Dividends", money(report.periodDividends()));
+        row(html, "Less dividends", money(report.periodDividends()));
         if (!isZero(report.directReChange())) row(html, "Direct retained earnings changes", money(report.directReChange()));
         rowClass(html, "final-total", "Ending retained earnings", money(report.endingRetainedEarnings()));
         return finish(html, false);

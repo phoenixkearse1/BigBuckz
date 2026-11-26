@@ -4,6 +4,7 @@ import { requestConfirmation } from "../confirm-dialog.js";
 import { getSession, requireSession } from "../auth.js";
 import { initializeLayout } from "../layout.js";
 import { journalApi } from "../journal-api.js";
+import { initializeSortableTable } from "../sortable-table.js";
 
 requireSession();
 initializeLayout("journals");
@@ -11,6 +12,7 @@ initializeLayout("journals");
 const user = getSession();
 const body = document.querySelector("#journalsBody");
 const errorBox = document.querySelector("#journalListError");
+const journalSorter = initializeSortableTable(document.querySelector(".journal-register-table"));
 let status = new URLSearchParams(window.location.search).get("status") === "DRAFT" ? "DRAFT" : "";
 document.querySelectorAll(".journal-tabs [data-status]").forEach(button => {
 	button.classList.toggle("active", button.dataset.status === status);
@@ -40,7 +42,6 @@ if (user?.role === "ADMIN")
 	document.querySelector("#createJournalLink").classList.add("hidden");
 
 function applyLocalFilters(rows) {
-	const preset = document.querySelector("#journalReportPreset").value;
 	const description = document.querySelector("#journalDescription").value.trim().toLowerCase();
 	const journalId = numberValue("#journalId");
 	const minTotal = numberValue("#journalMinTotal");
@@ -56,17 +57,7 @@ function applyLocalFilters(rows) {
 		if (minTotal !== null && entryTotal < minTotal) return false;
 		if (maxTotal !== null && entryTotal > maxTotal) return false;
 
-		switch (preset) {
-			case "PENDING": return r.status === "PENDING";
-			case "APPROVED": return r.status === "APPROVED";
-			case "REJECTED": return r.status === "REJECTED";
-			case "DRAFT": return r.status === "DRAFT";
-			case "POSTED": return Boolean(r.postedAt);
-			case "UNPOSTED": return !r.postedAt;
-			case "BALANCED": return Boolean(r.balanced);
-			case "UNBALANCED": return !r.balanced;
-			default: return true;
-		}
+		return true;
 	});
 }
 
@@ -85,8 +76,8 @@ function render(rows) {
 	updateSummary(rows);
 	body.innerHTML = rows.length ? rows.map(r => `<tr>
 		<td><a class="journal-entry-link" href="journal-detail.html?id=${r.id}">${escapeHtml(journalReference(r.id))}</a></td>
-		<td>${r.entryDate || "—"}</td>
 		<td>${escapeHtml(r.description || "—")}</td>
+		<td>${r.entryDate || "—"}</td>
 		<td>${accountHtml(r, "DEBIT") || "—"}</td>
 		<td class="journal-credit-summary">${accountHtml(r, "CREDIT") || "—"}</td>
 		<td><span class="journal-status ${r.status}">${r.status}</span></td>
@@ -97,13 +88,17 @@ function render(rows) {
 		<td>${r.postedAt ? "Yes" : "No"}</td>
 		<td>
 			<div class="journal-row-actions">
-				<a class="btn btn-secondary btn-sm" href="journal-detail.html?id=${r.id}">View</a>
+				<a class="btn btn-secondary btn-sm" href="journal-detail.html?id=${r.id}">${r.status === "PENDING" && user?.role === "MANAGER" ? "Review" : "View"}</a>
+				${["DRAFT", "REJECTED"].includes(r.status) && user?.role !== "ADMIN" && Number(user?.userId) === Number(r.createdByUserId)
+					? `<a class="btn btn-primary btn-sm" href="journal-entry.html?id=${r.id}">${r.status === "DRAFT" ? "Edit / Submit" : "Correct / Resubmit"}</a>`
+					: ""}
 				${r.status === "DRAFT" && user?.role !== "ADMIN" && Number(user?.userId) === Number(r.createdByUserId)
 					? `<button type="button" class="btn btn-secondary btn-sm" data-delete-draft="${r.id}" title="Permanently delete this draft">Delete Draft</button>`
 					: ""}
 			</div>
 		</td>
 	</tr>`).join("") : '<tr><td colspan="12"><div class="empty-state">No journal entries match these report filters.</div></td></tr>';
+	journalSorter.refresh();
 }
 
 function notifyDraftAction(message, isError = false) {
@@ -232,12 +227,10 @@ document.querySelector(".journal-tabs").addEventListener("click", e => {
 });
 
 document.querySelector("#applyJournalFilters").addEventListener("click", load);
-document.querySelector("#journalReportPreset").addEventListener("change", load);
 
 document.querySelector("#clearJournalFilters").addEventListener("click", () => {
 	["#journalFrom", "#journalTo", "#journalAccount", "#journalAmount", "#journalDescription", "#journalId", "#journalMinTotal", "#journalMaxTotal"]
 		.forEach(s => document.querySelector(s).value = "");
-	document.querySelector("#journalReportPreset").value = "ALL";
 	status = "";
 	document.querySelectorAll("[data-status]").forEach(b => b.classList.toggle("active", !b.dataset.status));
 	load();

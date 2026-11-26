@@ -46,11 +46,24 @@ function render() {
 	editLink.classList.toggle("hidden", !editable);
 	editLink.href = adjusting ? `adjusting-entry.html?id=${encodeURIComponent(journal.id)}` : `journal-entry.html?id=${encodeURIComponent(journal.id)}`;
 	const backLink = document.querySelector(".page-heading .actions a.btn-secondary");
-	if (backLink) { backLink.href = adjusting ? "adjusting-entries.html" : "journals.html"; backLink.textContent = adjusting ? "Back to Adjusting Entries" : "Back to Journal Status"; }
+	if (backLink) { backLink.href = adjusting ? "adjusting-entries.html" : "journals.html"; backLink.textContent = adjusting ? "Back to Adjusting Entries" : "Back to Journalizing"; }
 	document.querySelector("#managerReview").classList.toggle("hidden", !(user?.role === "MANAGER" && journal.status === "PENDING"));
 	document.querySelector("#approveJournal").disabled = own;
+	const workflowHint = document.querySelector("#workflowHint");
+	let workflowText = "";
+	if (journal.status === "DRAFT") workflowText = own ? "This is a draft. Use Edit Journal to finish the entry and submit it for approval." : "This entry is still a draft and cannot be reviewed until its creator submits it.";
+	else if (journal.status === "PENDING") workflowText = user?.role === "MANAGER" ? (own ? "This entry is pending, but managers cannot approve their own journal." : "This entry is pending and ready for manager approval or rejection.") : "This entry is pending manager review.";
+	else if (journal.status === "REJECTED") workflowText = own ? "This entry was rejected. Use Edit Journal to correct it and resubmit it." : "This entry was rejected and can only be corrected by its creator.";
+	else if (journal.status === "APPROVED") workflowText = "This entry is approved and posted. Approved entries are read-only and cannot be deleted.";
+	workflowHint.textContent = workflowText;
+	workflowHint.classList.toggle("hidden", !workflowText);
 }
 
+function attachmentError(error) {
+	return String(error?.message || "").toLowerCase().includes("source document")
+		? new Error("Source document storage is unavailable. Verify the local Supabase storage environment variables and try again.")
+		: error;
+}
 async function loadAttachments() { const items = await journalApi.getAttachments(id); document.querySelector("#detailAttachments").innerHTML = items.length ? items.map(file => `<div class="attachment-item"><div><strong>${escapeHtml(file.originalFilename)}</strong><div class="small muted">${escapeHtml(file.mimeType)}</div></div><button class="btn btn-secondary btn-sm" data-download="${file.id}" data-name="${escapeHtml(file.originalFilename)}" type="button">Download</button> <button class="btn btn-secondary btn-sm" data-preview="${file.id}" type="button">View</button></div>`).join("") : '<div class="muted">No supporting documents attached.</div>'; }
 async function refresh() { try { [detail, accounts] = await Promise.all([journalApi.getJournal(id), api.getAccounts({})]); render(); await loadAttachments(); } catch (error) { err(error); } }
 
@@ -62,6 +75,6 @@ document.querySelector("#approveJournal").addEventListener("click", async () => 
 const dialog = document.querySelector("#rejectDialog");
 document.querySelector("#openReject").addEventListener("click", () => dialog.showModal());
 document.querySelector("#cancelReject").addEventListener("click", () => dialog.close());
-document.querySelector("#confirmReject").addEventListener("click", async () => { const comment = document.querySelector("#rejectComment").value.trim(); if (!comment) return err(new Error("A rejection reason is required.")); try { detail = await journalApi.rejectJournal(id, comment); dialog.close(); ok(detail.entryKind === "ADJUSTING" ? "Adjusting entry rejected." : "Journal rejected."); render(); } catch (error) { err(error); } });
-document.querySelector("#detailAttachments").addEventListener("click", async event => { if (event.target.dataset.preview) { try { await previewAttachment(() => journalApi.downloadAttachment(id, event.target.dataset.preview)); } catch(error) { err(error); } return; } const attachmentId = event.target.dataset.download; if (!attachmentId) return; try { const result = await journalApi.downloadAttachment(id, attachmentId); const url = URL.createObjectURL(result.blob); const anchor = document.createElement("a"); anchor.href = url; anchor.download = event.target.dataset.name || "attachment"; anchor.click(); URL.revokeObjectURL(url); } catch (error) { err(error); } });
+document.querySelector("#confirmReject").addEventListener("click", async () => { const comment = document.querySelector("#rejectComment").value.trim(); if (!comment) return err(new Error("A rejection reason is required.")); try { detail = await journalApi.rejectJournal(id, comment); dialog.close(); ok(detail.entryKind === "ADJUSTING" ? "Adjusting entry rejected." : "Journal rejected."); render(); } catch (error) { err(attachmentError(error)); } });
+document.querySelector("#detailAttachments").addEventListener("click", async event => { if (event.target.dataset.preview) { try { await previewAttachment(() => journalApi.downloadAttachment(id, event.target.dataset.preview)); } catch(error) { err(attachmentError(error)); } return; } const attachmentId = event.target.dataset.download; if (!attachmentId) return; try { const result = await journalApi.downloadAttachment(id, attachmentId); const url = URL.createObjectURL(result.blob); const anchor = document.createElement("a"); anchor.href = url; anchor.download = event.target.dataset.name || "attachment"; anchor.click(); URL.revokeObjectURL(url); } catch (error) { err(attachmentError(error)); } });
 refresh();

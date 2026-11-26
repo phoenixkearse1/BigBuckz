@@ -17,6 +17,11 @@ function render() {
 		const p = e.posting;
 		return `<tr><td>${p.transactionDate || "—"}</td><td>${p.description || ""}</td><td><a href="journal-detail.html?id=${p.postReference}">${journalReference(p.postReference)}</a></td><td>${Number(p.debit || 0) ? money(p.debit) : ""}</td><td>${Number(p.credit || 0) ? money(p.credit) : ""}</td><td>${money(e.balance)}</td></tr>`;
 	}).join("") : '<tr><td colspan="6"><div class="empty-state">No ledger entries match these filters.</div></td></tr>';
+	const debitTotal = rows.reduce((sum, entry) => sum + Number(entry.posting?.debit || 0), 0);
+	const creditTotal = rows.reduce((sum, entry) => sum + Number(entry.posting?.credit || 0), 0);
+	document.querySelector("#ledgerDebitTotal").textContent = money(debitTotal);
+	document.querySelector("#ledgerCreditTotal").textContent = money(creditTotal);
+	document.querySelector("#ledgerEndingBalance").textContent = rows.length ? money(rows.at(-1).balance) : money(0);
 }
 async function load(reset = true) {
 	if (!id) {

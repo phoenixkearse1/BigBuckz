@@ -7,13 +7,12 @@ import { journalApi } from "../journal-api.js";
 import { escapeHtml } from "../financial-report-utils.js";
 
 requireSession();
-initializeLayout("reports");
+initializeLayout("journals");
 const user = getSession();
 let journalId = new URLSearchParams(location.search).get("id");
 let detail = null;
 let accounts = [];
 let editingLineId = null;
-let sourceDocumentCount = 0;
 const errorBox = document.querySelector("#adjustmentError");
 const successBox = document.querySelector("#adjustmentSuccess");
 const canCreate = ["MANAGER", "ACCOUNTANT"].includes(user?.role);
@@ -24,13 +23,32 @@ function showSuccess(message) { successBox.textContent = message; successBox.cla
 function own() { return detail?.journal && Number(detail.journal.createdByUserId) === Number(user?.userId); }
 function editable() { return ["DRAFT", "REJECTED"].includes(detail?.journal?.status); }
 function accountDisplay(account) { return `${account.accountNumber} — ${account.accountName}`; }
-function resolveAccount(value) { const normalized = value.trim().toLowerCase(); return accounts.find(account => accountDisplay(account).toLowerCase() === normalized || String(account.accountId) === normalized || String(account.accountNumber) === normalized); }
+function resolveAccount(value) { const normalized = value.trim().toLowerCase().replace(/ \(used in line #[0-9]+\)$/i, ""); return accounts.find(account => accountDisplay(account).toLowerCase() === normalized || String(account.accountId) === normalized || String(account.accountNumber) === normalized); }
 function accountName(id) { const account = accounts.find(item => Number(item.accountId) === Number(id)); return account ? accountDisplay(account) : `Account ID ${id}`; }
 function nextLineNumber() { return Math.max(0, ...(detail?.lines || []).map(line => Number(line.lineNumber) || 0)) + 1; }
 
+function usedAccountLines() {
+	return new Map((detail?.lines || [])
+		.filter(line => Number(line.id) !== Number(editingLineId))
+		.map(line => [Number(line.accountId), Number(line.lineNumber)]));
+}
+function refreshAccountOptions() {
+	const used = usedAccountLines();
+	document.querySelector("#accountOptions").innerHTML = accounts.map(account => {
+		const lineNumber = used.get(Number(account.accountId));
+		const suffix = lineNumber ? ` (used in line #${lineNumber})` : "";
+		return `<option value="${escapeHtml(accountDisplay(account) + suffix)}"></option>`;
+	}).join("");
+	const notice = document.querySelector("#usedAccountNotice");
+	if (notice) {
+		const entries = [...used.entries()].map(([accountId, lineNumber]) => `${accountName(accountId)} is used in line #${lineNumber}`);
+		notice.textContent = entries.length ? entries.join(" • ") : "";
+		notice.classList.toggle("hidden", !entries.length);
+	}
+}
 async function loadAccounts() {
 	accounts = await api.getAccounts({ active: "true" });
-	document.querySelector("#accountOptions").innerHTML = accounts.map(account => `<option value="${escapeHtml(accountDisplay(account))}"></option>`).join("");
+	refreshAccountOptions();
 }
 
 function render() {
@@ -52,24 +70,14 @@ function render() {
 	const hasCredit = lines.some(line => line.side === "CREDIT");
 	const valid = Boolean(journal?.balanced) && hasDebit && hasCredit;
 	document.querySelector("#balanceState").textContent = valid ? "Balanced" : "Not balanced";
-	document.querySelector("#submitAdjustment").disabled = !(canEdit && valid && sourceDocumentCount > 0);
-	const requiredNote = document.querySelector("#sourceDocumentRequired");
-	if (requiredNote) requiredNote.textContent = canEdit && sourceDocumentCount === 0
-		? "Required: upload at least one source document before submission." : "";
+	document.querySelector("#submitAdjustment").disabled = !(canEdit && valid);
+	refreshAccountOptions();
 }
 
 async function loadAttachments() {
 	const list = document.querySelector("#attachmentList");
-	if (!document.querySelector("#sourceDocumentRequired")) {
-		const note = document.createElement("p");
-		note.id = "sourceDocumentRequired";
-		note.setAttribute("role", "status");
-		note.className = "small muted";
-		list.before(note);
-	}
-	if (!journalId) { sourceDocumentCount = 0; list.innerHTML = '<div class="muted">Save the draft before uploading documents.</div>'; return; }
+	if (!journalId) { list.innerHTML = '<div class="muted">Save the draft before uploading optional supporting documents.</div>'; return; }
 	const items = await journalApi.getAttachments(journalId);
-	sourceDocumentCount = items.length;
 	list.innerHTML = items.length ? items.map(file => `<div class="attachment-item"><div><strong>${escapeHtml(file.originalFilename)}</strong><div class="small muted">${Math.ceil(Number(file.fileSizeBytes || 0) / 1024)} KB</div></div><button class="btn btn-secondary btn-sm" data-download="${file.id}" data-name="${escapeHtml(file.originalFilename)}" type="button">Download</button> <button class="btn btn-secondary btn-sm" data-preview="${file.id}" type="button">View</button></div>`).join("") : '<div class="muted">No supporting documents attached.</div>';
 }
 
@@ -99,6 +107,8 @@ document.querySelector("#lineForm").addEventListener("submit", async event => {
 	const account = resolveAccount(document.querySelector("#lineAccount").value);
 	const amount = document.querySelector("#lineAmount").value.trim();
 	if (!account) return showError(new Error("Choose an active account from the Chart of Accounts."));
+	const usedLine = (detail?.lines || []).find(line => Number(line.accountId) === Number(account.accountId) && Number(line.id) !== Number(editingLineId));
+	if (usedLine) return showError(new Error(`${account.accountName} is already used in line #${usedLine.lineNumber}.`));
 	if (!/^\d+(\.\d{1,2})?$/.test(amount) || Number(amount) <= 0) return showError(new Error("Enter a positive amount with no more than two decimal places."));
 	const existing = editingLineId ? detail.lines.find(line => Number(line.id) === Number(editingLineId)) : null;
 	const payload = { lineNumber: existing?.lineNumber || nextLineNumber(), accountId: account.accountId, side: document.querySelector("#lineSide").value, amount, description: document.querySelector("#lineDescription").value.trim() || null };
@@ -114,7 +124,7 @@ document.querySelector("#adjustmentLines").addEventListener("click", async event
 	const editId = event.target.dataset.editLine; const deleteId = event.target.dataset.deleteLine;
 	if (editId) {
 		const line = detail.lines.find(item => Number(item.id) === Number(editId)); if (!line) return;
-		editingLineId = line.id; document.querySelector("#lineSide").value = line.side; document.querySelector("#lineAccount").value = accountName(line.accountId); document.querySelector("#lineAmount").value = Number(line.amount).toFixed(2); document.querySelector("#lineDescription").value = line.description || ""; document.querySelector("#saveLine").textContent = "Update Line";
+		editingLineId = line.id; document.querySelector("#lineSide").value = line.side; document.querySelector("#lineAccount").value = accountName(line.accountId); document.querySelector("#lineAmount").value = Number(line.amount).toFixed(2); document.querySelector("#lineDescription").value = line.description || ""; document.querySelector("#saveLine").textContent = "Update Line"; render();
 	}
 	if (deleteId) try { detail = await journalApi.deleteLine(journalId, deleteId); editingLineId = null; showSuccess("Line removed."); render(); } catch (error) { showError(error); }
 });
@@ -128,7 +138,7 @@ document.querySelector("#resetAdjustment").addEventListener("click", async () =>
 document.querySelector("#submitAdjustment").addEventListener("click", async () => { try { detail = await journalApi.submitJournal(journalId); showSuccess("Adjusting entry submitted for Manager approval."); render(); } catch (error) { showError(error); } });
 document.querySelector("#cancelAdjustment").addEventListener("click", () => location.href = "adjusting-entries.html");
 document.querySelector("#uploadAttachments").addEventListener("click", async () => { const input = document.querySelector("#attachmentFiles"); if (!journalId || !input.files.length) return; try { for (const file of input.files) await journalApi.uploadAttachment(journalId, file); input.value = ""; showSuccess("Supporting documents uploaded."); await loadAttachments(); render(); } catch (error) { showError(error); } });
-document.querySelector("#attachmentList").addEventListener("click", async event => { if (event.target.dataset.preview) { try { await previewAttachment(() => journalApi.downloadAttachment(journalId, event.target.dataset.preview)); } catch (error) { showError(error); } return; } const attachmentId = event.target.dataset.download; if (!attachmentId) return; try { const result = await journalApi.downloadAttachment(journalId, attachmentId); const url = URL.createObjectURL(result.blob); const anchor = document.createElement("a"); anchor.href = url; anchor.download = event.target.dataset.name || "attachment"; anchor.click(); URL.revokeObjectURL(url); } catch (error) { showError(error); } });
+document.querySelector("#attachmentList").addEventListener("click", async event => { if (event.target.dataset.preview) { try { await previewAttachment(() => journalApi.downloadAttachment(journalId, event.target.dataset.preview)); } catch (error) { showError(String(error?.message || "").toLowerCase().includes("source document") ? new Error("Source document storage is unavailable. Verify the local Supabase storage environment variables and try again.") : error); } return; } const attachmentId = event.target.dataset.download; if (!attachmentId) return; try { const result = await journalApi.downloadAttachment(journalId, attachmentId); const url = URL.createObjectURL(result.blob); const anchor = document.createElement("a"); anchor.href = url; anchor.download = event.target.dataset.name || "attachment"; anchor.click(); URL.revokeObjectURL(url); } catch (error) { showError(String(error?.message || "").toLowerCase().includes("source document") ? new Error("Source document storage is unavailable. Verify the local Supabase storage environment variables and try again.") : error); } });
 
 (async () => {
 	const now = new Date(); document.querySelector("#entryDate").value = [now.getFullYear(), String(now.getMonth() + 1).padStart(2, "0"), String(now.getDate()).padStart(2, "0")].join("-");

@@ -114,20 +114,21 @@ class JournalServiceTest {
         verify(lines).updateLine(eq(1L), eq(3L), any());
     }
 
-    @Test void balancedDraftWithoutDocumentCannotBeSubmitted() {
+    @Test void draftCanBeSubmittedWithoutDocument() {
         when(journals.hasSourceDocuments(1)).thenReturn(false);
-        var ex=assertThrows(JournalOperationException.class, ()-> service.submit("author",1));
-        assertEquals("JRN012",ex.getCode());
-        assertEquals(409,ex.getStatus().value());
-        verify(journals,never()).submit(anyLong());
+        when(journals.submit(1)).thenReturn(1);
+        service.submit("author",1);
+        verify(journals).submit(1);
+        verify(journals,never()).hasSourceDocuments(1);
     }
 
-    @Test void pendingJournalWithoutDocumentCannotBeApproved() {
+    @Test void pendingJournalCanBeApprovedWithoutDocument() {
         manager();
         when(journals.hasSourceDocuments(1)).thenReturn(false);
-        var ex=assertThrows(JournalOperationException.class, ()-> service.approve("manager",1));
-        assertEquals("JRN012",ex.getCode());
-        verify(journals,never()).approve(anyLong(),anyLong());
+        when(journals.approve(1,8)).thenReturn(1);
+        service.approve("manager",1);
+        verify(journals).approve(1,8);
+        verify(journals,never()).hasSourceDocuments(1);
     }
 
     @Test void rejectedLinesCanBeCorrectedAndResubmitted() {

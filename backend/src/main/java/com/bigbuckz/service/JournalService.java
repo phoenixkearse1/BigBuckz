@@ -147,8 +147,6 @@ public class JournalService {
     @Transactional
     public JournalDetailResponse submit(String username, long id) {
         editable(username, id, false);
-        if (!journals.hasSourceDocuments(id))
-            throw failure(HttpStatus.CONFLICT, "JRN012");
         // Database validation is authoritative and executes under the same header lock.
         changed(journals.submit(id));
         return detail(id);
@@ -160,8 +158,6 @@ public class JournalService {
         JournalResponse journal = pending(id);
         if (manager.getId().equals(journal.createdByUserId()))
             throw failure(HttpStatus.FORBIDDEN, "SELF_APPROVAL");
-        if (!journals.hasSourceDocuments(id))
-            throw failure(HttpStatus.CONFLICT, "JRN012");
         journals.setAuditActor(manager.getId());
         // The database trigger posts the lines atomically with this transition.
         changed(journals.approve(id, manager.getId()));

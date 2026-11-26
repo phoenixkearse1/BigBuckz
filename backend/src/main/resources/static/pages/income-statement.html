@@ -3,7 +3,9 @@
 	<head>
 		<meta charset="utf-8">
 		<meta name="viewport" content="width=device-width, initial-scale=1">
+
 		<title>Income Statement | Big Buckz</title>
+
 		<link rel="stylesheet" href="../css/variables.css">
 		<link rel="stylesheet" href="../css/base.css">
 		<link rel="stylesheet" href="../css/components.css">
@@ -12,19 +14,243 @@
 		<link rel="stylesheet" href="../css/journal.css">
 		<link rel="stylesheet" href="../css/financial-reports.css">
 	</head>
+
 	<body>
 		<div class="app-shell">
-			<aside class="sidebar"><div class="brand"><span class="brand-mark">↗</span><span>Big Buckz</span></div><nav class="nav"></nav><div class="sidebar-bottom nav"><a href="javascript:void(0)" data-logout>↪ Sign Out</a></div></aside>
+			<aside class="sidebar">
+				<div class="brand">
+					<span class="brand-mark">↗</span>
+					<span>Big Buckz</span>
+				</div>
+
+				<nav class="nav"></nav>
+
+				<div class="sidebar-bottom nav">
+					<a href="javascript:void(0)" data-logout>
+						↪ Sign Out
+					</a>
+				</div>
+			</aside>
+
 			<div class="main-shell">
-				<header class="topbar"><button class="mobile-menu-btn" data-mobile-menu type="button">☰</button><div></div><div class="user-menu"><div class="avatar" data-user-avatar>BB</div><div class="user-meta"><strong data-user-name>Big Buckz</strong><span data-user-role>User</span></div></div></header>
+				<header class="topbar">
+					<button
+						class="mobile-menu-btn"
+						data-mobile-menu
+						type="button"
+					>
+						☰
+					</button>
+
+					<div></div>
+
+					<div class="user-menu">
+						<div class="avatar" data-user-avatar>
+							BB
+						</div>
+
+						<div class="user-meta">
+							<strong data-user-name>
+								Big Buckz
+							</strong>
+
+							<span data-user-role>
+								User
+							</span>
+						</div>
+					</div>
+				</header>
+
 				<main class="content">
-					<div class="page-heading"><div><h1>Income Statement</h1><p class="muted">Revenue and expense activity for the selected reporting period.</p></div><div class="actions"><a class="btn btn-secondary" href="reports.html">Back to Reports</a></div></div>
-					<div id="reportError" class="journal-error hidden"></div><div id="reportSuccess" class="journal-success hidden"></div>
-					<section class="card card-pad"><div class="financial-report-controls"><div class="field"><label for="fromDate">From Date</label><input class="input" id="fromDate" type="date" required></div><div class="field"><label for="toDate">To Date</label><input class="input" id="toDate" type="date" required></div></div><div class="financial-report-actions"><button class="btn btn-primary" id="generateReport" type="button">Generate / Refresh</button><button class="btn btn-secondary" id="previewPdf" type="button">View PDF</button><button class="btn btn-secondary" id="downloadPdf" type="button">Download PDF</button><button class="btn btn-secondary" id="downloadHtml" type="button">Download HTML</button><button class="btn btn-secondary" id="emailReport" type="button">Email</button><button class="btn btn-secondary" id="printReport" type="button">Print</button></div></section>
-					<section class="card card-pad mt-2"><div id="reportEmpty" class="empty-state">Choose dates and generate the report.</div><div id="reportContent" class="hidden"><div class="table-wrap"><table class="table financial-report-table"><thead><tr><th>Account #</th><th>Account</th><th>Category</th><th>Period Amount</th></tr></thead><tbody id="reportRows"></tbody></table></div><h2 class="financial-graph-heading">Account Summary</h2><div class="financial-comparison" id="financialComparison" aria-label="Financial comparison"></div><div class="financial-summary-grid mt-2"><div class="financial-summary-item"><span class="muted">Revenue</span><strong id="summaryRevenue">$0.00</strong></div><div class="financial-summary-item"><span class="muted">Expenses</span><strong id="summaryExpenses">$0.00</strong></div><div class="financial-summary-item"><span class="muted">Net Income</span><strong class="financial-final-amount" id="summaryNetIncome">$0.00</strong></div></div></div></section>
+					<div class="page-heading">
+						<div>
+							<h1>Income Statement</h1>
+
+							<p class="muted">
+								Revenue and expense activity for the selected reporting period.
+							</p>
+						</div>
+
+						<div class="actions">
+							<a
+								class="btn btn-secondary"
+								href="reports.html"
+							>
+								Back to Financial Reports
+							</a>
+						</div>
+					</div>
+
+					<div
+						id="reportError"
+						class="journal-error hidden"
+					></div>
+
+					<div
+						id="reportSuccess"
+						class="journal-success hidden"
+					></div>
+
+					<section class="card card-pad">
+						<div class="financial-report-controls">
+							<div class="field">
+								<label for="fromDate">
+									From Date
+								</label>
+
+								<input
+									class="input"
+									id="fromDate"
+									type="date"
+									required
+								>
+							</div>
+
+							<div class="field">
+								<label for="toDate">
+									To Date
+								</label>
+
+								<input
+									class="input"
+									id="toDate"
+									type="date"
+									required
+								>
+							</div>
+						</div>
+
+						<div class="financial-report-actions">
+							<button
+								class="btn btn-primary"
+								id="generateReport"
+								type="button"
+							>
+								Generate / Refresh
+							</button>
+
+							<button
+								class="btn btn-secondary"
+								id="previewPdf"
+								type="button"
+							>
+								View PDF
+							</button>
+
+							<button
+								class="btn btn-secondary"
+								id="downloadPdf"
+								type="button"
+							>
+								Download PDF
+							</button>
+
+							<button
+								class="btn btn-secondary"
+								id="downloadHtml"
+								type="button"
+							>
+								Download HTML
+							</button>
+
+							<button
+								class="btn btn-secondary"
+								id="emailReport"
+								type="button"
+							>
+								Email
+							</button>
+
+							<button
+								class="btn btn-secondary"
+								id="printReport"
+								type="button"
+							>
+								Print
+							</button>
+						</div>
+					</section>
+
+					<section class="card card-pad mt-2">
+						<div
+							id="reportEmpty"
+							class="empty-state"
+						>
+							Choose dates and generate the report.
+						</div>
+
+						<div
+							id="reportContent"
+							class="hidden"
+						>
+							<div class="table-wrap">
+								<table class="table financial-report-table income-statement-page-table">
+									<thead>
+										<tr>
+											<th>Account #</th>
+											<th>Account</th>
+											<th>Category</th>
+											<th>Period Amount</th>
+										</tr>
+									</thead>
+
+									<tbody id="reportRows"></tbody>
+								</table>
+							</div>
+
+							<h2 class="financial-graph-heading">
+								Account Summary
+							</h2>
+
+							<div
+								class="financial-comparison income-statement-comparison"
+								id="financialComparison"
+								aria-label="Financial comparison"
+							></div>
+
+							<div class="financial-summary-grid income-statement-summary mt-2">
+								<div class="financial-summary-item">
+									<span class="muted">
+										Revenue
+									</span>
+
+									<strong class="financial-positive" id="summaryRevenue">
+										$0.00
+									</strong>
+								</div>
+
+								<div class="financial-summary-item">
+									<span class="muted">
+										Expenses
+									</span>
+
+									<strong class="financial-negative" id="summaryExpenses">
+										$0.00
+									</strong>
+								</div>
+
+								<div class="financial-summary-item">
+									<span class="muted">
+										Net Income
+									</span>
+
+									<strong
+										class="financial-final-amount financial-total"
+										id="summaryNetIncome"
+									>
+										$0.00
+									</strong>
+								</div>
+							</div>
+						</div>
+					</section>
 				</main>
 			</div>
 		</div>
-		<script type="module" src="../js/pages/income-statement.js"></script>
+
+		<script
+			type="module"
+			src="../js/pages/income-statement.js"
+		></script>
 	</body>
 </html>

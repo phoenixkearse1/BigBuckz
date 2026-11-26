@@ -3,12 +3,14 @@ import { api } from "../api.js";
 import { requireSession } from "../auth.js";
 import { initializeLayout } from "../layout.js";
 import { escapeHtml, money, dateTime, reportRequest, exportRows } from "../report-utils.js";
+import { initializeSortableTable } from "../sortable-table.js";
 
 requireSession();
 initializeLayout("ledger");
 const $ = id => document.getElementById(id);
 let rows = [], displayed = [], offset = 0, hasMore = false;
 const pageSize = 500;
+const ledgerSorter = initializeSortableTable(document.querySelector(".accounting-ledger-report-table"));
 
 function filters() {
 	return { accountId: $("accountFilter").value, from: $("fromFilter").value, to: $("toFilter").value, offset, limit: pageSize };
@@ -18,15 +20,25 @@ function render() {
 	displayed = rows.filter(r => !text ||
 		[r.accountNumber, r.accountName, r.description, r.journalId, r.ledgerEntryId].some(v => String(v ?? "").toLowerCase().includes(text)));
 	$("reportBody").innerHTML = displayed.length ? displayed.map(r => `<tr>
-		<td>${escapeHtml(r.transactionDate)}</td><td><a class="account-ledger-link" href="ledger.html?id=${encodeURIComponent(r.accountId)}">${escapeHtml(r.accountNumber)}</a></td>
+		<td><a class="account-ledger-link" href="ledger.html?id=${encodeURIComponent(r.accountId)}">${escapeHtml(r.accountNumber)}</a></td>
 		<td><a href="ledger.html?id=${encodeURIComponent(r.accountId)}">${escapeHtml(r.accountName)}</a></td>
+		<td>${escapeHtml(r.transactionDate)}</td>
 		<td>${escapeHtml(r.description)}</td><td><a href="journal-detail.html?id=${encodeURIComponent(r.journalId)}">${escapeHtml(journalReference(r.journalId))}</a></td>
 		<td class="report-number">${money(r.debit)}</td><td class="report-number">${money(r.credit)}</td><td class="report-number">${money(r.balance)}</td>
 		<td>${escapeHtml(dateTime(r.postedAt))}</td>
 	</tr>`).join("") : '<tr><td colspan="9">No ledger postings match these filters.</td></tr>';
+	ledgerSorter.refresh();
 	const d = displayed.reduce((sum, r) => sum + Number(r.debit || 0), 0);
 	const c = displayed.reduce((sum, r) => sum + Number(r.credit || 0), 0);
-	$("summary").textContent = `${displayed.length} displayed posting(s) | Debits: ${money(d)} | Credits: ${money(c)}${hasMore ? " | More available" : ""}`;
+	$("reportDebitTotal").textContent = money(d);
+	$("reportCreditTotal").textContent = money(c);
+	const oneAccountSelected = Boolean($("accountFilter").value);
+	const endingBalance = oneAccountSelected && displayed.length ? Number(displayed.at(-1).balance || 0) : null;
+	$("reportEndingBalance").textContent = endingBalance == null ? "—" : money(endingBalance);
+	const balanceDetail = oneAccountSelected
+		? ` | Ending Balance: ${endingBalance == null ? "—" : money(endingBalance)}`
+		: ` | Difference: ${money(Math.abs(d - c))}`;
+	$("summary").textContent = `${displayed.length} displayed posting(s) | Debits: ${money(d)} | Credits: ${money(c)}${balanceDetail}${hasMore ? " | More available" : ""}`;
 	$("more").classList.toggle("hidden", !hasMore);
 }
 async function load(reset = true) {
@@ -58,7 +70,7 @@ const exported = () => displayed.map(r => ({
 	"Description":r.description, "Debit":r.debit,"Credit":r.credit,
 	"Running Balance":r.balance,"Journal Reference":r.journalId,"Posted At":r.postedAt
 }));
-$("csv").addEventListener("click", () => exportRows(exported(), "bigbuckz-ledger-report", "csv"));
-$("json").addEventListener("click", () => exportRows(exported(), "bigbuckz-ledger-report", "json"));
+$("csv").addEventListener("click", () => exportRows(exported(), "bigbuckz-general-ledger", "csv"));
+$("json").addEventListener("click", () => exportRows(exported(), "bigbuckz-general-ledger", "json"));
 $("print").addEventListener("click", () => window.print());
 init();

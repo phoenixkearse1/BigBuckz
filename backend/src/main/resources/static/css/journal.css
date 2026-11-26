@@ -124,12 +124,12 @@
 
 .calculator-grid {
 	display: grid;
-	grid-template-columns: repeat(4, 64px);
+	grid-template-columns: repeat(4, 56px);
 	gap: 0.5rem;
 }
 
 .calculator-display {
-	width: 280px;
+	width: 240px;
 	max-width: 100%;
 	text-align: right;
 	font-size: 1.4rem;
@@ -140,7 +140,6 @@
 .calculator-grid [data-calc="C"] {
 	grid-column: 1 / -1;
 	justify-self: center;
-	width: 64px;
 }
 
 @media (max-width: 900px) {
@@ -315,4 +314,39 @@
 .journal-grid .journal-description-field,
 .journal-line-form .journal-description-field {
   grid-column: 1 / -1;
+}
+
+.ledger-total-row td {
+	border-top: 2px solid var(--border);
+	font-weight: 750;
+}
+
+.accounting-ledger-table .ledger-total-row td:nth-child(4),
+.accounting-ledger-table .ledger-total-row td:nth-child(5),
+.accounting-ledger-table .ledger-total-row td:nth-child(6),
+.accounting-ledger-report-table .ledger-total-row td:nth-child(6),
+.accounting-ledger-report-table .ledger-total-row td:nth-child(7),
+.accounting-ledger-report-table .ledger-total-row td:nth-child(8) {
+	text-align: right;
+	font-variant-numeric: tabular-nums;
+	white-space: nowrap;
+}
+
+
+.journal-tabs {
+	display: flex;
+	gap: .55rem;
+	flex-wrap: wrap;
+}
+
+.journal-tabs .btn.active {
+	background: var(--blue);
+	border-color: var(--blue);
+	color: white;
+	box-shadow: 0 0 0 3px rgba(85, 127, 155, .18);
+}
+
+.journal-tabs .btn.active:hover {
+	background: var(--blue-hover);
+	border-color: var(--blue-hover);
 }

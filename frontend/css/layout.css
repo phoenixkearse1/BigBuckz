@@ -205,3 +205,217 @@ above Sign Out. */ .sidebar-bottom [data-help-open] {
 		display: none;
 	}
 }
+
+.sidebar-admin-tools {
+	color: rgba(255, 255, 255, .9);
+}
+
+.sidebar-admin-tools summary {
+	cursor: pointer;
+	list-style: none;
+	padding: .7rem .75rem;
+	border-radius: 7px;
+	font-size: .9rem;
+}
+
+.sidebar-admin-tools summary::-webkit-details-marker {
+	display: none;
+}
+
+.sidebar-admin-tools summary:hover,
+.sidebar-admin-tools[open] summary {
+	background: rgba(255, 255, 255, .09);
+	color: white;
+}
+
+.sidebar-admin-links {
+	display: grid;
+	gap: .2rem;
+	padding-left: .65rem;
+}
+
+.sidebar-admin-links a {
+	font-size: .84rem;
+	padding: .55rem .7rem;
+}
+
+.help-dialog {
+	width: min(760px, calc(100vw - 2rem));
+	max-height: min(760px, calc(100vh - 2rem));
+	border: 0;
+	border-radius: 12px;
+	padding: 0;
+	box-shadow: 0 24px 70px rgba(20, 30, 38, .28);
+}
+
+.help-dialog::backdrop {
+	background: rgba(20, 30, 38, .48);
+}
+
+.help-dialog-header {
+	display: flex;
+	align-items: flex-start;
+	justify-content: space-between;
+	gap: 1rem;
+	padding: 1.25rem 1.4rem 1rem;
+	border-bottom: 1px solid var(--border);
+}
+
+.help-dialog-header h2 {
+	margin: 0 0 .25rem;
+}
+
+.help-dialog-header p {
+	margin: 0;
+}
+
+.help-dialog-close {
+	border: 0;
+	background: transparent;
+	color: var(--muted);
+	font-size: 1.8rem;
+	line-height: 1;
+	cursor: pointer;
+	padding: .15rem .3rem;
+}
+
+.help-dialog-close:hover {
+	color: var(--text);
+}
+
+.help-category-list {
+	display: flex;
+	flex-wrap: wrap;
+	gap: .55rem;
+	padding: 1rem 1.4rem;
+	border-bottom: 1px solid var(--border);
+}
+
+.help-category {
+	border: 1px solid var(--border);
+	background: white;
+	color: var(--text);
+	border-radius: 999px;
+	padding: .55rem .8rem;
+	font-weight: 650;
+	cursor: pointer;
+}
+
+.help-category:hover,
+.help-category.active {
+	background: var(--navy);
+	border-color: var(--navy);
+	color: white;
+}
+
+.help-topic-panels {
+	padding: 1.25rem 1.4rem 1.5rem;
+	overflow-y: auto;
+}
+
+.help-topic-panel h3 {
+	margin-top: 0;
+}
+
+.help-topic-panel p:last-child {
+	margin-bottom: 0;
+}
+
+
+.nav-icon {
+	width: 18px;
+	height: 18px;
+	display: inline-grid;
+	place-items: center;
+	flex: 0 0 18px;
+}
+
+.nav-icon svg {
+	width: 18px;
+	height: 18px;
+	fill: none;
+	stroke: currentColor;
+	stroke-width: 1.8;
+	stroke-linecap: round;
+	stroke-linejoin: round;
+}
+
+.sidebar-bottom {
+	gap: .25rem;
+}
+
+.sidebar-bottom > a,
+.sidebar-admin-tools summary,
+.sidebar-admin-disabled {
+	min-height: 40px;
+}
+
+.sidebar-admin-tools summary,
+.sidebar-admin-disabled {
+	width: 100%;
+	display: flex;
+	align-items: center;
+	gap: .6rem;
+	color: rgba(255,255,255,.85);
+	padding: .7rem .75rem;
+	border-radius: 7px;
+	font: inherit;
+	font-size: .9rem;
+	text-align: left;
+}
+
+.sidebar-admin-disabled {
+	border: 0;
+	background: transparent;
+	opacity: .48;
+	cursor: not-allowed;
+}
+
+.sidebar-admin-links .nav-icon {
+	width: 16px;
+	height: 16px;
+	flex-basis: 16px;
+}
+
+.sidebar-admin-links .nav-icon svg {
+	width: 16px;
+	height: 16px;
+}
+
+.help-topic-panel {
+	line-height: 1.55;
+}
+
+.help-topic-panel ul {
+	margin: .75rem 0 0;
+	padding-left: 1.25rem;
+}
+
+.help-topic-panel li + li {
+	margin-top: .45rem;
+}
+
+.help-status-list {
+	display: grid;
+	gap: .75rem;
+	margin: .85rem 0 0;
+}
+
+.help-status-list > div {
+	display: grid;
+	grid-template-columns: 90px 1fr;
+	gap: .75rem;
+	padding: .7rem .8rem;
+	border: 1px solid var(--border);
+	border-radius: 8px;
+	background: #fafbfc;
+}
+
+.help-status-list dt {
+	font-weight: 750;
+}
+
+.help-status-list dd {
+	margin: 0;
+	color: var(--muted);
+}

@@ -3,7 +3,7 @@
 	<head>
 		<meta charset="utf-8">
 		<meta name="viewport" content="width=device-width, initial-scale=1">
-		<title>Reports | Big Buckz</title>
+		<title>Financial Reports | Big Buckz</title>
 		<link rel="stylesheet" href="../css/variables.css">
 		<link rel="stylesheet" href="../css/base.css">
 		<link rel="stylesheet" href="../css/components.css">
@@ -15,38 +15,57 @@
 	<body>
 		<div class="app-shell">
 			<aside class="sidebar">
-				<div class="brand"><span class="brand-mark">↗</span><span>Big Buckz</span></div>
+				<div class="brand">
+					<span class="brand-mark">↗</span>
+					<span>Big Buckz</span>
+				</div>
 				<nav class="nav"></nav>
-				<div class="sidebar-bottom nav"><a href="javascript:void(0)" data-logout>↪ Sign Out</a></div>
+				<div class="sidebar-bottom nav">
+					<a href="javascript:void(0)" data-logout>↪ Sign Out</a>
+				</div>
 			</aside>
 			<div class="main-shell">
 				<header class="topbar">
-					<button class="mobile-menu-btn" data-mobile-menu type="button">☰</button><div></div>
-					<div class="user-menu"><div class="avatar" data-user-avatar>BB</div><div class="user-meta"><strong data-user-name>Big Buckz</strong><span data-user-role>User</span></div></div>
+					<button class="mobile-menu-btn" data-mobile-menu type="button">☰</button>
+					<div></div>
+					<div class="user-menu">
+						<div class="avatar" data-user-avatar>BB</div>
+						<div class="user-meta">
+							<strong data-user-name>Big Buckz</strong>
+							<span data-user-role>User</span>
+						</div>
+					</div>
 				</header>
 				<main class="content">
-					<div class="page-heading"><div><h1>Reports</h1><p class="muted">Accounting reports, adjusting entries, ledgers, and audit information.</p></div></div>
+					<div class="page-heading">
+						<div>
+							<h1>Financial Reports</h1>
+							<p class="muted">Financial statements generated from approved posted activity.</p>
+						</div>
+					</div>
 
 					<section id="financialReports" class="mt-2">
-						<h2>Manager Financial Reports</h2>
-						<p class="muted">Financial statements generated from approved posted activity.</p>
 						<div class="report-card-grid mt-2">
-							<div class="card"><h2>Trial Balance</h2><p>Ending debit and credit balances as of a date.</p><a class="btn btn-primary" href="trial-balance.html">Open Trial Balance</a></div>
-							<div class="card"><h2>Income Statement</h2><p>Revenue, expenses, and net income for a period.</p><a class="btn btn-primary" href="income-statement.html">Open Income Statement</a></div>
-							<div class="card"><h2>Balance Sheet</h2><p>Assets, liabilities, and equity as of a date.</p><a class="btn btn-primary" href="balance-sheet.html">Open Balance Sheet</a></div>
-							<div class="card"><h2>Retained Earnings</h2><p>Beginning and ending retained earnings for a period.</p><a class="btn btn-primary" href="retained-earnings.html">Open Retained Earnings</a></div>
-						</div>
-					</section>
-
-					<section class="mt-2">
-						<h2>Accounting Workflows & Reports</h2>
-						<div class="report-card-grid mt-2">
-							<div class="card"><h2>Adjusting Entries</h2><p>Create, search, submit, approve, and reject Sprint 4 adjustments.</p><a class="btn btn-primary" href="adjusting-entries.html">Open Adjusting Entries</a></div>
-							<div class="card"><h2>Journal Entries Report</h2><p>Regular journal status, totals, filtering, and exports.</p><a class="btn btn-primary" href="journals.html">Open Journal Report</a></div>
-							<div class="card"><h2>General Ledger Report</h2><p>Posted debits, credits, balances, and post references.</p><a class="btn btn-primary" href="report-ledger.html">Open Ledger Report</a></div>
-							<div class="card"><h2>Chart of Accounts</h2><p>Find accounts by number, name, category, and balance.</p><a class="btn btn-primary" href="report-accounts.html">Open Account Report</a></div>
-							<div class="card"><h2>Accounting Event Logs</h2><p>Review account and journal changes and posting events.</p><a class="btn btn-primary" href="event-logs.html">Open Event Logs</a></div>
-							<div class="card" id="adminReports"><h2>Administrative Reports</h2><p>User, password, and access-request reports.</p><a class="btn btn-primary" href="report-users.html">Open User Reports</a></div>
+							<div class="card">
+								<h2>Trial Balance</h2>
+								<p>Ending debit and credit balances as of a selected date.</p>
+								<a class="btn btn-primary" href="trial-balance.html">Open Trial Balance</a>
+							</div>
+							<div class="card">
+								<h2>Income Statement</h2>
+								<p>Revenue, expenses, and net income for a selected reporting period.</p>
+								<a class="btn btn-primary" href="income-statement.html">Open Income Statement</a>
+							</div>
+							<div class="card">
+								<h2>Balance Sheet</h2>
+								<p>Assets, liabilities, and equity as of a selected date.</p>
+								<a class="btn btn-primary" href="balance-sheet.html">Open Balance Sheet</a>
+							</div>
+							<div class="card">
+								<h2>Retained Earnings</h2>
+								<p>Beginning and ending retained earnings for a selected reporting period.</p>
+								<a class="btn btn-primary" href="retained-earnings.html">Open Retained Earnings</a>
+							</div>
 						</div>
 					</section>
 				</main>
@@ -55,4 +74,3 @@
 		<script type="module" src="../js/pages/reports.js"></script>
 	</body>
 </html>
-

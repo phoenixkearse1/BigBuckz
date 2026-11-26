@@ -59,7 +59,7 @@ public final class FinancialReportPdf {
             private boolean afterTable;
             @Override public void handleStartTag(HTML.Tag tag, MutableAttributeSet attributes, int pos) {
                 if (tag == HTML.Tag.TR) { row = new ArrayList<>(); header = false; }
-                if (tag == HTML.Tag.H2 || tag == HTML.Tag.P || tag == HTML.Tag.TH || tag == HTML.Tag.TD) {
+                if (tag == HTML.Tag.H1 || tag == HTML.Tag.H2 || tag == HTML.Tag.P || tag == HTML.Tag.TH || tag == HTML.Tag.TD) {
                     capture = tag;
                     text.setLength(0);
                     if (tag == HTML.Tag.TH) header = true;
@@ -71,7 +71,7 @@ public final class FinancialReportPdf {
             @Override public void handleEndTag(HTML.Tag tag, int pos) {
                 if (tag == capture) {
                     String value = text.toString().replaceAll("\\s+", " ").trim();
-                    if (tag == HTML.Tag.H2) table.title = value;
+                    if (tag == HTML.Tag.H1 || tag == HTML.Tag.H2) table.title = value;
                     else if (tag == HTML.Tag.P) {
                         if (afterTable) table.notes.add(value); else table.dates = value;
                     } else if (row != null) row.add(value);
@@ -104,13 +104,15 @@ public final class FinancialReportPdf {
             var pdfPage = new PDPage(new PDRectangle(792, 612));
             document.addPage(pdfPage);
             stream = new PDPageContentStream(document, pdfPage);
-            text("BigBuckz — " + table.title, MARGIN, 576, 14);
-            text(table.dates, MARGIN, 555, 10);
+            text(table.title, MARGIN, 576, 14);
+            textCentered(table.dates, 396, 555, 10);
             text("Page " + (++page), 700, 576, SIZE);
             y = 530;
             float columnWidth = WIDTH / table.headings.size();
-            for (int c = 0; c < table.headings.size(); c++)
-                text(table.headings.get(c), MARGIN + c * columnWidth, y, SIZE);
+            for (int c = 0; c < table.headings.size(); c++) {
+                if (isMoneyColumn(c)) textRight(table.headings.get(c), MARGIN + (c + 1) * columnWidth - 4, y, SIZE);
+                else text(table.headings.get(c), MARGIN + c * columnWidth, y, SIZE);
+            }
             y -= LEADING * 1.5f;
         }
         void row(List<String> cells, boolean finalTotal) throws IOException {
@@ -120,40 +122,49 @@ public final class FinancialReportPdf {
             int count = wrapped.stream().mapToInt(List::size).max().orElse(1);
             float rowHeight = count * LEADING + 4;
             // Reserve space for the ruled total *before* drawing the row, so the
-            // final amount and its double underline can never split across pages.
+            // final amount and its accounting rules can never split across pages.
             if (rowHeight <= 509 - MARGIN && y - rowHeight - (finalTotal ? 9 : 0) < MARGIN) nextPage();
+            if (finalTotal) drawFinalAmountRule(cells, width, y + 7, false);
             for (int line = 0; line < count; line++) {
                 if (y < MARGIN + LEADING) nextPage();
                 for (int col = 0; col < wrapped.size(); col++) {
-                    if (line < wrapped.get(col).size())
-                        text(wrapped.get(col).get(line), MARGIN + col * width, y, SIZE);
+                    if (line < wrapped.get(col).size()) {
+                        String value = wrapped.get(col).get(line);
+                        if (isMoneyColumn(col)) textRight(value, MARGIN + (col + 1) * width - 4, y, SIZE);
+                        else text(value, MARGIN + col * width, y, SIZE);
+                    }
                 }
                 y -= LEADING;
             }
             y -= 4;
             if (finalTotal) {
-                // Accounting double-rule belongs under the final monetary amounts,
-                // not stretched across the entire page below the table.
-                // Trial balance has two money columns; other statements have one.
-                int firstMoneyColumn = "Trial Balance".equals(table.title)
-                    ? Math.max(0, cells.size() - 2) : cells.size() - 1;
-                float lowerBaseline = y + 14; // last printed baseline minus 4 points
-                for (int col = firstMoneyColumn; col < cells.size(); col++) {
-                    String amount = cells.get(col);
-                    if (amount == null || amount.isBlank()) continue;
-                    // Match the actual amount width, with a minimum for $0.00.
-                    float amountWidth = Math.max(28f, font.getStringWidth(amount) * SIZE / 1000f);
-                    float x = MARGIN + col * width;
-                    float end = Math.min(x + amountWidth, MARGIN + (col + 1) * width - 4);
-                    stream.setLineWidth(0.7f);
-                    stream.moveTo(x, lowerBaseline);
-                    stream.lineTo(end, lowerBaseline);
-                    stream.moveTo(x, lowerBaseline - 3);
-                    stream.lineTo(end, lowerBaseline - 3);
-                    stream.stroke();
-                }
+                drawFinalAmountRule(cells, width, y + 11, true);
                 y -= 9;
             }
+        }
+        private void drawFinalAmountRule(List<String> cells, float width, float baseline, boolean doubleRule) throws IOException {
+            int firstMoneyColumn = "Trial Balance".equals(table.title)
+                ? Math.max(0, cells.size() - 2) : cells.size() - 1;
+            for (int col = firstMoneyColumn; col < cells.size(); col++) {
+                String amount = cells.get(col);
+                if (amount == null || amount.isBlank()) continue;
+                float amountWidth = Math.max(28f, font.getStringWidth(amount) * SIZE / 1000f);
+                float end = MARGIN + (col + 1) * width - 4;
+                float x = Math.max(MARGIN + col * width, end - amountWidth);
+                stream.setLineWidth(0.7f);
+                stream.moveTo(x, baseline);
+                stream.lineTo(end, baseline);
+                if (doubleRule) {
+                    stream.moveTo(x, baseline - 3);
+                    stream.lineTo(end, baseline - 3);
+                }
+                stream.stroke();
+            }
+        }
+        private boolean isMoneyColumn(int column) {
+            if (column < 0 || column >= table.headings.size()) return false;
+            String heading = table.headings.get(column).trim().toLowerCase();
+            return heading.equals("debit") || heading.equals("credit") || heading.equals("amount");
         }
         private List<String> wrap(String value, float maxWidth) throws IOException {
             List<String> lines = new ArrayList<>();
@@ -177,6 +188,14 @@ public final class FinancialReportPdf {
             }
             lines.add(line.toString());
             return lines;
+        }
+        private void textRight(String text, float right, float baseline, float size) throws IOException {
+            float width = font.getStringWidth(text) * size / 1000f;
+            text(text, right - width, baseline, size);
+        }
+        private void textCentered(String text, float center, float baseline, float size) throws IOException {
+            float width = font.getStringWidth(text) * size / 1000f;
+            text(text, center - width / 2, baseline, size);
         }
         private void text(String text, float x, float baseline, float size) throws IOException {
             stream.beginText();
