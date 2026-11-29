@@ -53,11 +53,11 @@
 					</div>
 					<div id="alert" class="alert hidden">
 					</div>
-					<div class="report-summary">
-						<div class="card">
-							<div class="small muted">Report Count</div>
-							<strong id="reportTotals">Loading...</strong>
-						</div>
+					<div class="stat-grid report-summary">
+						<div class="card stat-card"><div class="small muted">Accounts</div><strong id="reportTotals">Loading...</strong></div>
+						<div class="card stat-card"><div class="small muted">Active</div><strong id="reportActiveCount">0</strong></div>
+						<div class="card stat-card"><div class="small muted">Inactive</div><strong id="reportInactiveCount">0</strong></div>
+						<div class="card stat-card"><div class="small muted">Categories Shown</div><strong id="reportCategoryCount">0</strong></div>
 					</div>
 					<div class="report-toolbar">
 						<input class="input" id="reportSearch" placeholder="Search name or account number...">
@@ -75,11 +75,12 @@
 						<input class="input" id="reportMinBalance" type="number" step="0.01" placeholder="Min balance">
 						<input class="input" id="reportMaxBalance" type="number" step="0.01" placeholder="Max balance">
 						<button class="btn btn-secondary" id="clearReportFilters" type="button">Clear Filters</button>
-						<button class="btn btn-primary" id="printReport" type="button">Download / Print PDF</button>
+						<button class="btn btn-secondary" id="previewReport" type="button">View Report</button>
+						<button class="btn btn-primary" id="printReport" type="button">Print / Save PDF</button>
 					</div>
 					<section class="card">
 						<div class="table-wrap">
-							<table class="table">
+							<table class="table" id="accountReportTable">
 								<thead>
 									<tr>
 										<th>Number</th>

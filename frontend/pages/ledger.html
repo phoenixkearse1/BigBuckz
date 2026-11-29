@@ -46,7 +46,7 @@
 					<div class="page-heading">
 						<div>
 							<h1>Account Ledger</h1>
-							<p class="muted">Approved journal postings for the selected account.</p>
+							<p class="muted">Approved journal postings for the selected account. Individual account ledgers are not expected to have equal debit and credit totals.</p>
 						</div>
 						<div class="actions">
 							<a class="btn btn-secondary" href="report-ledger.html">All Ledgers Report</a>
@@ -115,6 +115,14 @@
 								</thead>
 								<tbody id="ledgerBody">
 								</tbody>
+								<tfoot>
+									<tr class="ledger-total-row">
+										<td colspan="3">Displayed Totals</td>
+										<td id="ledgerDebitTotal">$0.00</td>
+										<td id="ledgerCreditTotal">$0.00</td>
+										<td id="ledgerEndingBalance">$0.00</td>
+									</tr>
+								</tfoot>
 							</table>
 						</div>
 						<div class="card-pad">

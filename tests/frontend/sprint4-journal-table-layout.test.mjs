@@ -20,7 +20,7 @@ test("account ledger and general ledger report place PR after description", () =
     const ledger=headings(file("frontend/pages/ledger.html"));
     assert.deepEqual(ledger.slice(0,6),["Date","Description","PR","Debit","Credit","Balance"]);
     const report=headings(file("frontend/pages/report-ledger.html"));
-    assert.deepEqual(report.slice(0,9),["Date","Account Number","Account Name","Description","Journal Ref","Debit","Credit","Running Balance","Posted At"]);
+    assert.deepEqual(report.slice(0,9),["Account Number","Account Name","Date","Description","Journal Ref","Debit","Credit","Running Balance","Posted At"]);
     const js=file("frontend/js/pages/report-ledger.js");
     const start=js.indexOf('<td>${escapeHtml(r.description)}</td>');
     assert.ok(start>=0);

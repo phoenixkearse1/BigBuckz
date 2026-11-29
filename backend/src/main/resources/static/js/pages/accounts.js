@@ -2,6 +2,7 @@ import { api } from "../api.js";
 import { getSession, requireSession } from "../auth.js";
 import { initializeLayout } from "../layout.js";
 import { setAlert } from "../validation.js";
+import { initializeSortableTable } from "../sortable-table.js";
 requireSession();
 initializeLayout("accounts");
 const user = getSession();
@@ -13,6 +14,7 @@ const subcategory = document.querySelector("#subcategoryFilter");
 const active = document.querySelector("#activeFilter");
 const min = document.querySelector("#minBalanceFilter");
 const max = document.querySelector("#maxBalanceFilter");
+const accountSorter = initializeSortableTable(document.querySelector(".table"));
 const isAdmin = user?.role === "ADMIN";
 document.querySelectorAll(".admin-only").forEach(element => {
 	if (isAdmin) return;
@@ -103,6 +105,7 @@ async function load() {
 				</tr>
 			`;
 		}
+		accountSorter.refresh();
 	}
 	catch (error) {
 		setAlert(alertBox, error.message || "Unable to load accounts.");

@@ -3,7 +3,7 @@
 	<head>
 		<meta charset="utf-8">
 		<meta name="viewport" content="width=device-width, initial-scale=1">
-		<title>Journal Reports | Big Buckz</title>
+		<title>Journalizing | Big Buckz</title>
 		<link rel="stylesheet" href="../css/variables.css">
 		<link rel="stylesheet" href="../css/base.css">
 		<link rel="stylesheet" href="../css/components.css">
@@ -68,14 +68,22 @@
 				<main class="content">
 					<div class="page-heading">
 						<div>
-							<h1>Journal Entries & Reports</h1>
-							<p class="muted">Search, filter, summarize, print, and download journal-entry reports.</p>
+							<h1>Journalizing</h1>
+							<p class="muted">Review current journal entries, create drafts, and track entries through approval.</p>
 						</div>
-						<a class="btn btn-primary" id="createJournalLink" href="journal-entry.html">Create Journal Entry</a>
+						<div class="actions">
+							<a class="btn btn-secondary" href="adjusting-entries.html">Adjusting Entries</a>
+							<a class="btn btn-primary" id="createJournalLink" href="journal-entry.html">Create Entry</a>
+						</div>
 					</div>
 
 					<div id="journalListError" class="journal-error hidden"></div>
                     <div id="journalActionNotice" class="journal-action-notice hidden" role="status" aria-live="polite"></div>
+
+					<section class="card card-pad mt-2 journal-workflow-note">
+						<strong>Journal workflow</strong>
+						<p class="small muted mb-0">Draft entries can be edited or deleted by their creator. Submit a balanced draft to move it to Pending. Managers can approve or reject Pending entries they did not create. Submitted entries cannot be deleted.</p>
+					</section>
 
 					<section class="report-summary mt-2" aria-label="Journal report summary">
 						<div class="card"><span class="muted">Entries</span><strong id="summaryEntries">0</strong></div>
@@ -87,19 +95,9 @@
 
 					<section class="card card-pad mt-2">
 						<div class="report-toolbar">
-							<div class="field" style="min-width:260px">
-								<label for="journalReportPreset">Report Type</label>
-								<select class="input" id="journalReportPreset">
-									<option value="ALL">Full Journal Register</option>
-									<option value="PENDING">Pending Approval Report</option>
-									<option value="APPROVED">Approved Journal Report</option>
-									<option value="REJECTED">Rejected Journal Report</option>
-									<option value="DRAFT">Draft Journal Report</option>
-									<option value="POSTED">Posted Journal Report</option>
-									<option value="UNPOSTED">Unposted Journal Report</option>
-									<option value="BALANCED">Balanced Entries Report</option>
-									<option value="UNBALANCED">Unbalanced Entries Report</option>
-								</select>
+							<div>
+								<strong>Status</strong>
+								<p class="small muted mb-0">Choose a status, then use the filters below to narrow the journal register.</p>
 							</div>
 							<div class="report-downloads">
 								<button class="btn btn-secondary" id="downloadJournalCsv" type="button">Download CSV</button>
@@ -108,12 +106,12 @@
 							</div>
 						</div>
 
-						<div class="journal-tabs mt-2">
+						<div class="journal-tabs mt-2" role="group" aria-label="Journal status">
 							<button class="btn btn-secondary active" data-status type="button">All</button>
+							<button class="btn btn-secondary" data-status="DRAFT" type="button">Draft</button>
 							<button class="btn btn-secondary" data-status="PENDING" type="button">Pending</button>
 							<button class="btn btn-secondary" data-status="APPROVED" type="button">Approved</button>
 							<button class="btn btn-secondary" data-status="REJECTED" type="button">Rejected</button>
-							<button class="btn btn-secondary" data-status="DRAFT" type="button">Draft</button>
 						</div>
 
 						<div class="report-filter-grid mt-2">
@@ -163,8 +161,8 @@
 								<thead>
 									<tr>
 										<th>ID</th>
-										<th>Date</th>
 										<th>Description</th>
+										<th>Date</th>
 										<th>Debit Accounts (Number — Name)</th>
 										<th>Credit Accounts (Number — Name)</th>
 										<th>Status</th>
@@ -173,7 +171,7 @@
 										<th>Credits</th>
 										<th>Balanced</th>
 										<th>Posted</th>
-										<th>Actions</th>
+										<th data-no-sort>Actions</th>
 									</tr>
 								</thead>
 								<tbody id="journalsBody"></tbody>

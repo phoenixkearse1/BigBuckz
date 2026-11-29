@@ -1,3 +1,7 @@
+.financial-report-title {
+	text-align: center;
+}
+
 .financial-report-controls {
 	display: grid;
 	grid-template-columns: repeat(2, minmax(180px, 1fr));
@@ -153,4 +157,219 @@
 @media (max-width: 600px) {
   .financial-bar-row { grid-template-columns: 1fr auto; }
   .financial-bar-track { grid-column: 1 / -1; grid-row: 2; }
+}
+
+.trial-balance-page-table,
+.income-statement-page-table,
+.balance-sheet-page-table,
+.retained-earnings-page-table {
+	table-layout: fixed;
+}
+
+.trial-balance-page-table th:nth-child(1),
+.trial-balance-page-table td:nth-child(1) { width: 15%; }
+.trial-balance-page-table th:nth-child(2),
+.trial-balance-page-table td:nth-child(2) { width: 29%; }
+.trial-balance-page-table th:nth-child(3),
+.trial-balance-page-table td:nth-child(3) { width: 14%; }
+.trial-balance-page-table th:nth-child(4),
+.trial-balance-page-table td:nth-child(4) { width: 12%; }
+.trial-balance-page-table th:nth-child(5),
+.trial-balance-page-table td:nth-child(5),
+.trial-balance-page-table th:nth-child(6),
+.trial-balance-page-table td:nth-child(6) {
+	width: 15%;
+	text-align: right;
+	font-variant-numeric: tabular-nums;
+}
+
+.income-statement-page-table th:nth-child(1),
+.income-statement-page-table td:nth-child(1),
+.balance-sheet-page-table th:nth-child(1),
+.balance-sheet-page-table td:nth-child(1) { width: 18%; }
+
+.income-statement-page-table th:nth-child(2),
+.income-statement-page-table td:nth-child(2),
+.balance-sheet-page-table th:nth-child(2),
+.balance-sheet-page-table td:nth-child(2) { width: 42%; }
+
+.income-statement-page-table th:nth-child(3),
+.income-statement-page-table td:nth-child(3),
+.balance-sheet-page-table th:nth-child(3),
+.balance-sheet-page-table td:nth-child(3) { width: 20%; }
+
+.income-statement-page-table th:nth-child(4),
+.income-statement-page-table td:nth-child(4),
+.balance-sheet-page-table th:nth-child(4),
+.balance-sheet-page-table td:nth-child(4) {
+	width: 20%;
+	text-align: right;
+	font-variant-numeric: tabular-nums;
+}
+
+.retained-earnings-page-table th:first-child,
+.retained-earnings-page-table td:first-child { width: 72%; }
+.retained-earnings-page-table th:last-child,
+.retained-earnings-page-table td:last-child {
+	width: 28%;
+	text-align: right;
+	font-variant-numeric: tabular-nums;
+}
+
+.financial-section-row td {
+	padding-top: 1.15rem;
+	padding-bottom: .55rem;
+	font-weight: 750;
+	color: var(--navy-2);
+	border-bottom: 2px solid var(--border);
+}
+
+.financial-subtotal-row td {
+	font-weight: 700;
+	border-top: 1px solid var(--border);
+}
+
+.financial-positive {
+	color: var(--success);
+}
+
+.financial-negative {
+	color: var(--danger);
+}
+
+.financial-total {
+	color: var(--blue);
+}
+
+.financial-bar-fill.positive { background: var(--success); }
+.financial-bar-fill.negative { background: var(--danger); }
+.financial-bar-fill.total { background: var(--blue); }
+
+
+.trial-balance-visual {
+	max-width: 760px;
+	margin-left: auto;
+	margin-right: auto;
+}
+
+.trial-balance-visual-labels {
+	display: flex;
+	justify-content: space-between;
+	gap: 1rem;
+	margin-bottom: .45rem;
+	font-variant-numeric: tabular-nums;
+}
+
+.trial-balance-bar {
+	display: flex;
+	width: 100%;
+	height: 22px;
+	overflow: hidden;
+	border: 1px solid var(--border);
+	border-radius: 999px;
+	background: #eef1f3;
+}
+
+.trial-balance-bar-debit {
+	background: var(--blue);
+	min-width: 0;
+	transition: width .2s ease;
+}
+
+.trial-balance-bar-credit {
+	background: #4f8f8f;
+	min-width: 0;
+	transition: width .2s ease;
+}
+
+.income-statement-comparison {
+	width: 92%;
+}
+
+.income-statement-summary {
+	width: 92%;
+}
+
+
+.retained-earnings-overview {
+	display: grid;
+	grid-template-columns: minmax(180px, .7fr) minmax(0, 2.3fr);
+	gap: 1rem;
+	align-items: stretch;
+	margin-bottom: 1rem;
+}
+
+.retained-earnings-period,
+.retained-earnings-flow {
+	border: 1px solid var(--border);
+	border-radius: 9px;
+	background: #fbfcfd;
+}
+
+.retained-earnings-period {
+	display: flex;
+	flex-direction: column;
+	justify-content: center;
+	padding: 1rem;
+}
+
+.retained-earnings-period strong {
+	margin-top: .3rem;
+}
+
+.retained-earnings-flow {
+	display: flex;
+	align-items: center;
+	gap: .65rem;
+	padding: .85rem 1rem;
+}
+
+.retained-flow-item {
+	display: grid;
+	gap: .2rem;
+	min-width: 0;
+	flex: 1 1 0;
+}
+
+.retained-flow-item span {
+	color: var(--muted);
+	font-size: .78rem;
+}
+
+.retained-flow-item strong {
+	font-size: 1.05rem;
+	font-variant-numeric: tabular-nums;
+}
+
+.retained-flow-ending {
+	padding-left: .8rem;
+	border-left: 2px solid var(--blue);
+}
+
+.retained-flow-operator {
+	font-size: 1.2rem;
+	font-weight: 800;
+	color: var(--muted);
+}
+
+@media (max-width: 900px) {
+	.retained-earnings-overview {
+		grid-template-columns: 1fr;
+	}
+
+	.retained-earnings-flow {
+		flex-direction: column;
+		align-items: stretch;
+	}
+
+	.retained-flow-operator {
+		display: none;
+	}
+
+	.retained-flow-ending {
+		padding-left: 0;
+		padding-top: .6rem;
+		border-left: 0;
+		border-top: 2px solid var(--blue);
+	}
 }

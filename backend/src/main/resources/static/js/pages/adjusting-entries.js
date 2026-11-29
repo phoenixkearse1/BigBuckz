@@ -4,7 +4,7 @@ import { journalApi } from "../journal-api.js";
 import { escapeHtml } from "../financial-report-utils.js";
 
 requireSession();
-initializeLayout("reports");
+initializeLayout("journals");
 const user = getSession();
 const body = document.querySelector("#adjustmentsBody");
 const errorBox = document.querySelector("#adjustmentError");
@@ -12,7 +12,7 @@ let status = "";
 const money = value => `$${Number(value ?? 0).toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
 
 function render(rows) {
-	body.innerHTML = rows.length ? rows.map(row => `<tr><td><a href="journal-detail.html?id=${encodeURIComponent(row.id)}">#${escapeHtml(row.id)}</a></td><td>${escapeHtml(row.entryDate || "—")}</td><td>${escapeHtml(row.description || "—")}</td><td><span class="journal-status ${escapeHtml(row.status)}">${escapeHtml(row.status)}</span></td><td>${row.lineCount ?? 0}</td><td class="money">${money(row.totalDebits)}</td><td class="money">${money(row.totalCredits)}</td><td>${row.balanced ? "Yes" : "No"}</td><td><a class="btn btn-secondary btn-sm" href="journal-detail.html?id=${encodeURIComponent(row.id)}">View</a>${row.status === "DRAFT" && Number(row.createdByUserId) === Number(user?.userId) ? ` <a class="btn btn-primary btn-sm" href="adjusting-entry.html?id=${encodeURIComponent(row.id)}">Edit</a>` : ""}</td></tr>`).join("") : '<tr><td colspan="9"><div class="empty-state">No adjusting entries match these filters.</div></td></tr>';
+	body.innerHTML = rows.length ? rows.map(row => `<tr><td><a href="journal-detail.html?id=${encodeURIComponent(row.id)}">#${escapeHtml(row.id)}</a></td><td>${escapeHtml(row.description || "—")}</td><td>${escapeHtml(row.entryDate || "—")}</td><td><span class="journal-status ${escapeHtml(row.status)}">${escapeHtml(row.status)}</span></td><td>${row.lineCount ?? 0}</td><td class="money">${money(row.totalDebits)}</td><td class="money">${money(row.totalCredits)}</td><td>${row.balanced ? "Yes" : "No"}</td><td><a class="btn btn-secondary btn-sm" href="journal-detail.html?id=${encodeURIComponent(row.id)}">View</a>${row.status === "DRAFT" && Number(row.createdByUserId) === Number(user?.userId) ? ` <a class="btn btn-primary btn-sm" href="adjusting-entry.html?id=${encodeURIComponent(row.id)}">Edit</a>` : ""}</td></tr>`).join("") : '<tr><td colspan="9"><div class="empty-state">No adjusting entries match these filters.</div></td></tr>';
 }
 
 async function load() {

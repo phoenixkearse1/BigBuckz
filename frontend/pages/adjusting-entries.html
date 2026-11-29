@@ -11,14 +11,14 @@
 			<div class="main-shell">
 				<header class="topbar"><button class="mobile-menu-btn" data-mobile-menu type="button">☰</button><div></div><div class="user-menu"><div class="avatar" data-user-avatar>BB</div><div class="user-meta"><strong data-user-name>Big Buckz</strong><span data-user-role>User</span></div></div></header>
 				<main class="content">
-					<div class="page-heading"><div><h1>Adjusting Entries</h1><p class="muted">Create, search, and review Sprint 4 adjusting entries.</p></div><a class="btn btn-primary" id="createAdjustmentLink" href="adjusting-entry.html">Create Adjusting Entry</a></div>
+					<div class="page-heading"><div><h1>Adjusting Entries</h1><p class="muted">Create, search, and review Sprint 4 adjusting entries.</p></div><div class="actions"><a class="btn btn-secondary" href="journals.html">Back to Journalizing</a><a class="btn btn-primary" id="createAdjustmentLink" href="adjusting-entry.html">Create Adjusting Entry</a></div></div>
 					<div id="adjustmentError" class="journal-error hidden"></div>
 					<section class="card card-pad">
 						<div class="journal-tabs"><button class="btn btn-secondary active" data-status="" type="button">All</button><button class="btn btn-secondary" data-status="PENDING" type="button">Pending</button><button class="btn btn-secondary" data-status="APPROVED" type="button">Approved</button><button class="btn btn-secondary" data-status="REJECTED" type="button">Rejected</button><button class="btn btn-secondary" data-status="DRAFT" type="button">Draft</button></div>
 						<div class="journal-grid four mt-2"><div class="field"><label for="adjustmentFrom">From</label><input class="input" id="adjustmentFrom" type="date"></div><div class="field"><label for="adjustmentTo">To</label><input class="input" id="adjustmentTo" type="date"></div><div class="field"><label for="adjustmentAccount">Account Name</label><input class="input" id="adjustmentAccount"></div><div class="field"><label for="adjustmentAmount">Exact Amount</label><input class="input" id="adjustmentAmount" inputmode="decimal" placeholder="0.00"></div></div>
 						<div class="journal-actions mt-2"><button class="btn btn-primary" id="applyAdjustmentFilters" type="button">Apply Filters</button><button class="btn btn-secondary" id="clearAdjustmentFilters" type="button">Clear</button></div>
 					</section>
-					<section class="card mt-2"><div class="table-wrap"><table class="table"><thead><tr><th>ID</th><th>Date</th><th>Description</th><th>Status</th><th>Lines</th><th>Debits</th><th>Credits</th><th>Balanced</th><th>Actions</th></tr></thead><tbody id="adjustmentsBody"></tbody></table></div></section>
+					<section class="card mt-2"><div class="table-wrap"><table class="table"><thead><tr><th>ID</th><th>Description</th><th>Date</th><th>Status</th><th>Lines</th><th>Debits</th><th>Credits</th><th>Balanced</th><th>Actions</th></tr></thead><tbody id="adjustmentsBody"></tbody></table></div></section>
 				</main>
 			</div>
 		</div>

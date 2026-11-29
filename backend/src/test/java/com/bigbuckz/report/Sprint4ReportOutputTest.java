@@ -23,7 +23,7 @@ class Sprint4ReportOutputTest {
         assertTrue(html.contains("1240000000"));
     }
 
-    @Test void trialBalanceShowsZeroRetainedEarningsAndDividends() {
+    @Test void trialBalanceRetainsSolvedProblemEquityRowsButOmitsUnusedAssets() {
         String html=formatter.trialBalance(DATE,
             List.of(
                 new TrialBalanceLine(1L,3100000000L,"Retained Earnings","Equity","RE",
@@ -60,10 +60,10 @@ class Sprint4ReportOutputTest {
             List.of(new IncomeStatementLine(1L,4000000000L,"Services",
                 "Revenue",new BigDecimal("100.00"))),
             new BigDecimal("100.00"),BigDecimal.ZERO,new BigDecimal("100.00"));
-        // Each monetary total uses two PDF line segments. Trial balance has
-        // two monetary totals, whereas income statement has only one.
-        assertEquals(4, countPdfLineSegments(new FinancialReportPdf().render(trial)));
-        assertEquals(2, countPdfLineSegments(new FinancialReportPdf().render(income)));
+        // Each final monetary total gets one rule above and a double rule below.
+        // Trial balance has two monetary totals, whereas income statement has one.
+        assertEquals(6, countPdfLineSegments(new FinancialReportPdf().render(trial)));
+        assertEquals(3, countPdfLineSegments(new FinancialReportPdf().render(income)));
     }
 
     private static long countPdfLineSegments(byte[] bytes) throws Exception {
@@ -90,5 +90,8 @@ class Sprint4ReportOutputTest {
                 new BigDecimal("1100.00"),new BigDecimal("-600.00"),
                 BigDecimal.ZERO,BigDecimal.ZERO,new BigDecimal("3925.00")));
         assertTrue(re.contains("3,925.00"));
+        assertFalse(re.contains("Period revenue"));
+        assertFalse(re.contains("Period expenses"));
+        assertTrue(income.indexOf("Revenues") < income.indexOf("Expenses"));
     }
 }

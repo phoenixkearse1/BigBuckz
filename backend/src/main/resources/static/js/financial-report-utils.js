@@ -71,9 +71,10 @@ export function summaryBarChart(items) {
     return items.map(item => {
         const amount = Number(item.amount) || 0;
         const percentage = max > 0 ? Math.abs(amount) / max * 100 : 0;
+        const tone = ["positive", "negative", "total"].includes(item.tone) ? item.tone : "total";
         return `<div class="financial-bar-row"><span class="financial-bar-label">${escapeHtml(item.label)}</span>
           <div class="financial-bar-track" role="img" aria-label="${escapeHtml(item.label)}: ${escapeHtml(money(amount))}">
-            <span class="financial-bar-fill" style="width:${percentage.toFixed(2)}%"></span>
-          </div><strong class="financial-bar-value">${escapeHtml(money(amount))}</strong></div>`;
+            <span class="financial-bar-fill ${tone}" style="width:${percentage.toFixed(2)}%"></span>
+          </div><strong class="financial-bar-value financial-${tone}">${escapeHtml(money(amount))}</strong></div>`;
     }).join("");
 }

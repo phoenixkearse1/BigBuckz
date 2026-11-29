@@ -3,9 +3,9 @@ import { initializeLayout } from "./layout.js";
 import { financialReportApi } from "./financial-report-api.js";
 import { clearError, filename, saveBlob, showError, todayLocal, validateRange } from "./financial-report-utils.js";
 
-export function initializeFinancialReportPage() {
+export function initializeFinancialReportPage(activePage = "reports") {
 	requireSession();
-	initializeLayout("reports");
+	initializeLayout(activePage);
 	const user = getSession();
 	const errorBox = document.querySelector("#reportError");
 	const successBox = document.querySelector("#reportSuccess");

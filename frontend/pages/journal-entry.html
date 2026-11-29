@@ -97,6 +97,7 @@
 									<input class="input" id="lineAccount" list="accountOptions" placeholder="Search account">
 									<datalist id="accountOptions">
 									</datalist>
+									<div class="small muted hidden" id="usedAccountNotice"></div>
 								</div>
 								<div class="field">
 									<label for="lineAmount">Amount <span class="required">*</span></label>
@@ -140,8 +141,9 @@
 						</fieldset>
 						<fieldset class="journal-section">
 							<legend>Supporting Documents</legend>
-							<p class="muted">PDF, Word, Excel, CSV, JPG/JPEG and PNG. Maximum 10 MiB.</p>
-							<div class="journal-attachments">
+							<p class="muted">At least one supporting document is required before submission. PDF, Word, Excel, CSV, JPG/JPEG and PNG, maximum 10 MiB.</p>
+							<p id="sourceDocumentRequired" class="muted" role="status"></p>
+<div class="journal-attachments">
 								<input class="input" id="attachmentFiles" type="file" multiple accept=".pdf,.doc,.docx,.xls,.xlsx,.csv,.jpg,.jpeg,.png">
 								<button class="btn btn-secondary" id="uploadAttachments" type="button">Upload Selected</button>
 							</div>
