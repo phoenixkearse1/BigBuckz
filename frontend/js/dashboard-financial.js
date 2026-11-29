@@ -28,7 +28,15 @@ function ratioCard(r) {
 }
 export function mountFinancialDashboard(root) {
     if (!root) return;
-    root.innerHTML = '<h2>Financial dashboard</h2><p class="muted">Financial ratios based on approved ledger activity.</p><form class="s5-filters"><label>From <input name="from" type="date" required></label><label>To <input name="to" type="date" required></label><button class="btn btn-primary" type="submit" title="Apply reporting dates">Apply</button><button class="btn btn-secondary" type="button" data-reset title="Restore latest posted accounting period">Reset</button></form><p class="s5-feedback" role="status" aria-live="polite"></p><div data-results></div>';
+    root.innerHTML = '<div class="s5-dashboard-heading"><div><h2>Financial dashboard</h2><p class="muted">Financial ratios based on approved ledger activity.</p></div><button type="button" class="btn btn-secondary" data-collapse aria-expanded="true" aria-controls="s5-dashboard-body" title="Minimize financial dashboard">Minimize ▴</button></div><div id="s5-dashboard-body"><form class="s5-filters"><label>From <input name="from" type="date" required></label><label>To <input name="to" type="date" required></label><button class="btn btn-primary" type="submit" title="Apply reporting dates">Apply</button><button class="btn btn-secondary" type="button" data-reset title="Restore latest posted accounting period">Reset</button></form><p class="s5-feedback" role="status" aria-live="polite"></p><div data-results></div></div>';
+    const toggle = root.querySelector("[data-collapse]");
+    const body = root.querySelector("#s5-dashboard-body");
+    toggle.addEventListener("click", () => {
+        body.hidden = !body.hidden;
+        toggle.setAttribute("aria-expanded", String(!body.hidden));
+        toggle.textContent = body.hidden ? "Expand ▾" : "Minimize ▴";
+        toggle.title = body.hidden ? "Expand financial dashboard" : "Minimize financial dashboard";
+    });
     const form = root.querySelector("form"), from = form.elements.from, to = form.elements.to;
     const feedback = root.querySelector(".s5-feedback"), results = root.querySelector("[data-results]");
     let active;

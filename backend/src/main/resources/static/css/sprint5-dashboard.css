@@ -20,3 +20,7 @@
 .s5-group,.s5-messages { margin-top:1.25rem; }
 .s5-messages { padding:1rem; border-radius:var(--radius); background:var(--info-bg); margin-bottom:1.25rem; }
 .s5-note,.s5-feedback { color:var(--navy); font-size:.9rem; margin:.75rem 0; }
+
+.s5-dashboard-heading { display:flex; align-items:flex-start; justify-content:space-between; gap:1rem; flex-wrap:wrap; }
+.s5-dashboard-heading p { margin:0; }
+#s5-dashboard-body[hidden] { display:none !important; }
