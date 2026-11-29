@@ -23,7 +23,7 @@ class Sprint4ReportOutputTest {
         assertTrue(html.contains("1240000000"));
     }
 
-    @Test void trialBalanceOmitsZeroBalanceAccounts() {
+    @Test void trialBalanceRetainsSolvedProblemEquityRowsButOmitsUnusedAssets() {
         String html=formatter.trialBalance(DATE,
             List.of(
                 new TrialBalanceLine(1L,3100000000L,"Retained Earnings","Equity","RE",
@@ -33,8 +33,8 @@ class Sprint4ReportOutputTest {
                 new TrialBalanceLine(3L,1200000000L,"Unused Asset","Asset","BS",
                     BigDecimal.ZERO,BigDecimal.ZERO)),
             BigDecimal.ZERO,BigDecimal.ZERO);
-        assertFalse(html.contains("Retained Earnings"));
-        assertFalse(html.contains("Dividends Declared"));
+        assertTrue(html.contains("Retained Earnings"));
+        assertTrue(html.contains("Dividends Declared"));
         assertFalse(html.contains("Unused Asset"));
     }
 
