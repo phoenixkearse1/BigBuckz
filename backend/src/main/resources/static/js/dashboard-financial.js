@@ -1,5 +1,5 @@
 import { getFinancialDashboard } from "./dashboard-api.js";
-import { formatRatio, formatMoney, statusInfo } from "./dashboard-utils.js";
+import { formatRatio, formatMoney, statusInfo, dashboardRatioGroups } from "./dashboard-utils.js";
 
 const CATEGORIES = ["PROFITABILITY","LIQUIDITY","LEVERAGE","ACTIVITY","OTHER"];
 const LABELS = {PROFITABILITY:"Profitability", LIQUIDITY:"Liquidity", LEVERAGE:"Leverage", ACTIVITY:"Activity", OTHER:"Other ratios"};
@@ -44,7 +44,8 @@ export function mountFinancialDashboard(root) {
         if (!data || !data.metrics || !Array.isArray(data.ratios) || !Array.isArray(data.messages)) throw new Error("Unexpected financial dashboard response.");
         from.value = data.report_from || ""; to.value = data.report_to || "";
         const m = data.metrics;
-        const overview = el("div",null,"s5-grid");
+        const groups = dashboardRatioGroups(data.ratios);
+        const overview = el("div",null,"s5-grid s5-overview");
         for (const [key,label] of Object.entries({revenue:"Revenue",expenses:"Expenses",net_income:"Net income",assets:"Assets",liabilities:"Liabilities",equity:"Equity"})) {
             const item = el("div",null,"s5-metric"); item.append(el("span",label),el("strong",formatMoney(m[key]))); overview.append(item);
         }
@@ -52,26 +53,42 @@ export function mountFinancialDashboard(root) {
         if (!m.has_posted_data) results.append(el("p","No approved posted data for this reporting date.","s5-note"));
         else if (!m.has_period_activity) results.append(el("p","No posted income or expense activity in this period.","s5-note"));
         if (m.is_balanced === false) results.append(el("p","Accounting balances do not reconcile. Review the financial reports.","s5-note"));
-        const messages = el("section",null,"s5-messages");
-        messages.append(el("h3","Important messages"));
-        if (!data.messages.length) messages.append(el("p","No important messages at this time.","muted"));
-        else for (const msg of data.messages) messages.append(el("p",msg.message || msg.message_code));
-        results.append(messages,el("h3","Financial ratios"));
+        results.append(el("h3","Key financial ratios","s5-feature-heading"));
+        const featured = el("div",null,"s5-grid s5-featured");
+        for (const r of groups.featured) featured.append(ratioCard(r));
+        results.append(featured);
         const legend = el("div",null,"s5-legend");
         for (const code of ["GREEN","YELLOW","RED","NOT_AVAILABLE"]) {
             const info = statusInfo(code); legend.append(el("span",info.label,"s5-status s5-"+info.className));
         }
         results.append(legend);
         if (data.ratios.some(r=>r.provisional)) results.append(el("p","Color ranges are provisional classroom benchmarks and may vary by industry and reporting period.","s5-note"));
+        if (groups.attention.length) {
+            const alerts = el("section",null,"s5-messages");
+            alerts.append(el("h3","Additional ratios needing attention"));
+            for (const r of groups.attention) {
+                const info = statusInfo(r.status);
+                alerts.append(el("p",r.ratio_name+" — "+formatRatio(r.value,r.unit)+" — "+info.label,"s5-status s5-"+info.className));
+            }
+            results.append(alerts);
+        }
+        const messages = el("section",null,"s5-messages");
+        messages.append(el("h3","Important messages"));
+        if (!data.messages.length) messages.append(el("p","No important messages at this time.","muted"));
+        else for (const msg of data.messages) messages.append(el("p",msg.message || msg.message_code));
+        results.append(messages);
+        const all = el("details",null,"s5-all-ratios");
+        all.append(el("summary","View all financial ratios ("+groups.available.length+" calculated · "+groups.unavailable.length+" unavailable)"));
         for (const category of [...new Set([...CATEGORIES,...data.ratios.map(r=>r.category)])]) {
             const rows = data.ratios.filter(r=>r.category===category);
             if (!rows.length) continue;
-            const group = el("section",null,"s5-group"), grid = el("div",null,"s5-grid");
+            const group = el("section",null,"s5-group"), grid = el("div",null,"s5-grid s5-detail-grid");
             group.append(el("h3",LABELS[category] || category));
             for (const r of rows) grid.append(ratioCard(r));
-            group.append(grid); results.append(group);
+            group.append(grid); all.append(group);
         }
-        if (!data.ratios.length) results.append(el("p","No financial ratios returned.","muted"));
+        if (!data.ratios.length) all.append(el("p","No financial ratios returned.","muted"));
+        results.append(all);
         feedback.textContent = "Reporting period: "+data.report_from+" to "+data.report_to;
     }
     async function load(start,end) {
