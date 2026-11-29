@@ -1,0 +1,87 @@
+import { getFinancialDashboard } from "./dashboard-api.js";
+import { formatRatio, formatMoney, statusInfo } from "./dashboard-utils.js";
+
+const CATEGORIES = ["PROFITABILITY","LIQUIDITY","LEVERAGE","ACTIVITY","OTHER"];
+const LABELS = {PROFITABILITY:"Profitability", LIQUIDITY:"Liquidity", LEVERAGE:"Leverage", ACTIVITY:"Activity", OTHER:"Other ratios"};
+function el(tag, text, cls) {
+    const node = document.createElement(tag);
+    if (text !== undefined && text !== null) node.textContent = String(text);
+    if (cls) node.className = cls;
+    return node;
+}
+function ratioCard(r) {
+    const status = statusInfo(r.status);
+    const card = el("article", null, "s5-ratio s5-" + status.className);
+    card.append(el("h4",r.ratio_name),el("strong",formatRatio(r.value,r.unit),"s5-value"),el("span",status.label,"s5-status"));
+    const details = el("details");
+    details.append(el("summary","Formula and interpretation"),el("p",r.formula),el("p",r.description));
+    if (r.unavailable_reason) details.append(el("p",r.unavailable_reason));
+    if (r.green_boundary != null && r.yellow_boundary != null) {
+        const direction = r.threshold_direction === "LOWER" ? "at or below" : "at or above";
+        details.append(el("p","Green: "+direction+" "+formatRatio(r.green_boundary,r.unit)+"; yellow cutoff: "+formatRatio(r.yellow_boundary,r.unit)+"."));
+    }
+    if (r.threshold_period_basis) details.append(el("p","Benchmark period: "+r.threshold_period_basis.replaceAll("_"," ").toLowerCase()));
+    if (r.benchmark_source) details.append(el("p",r.benchmark_source));
+    if (r.provisional) details.append(el("p","Provisional benchmark; subject to research validation."));
+    card.append(details);
+    return card;
+}
+export function mountFinancialDashboard(root) {
+    if (!root) return;
+    root.innerHTML = '<h2>Financial dashboard</h2><p class="muted">Financial ratios based on approved ledger activity.</p><form class="s5-filters"><label>From <input name="from" type="date" required></label><label>To <input name="to" type="date" required></label><button class="btn btn-primary" type="submit" title="Apply reporting dates">Apply</button><button class="btn btn-secondary" type="button" data-reset title="Restore latest posted accounting period">Reset</button></form><p class="s5-feedback" role="status" aria-live="polite"></p><div data-results></div>';
+    const form = root.querySelector("form"), from = form.elements.from, to = form.elements.to;
+    const feedback = root.querySelector(".s5-feedback"), results = root.querySelector("[data-results]");
+    let active;
+    function render(data) {
+        if (!data || !data.metrics || !Array.isArray(data.ratios) || !Array.isArray(data.messages)) throw new Error("Unexpected financial dashboard response.");
+        from.value = data.report_from || ""; to.value = data.report_to || "";
+        const m = data.metrics;
+        const overview = el("div",null,"s5-grid");
+        for (const [key,label] of Object.entries({revenue:"Revenue",expenses:"Expenses",net_income:"Net income",assets:"Assets",liabilities:"Liabilities",equity:"Equity"})) {
+            const item = el("div",null,"s5-metric"); item.append(el("span",label),el("strong",formatMoney(m[key]))); overview.append(item);
+        }
+        results.append(el("h3","Financial overview"),overview);
+        if (!m.has_posted_data) results.append(el("p","No approved posted data for this reporting date.","s5-note"));
+        else if (!m.has_period_activity) results.append(el("p","No posted income or expense activity in this period.","s5-note"));
+        if (m.is_balanced === false) results.append(el("p","Accounting balances do not reconcile. Review the financial reports.","s5-note"));
+        const messages = el("section",null,"s5-messages");
+        messages.append(el("h3","Important messages"));
+        if (!data.messages.length) messages.append(el("p","No important messages at this time.","muted"));
+        else for (const msg of data.messages) messages.append(el("p",msg.message || msg.message_code));
+        results.append(messages,el("h3","Financial ratios"));
+        const legend = el("div",null,"s5-legend");
+        for (const code of ["GREEN","YELLOW","RED","NOT_AVAILABLE"]) {
+            const info = statusInfo(code); legend.append(el("span",info.label,"s5-status s5-"+info.className));
+        }
+        results.append(legend);
+        if (data.ratios.some(r=>r.provisional)) results.append(el("p","Color ranges are provisional classroom benchmarks and may vary by industry and reporting period.","s5-note"));
+        for (const category of [...new Set([...CATEGORIES,...data.ratios.map(r=>r.category)])]) {
+            const rows = data.ratios.filter(r=>r.category===category);
+            if (!rows.length) continue;
+            const group = el("section",null,"s5-group"), grid = el("div",null,"s5-grid");
+            group.append(el("h3",LABELS[category] || category));
+            for (const r of rows) grid.append(ratioCard(r));
+            group.append(grid); results.append(group);
+        }
+        if (!data.ratios.length) results.append(el("p","No financial ratios returned.","muted"));
+        feedback.textContent = "Reporting period: "+data.report_from+" to "+data.report_to;
+    }
+    async function load(start,end) {
+        active?.abort();
+        const controller = new AbortController(); active = controller;
+        results.replaceChildren(); feedback.textContent="Loading financial dashboard…";
+        root.setAttribute("aria-busy","true");
+        try {
+            const data = await getFinancialDashboard(start,end,controller.signal);
+            if (active===controller) render(data);
+        } catch (error) {
+            if (active===controller && error.name!=="AbortError") {
+                results.replaceChildren();
+                feedback.textContent=error.message || "Unable to load financial dashboard. Try again.";
+            }
+        } finally { if (active===controller) root.setAttribute("aria-busy","false"); }
+    }
+    form.addEventListener("submit",e=>{e.preventDefault();load(from.value,to.value);});
+    form.querySelector("[data-reset]").addEventListener("click",()=>load());
+    load();
+}
