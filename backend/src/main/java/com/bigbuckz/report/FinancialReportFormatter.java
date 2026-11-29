@@ -17,7 +17,8 @@ public final class FinancialReportFormatter {
         StringBuilder html = start("Trial Balance", asOf(asOf));
         table(html, "trial-balance-table", "Account number", "Account name", "Debit", "Credit");
         for (var line : lines) {
-            if (isZero(line.debitBalance()) && isZero(line.creditBalance())) continue;
+            boolean retainedEarningsAccount = "Equity".equals(line.category()) && "RE".equals(line.statement());
+            if (!retainedEarningsAccount && isZero(line.debitBalance()) && isZero(line.creditBalance())) continue;
             row(html, Long.toString(line.accountNumber()), line.accountName(),
                 blankZero(line.debitBalance()), blankZero(line.creditBalance()));
         }

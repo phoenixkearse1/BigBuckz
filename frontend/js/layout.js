@@ -51,6 +51,7 @@ export function initializeLayout(activePage = "") {
 			</svg>
 		`;
 	});
+	if (user?.role === "ADMIN") primaryNav?.querySelector("[data-page=journals]")?.remove();
 	const topbar = document.querySelector(".topbar");
 	if (topbar && !topbar.querySelector(".sprint2-top-calendar")) {
 		const calendarWrap = document.createElement("div");
@@ -89,6 +90,7 @@ export function initializeLayout(activePage = "") {
 			<a class="btn btn-secondary btn-sm" href="accounts.html">Chart of Accounts</a>
 			<a class="btn btn-secondary btn-sm" href="journals.html">Journalizing</a>
 		`;
+		if (user?.role === "ADMIN") serviceNav.querySelector("a[href=\"journals.html\"]")?.remove();
 		const userMenu = topbar.querySelector(".user-menu");
 		if (userMenu) {
 			userMenu.insertAdjacentElement("beforebegin", serviceNav);
@@ -191,7 +193,7 @@ export function initializeLayout(activePage = "") {
 				</section>
 				<section class="help-topic-panel hidden" data-help-panel="documents">
 					<h3>Source Documents</h3>
-					<p>Journal and adjusting entries can include supporting source documents such as PDF, Word, Excel, CSV, JPG/JPEG, and PNG files.</p>
+					<p>Journal and adjusting entries require at least one supporting source document before submission and approval, such as PDF, Word, Excel, CSV, JPG/JPEG, and PNG files.</p>
 					<ul>
 						<li>PDF and image documents can be previewed in the browser when storage access is available.</li>
 						<li>Other supported files can be downloaded when an in-browser preview is not supported.</li>

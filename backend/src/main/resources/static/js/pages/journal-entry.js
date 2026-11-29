@@ -4,12 +4,14 @@ import { requestConfirmation } from "../confirm-dialog.js";
 import { getSession, requireSession } from "../auth.js";
 import { initializeLayout } from "../layout.js";
 import { journalApi } from "../journal-api.js";
+import { escapeHtml } from "../financial-report-utils.js";
 requireSession();
 initializeLayout("journals");
 const user = getSession();
 const params = new URLSearchParams(location.search);
 let journalId = params.get("id"), detail = null, accounts = [], editingLineId = null;
 const canCreate = ["MANAGER", "ACCOUNTANT"].includes(user?.role);
+let sourceDocumentCount = 0;
 const errorBox = document.querySelector("#journalError"), successBox = document.querySelector("#journalSuccess");
 const money = v => `$${Number(v ?? 0).toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
 function showError(e) { errorBox.textContent = e?.message || "Unable to complete the request."; errorBox.classList.remove("hidden"); successBox.classList.add("hidden"); }
@@ -28,7 +30,7 @@ function refreshAccountOptions() {
 	document.querySelector("#accountOptions").innerHTML = accounts.map(account => {
 		const lineNumber = used.get(Number(account.accountId));
 		const suffix = lineNumber ? ` (used in line #${lineNumber})` : "";
-		return `<option value="${(accountDisplay(account) + suffix).replaceAll('"', '&quot;')}"></option>`;
+		return `<option value="${escapeHtml(accountDisplay(account) + suffix)}"></option>`;
 	}).join("");
 	const usedNotice = document.querySelector("#usedAccountNotice");
 	if (usedNotice) {
@@ -53,22 +55,27 @@ function render() {
 	document.querySelector("#attachmentFiles").disabled = !canEdit;
 	document.querySelector("#uploadAttachments").disabled = !canEdit;
 	document.querySelector("#resetJournal").disabled = !(canEdit && j.status === "DRAFT");
-	document.querySelector("#journalLines").innerHTML = ordered.length ? ordered.map(l => `<tr class="${l.side === "CREDIT" ? "journal-credit-row" : "journal-debit-row"}${Number(editingLineId) === Number(l.id) && editingLineId !== null ? " journal-line-selected" : ""}" data-line-id="${l.id}"><td>${l.lineNumber}</td><td><a class="account-ledger-link" href="ledger.html?id=${l.accountId}">${accountName(l.accountId)}</a></td><td>${l.description || "—"}</td><td class="money">${l.side === "DEBIT" ? money(l.amount) : ""}</td><td class="money">${l.side === "CREDIT" ? money(l.amount) : ""}</td><td>${canEdit ? `<button class="btn btn-secondary btn-sm" data-edit-line="${l.id}" type="button">Edit</button> <button class="btn btn-danger btn-sm" data-delete-line="${l.id}" type="button">Remove</button>` : "—"}</td></tr>`).join("") : '<tr><td colspan="6"><div class="empty-state">No journal lines yet.</div></td></tr>';
+	document.querySelector("#journalLines").innerHTML = ordered.length ? ordered.map(l => `<tr class="${l.side === "CREDIT" ? "journal-credit-row" : "journal-debit-row"}${Number(editingLineId) === Number(l.id) && editingLineId !== null ? " journal-line-selected" : ""}" data-line-id="${l.id}"><td>${l.lineNumber}</td><td><a class="account-ledger-link" href="ledger.html?id=${l.accountId}">${escapeHtml(accountName(l.accountId))}</a></td><td>${escapeHtml(l.description || "—")}</td><td class="money">${l.side === "DEBIT" ? money(l.amount) : ""}</td><td class="money">${l.side === "CREDIT" ? money(l.amount) : ""}</td><td>${canEdit ? `<button class="btn btn-secondary btn-sm" data-edit-line="${l.id}" type="button">Edit</button> <button class="btn btn-danger btn-sm" data-delete-line="${l.id}" type="button">Remove</button>` : "—"}</td></tr>`).join("") : '<tr><td colspan="6"><div class="empty-state">No journal lines yet.</div></td></tr>';
 	document.querySelector("#debitTotal").textContent = money(j?.totalDebits);
 	document.querySelector("#creditTotal").textContent = money(j?.totalCredits);
 	const valid = Boolean(j?.balanced) && debits.length > 0 && credits.length > 0;
 	document.querySelector("#balanceState").textContent = valid ? "Balanced" : "Not balanced";
-	document.querySelector("#submitJournal").disabled = !(canEdit && valid);
+	document.querySelector("#submitJournal").disabled = !(canEdit && valid && sourceDocumentCount > 0);
+	const requiredNote = document.querySelector("#sourceDocumentRequired");
+	if (requiredNote) requiredNote.textContent = canEdit && sourceDocumentCount === 0 ? "Required: upload at least one source document before submission." : "";
 	refreshAccountOptions();
 }
 async function loadAttachments() {
+	sourceDocumentCount = 0;
+	document.querySelector("#submitJournal").disabled = true;
 	const list = document.querySelector("#attachmentList");
 	if (!journalId) {
-		list.innerHTML = '<div class="muted">Save the draft before uploading optional supporting documents.</div>';
+		list.innerHTML = '<div class="muted">Save the draft before uploading supporting documents.</div>';
 		return;
 	}
 	const items = await journalApi.getAttachments(journalId);
-	list.innerHTML = items.length ? items.map(f => `<div class="attachment-item"><div><strong>${f.originalFilename}</strong><div class="small muted">${Math.ceil(Number(f.fileSizeBytes || 0) / 1024)} KB</div></div><button class="btn btn-secondary btn-sm" data-download="${f.id}" data-name="${f.originalFilename}" type="button">Download</button> <button class="btn btn-secondary btn-sm" data-preview="${f.id}" type="button">View</button></div>`).join("") : '<div class="muted">No supporting documents attached.</div>';
+	sourceDocumentCount = items.filter(item => Number(item.fileSizeBytes) > 0).length;
+	list.innerHTML = items.length ? items.map(f => `<div class="attachment-item"><div><strong>${escapeHtml(f.originalFilename)}</strong><div class="small muted">${Math.ceil(Number(f.fileSizeBytes || 0) / 1024)} KB</div></div><button class="btn btn-secondary btn-sm" data-download="${f.id}" data-name="${escapeHtml(f.originalFilename)}" type="button">Download</button> <button class="btn btn-secondary btn-sm" data-preview="${f.id}" type="button">View</button></div>`).join("") : '<div class="muted">No supporting documents attached.</div>';
 }
 async function refresh() {
 	if (!journalId) {
@@ -196,11 +203,11 @@ document.querySelector("#uploadAttachments").addEventListener("click", async () 
 	}
 	catch (e) {
 		if (String(e?.message || "").includes("source document"))
-			showError(new Error("Source document storage is unavailable. Verify the local Supabase storage environment variables and try again."));
+			showError(new Error("Unable to access the source document. Please try again or contact your administrator."));
 		else showError(e);
 	}
 });
-document.querySelector("#attachmentList").addEventListener("click", async (e) => { if (e.target.dataset.preview) { try { await previewAttachment(() => journalApi.downloadAttachment(journalId, e.target.dataset.preview)); } catch (error) { showError(String(error?.message || "").includes("source document") ? new Error("Source document storage is unavailable. Verify the local Supabase storage environment variables and try again.") : error); } return; }
+document.querySelector("#attachmentList").addEventListener("click", async (e) => { if (e.target.dataset.preview) { try { await previewAttachment(() => journalApi.downloadAttachment(journalId, e.target.dataset.preview)); } catch (error) { showError(String(error?.message || "").includes("source document") ? new Error("Unable to access the source document. Please try again or contact your administrator.") : error); } return; }
 	const id = e.target.dataset.download;
 	if (!id)
 		return;

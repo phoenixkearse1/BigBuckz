@@ -36,8 +36,8 @@ function render() {
 	const endingBalance = oneAccountSelected && displayed.length ? Number(displayed.at(-1).balance || 0) : null;
 	$("reportEndingBalance").textContent = endingBalance == null ? "—" : money(endingBalance);
 	const balanceDetail = oneAccountSelected
-		? ` | Ending Balance: ${endingBalance == null ? "—" : money(endingBalance)}`
-		: ` | Difference: ${money(Math.abs(d - c))}`;
+		? ` | Last displayed running balance: ${endingBalance == null ? "—" : money(endingBalance)}`
+		: ` | Displayed debit/credit difference: ${money(Math.abs(d - c))}`;
 	$("summary").textContent = `${displayed.length} displayed posting(s) | Debits: ${money(d)} | Credits: ${money(c)}${balanceDetail}${hasMore ? " | More available" : ""}`;
 	$("more").classList.toggle("hidden", !hasMore);
 }

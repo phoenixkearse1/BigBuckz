@@ -108,10 +108,10 @@ public class JournalExceptionHandler {
                 case "METHOD_NOT_ALLOWED" -> "This request method is not supported.";
                 case "FORBIDDEN" -> "You do not have permission to change this journal.";
                 case "SELF_APPROVAL" -> "A manager cannot approve a journal they created.";
-                case "JRN012" -> "The database still has the old required-source-document rule. Apply the optional-source-document migration.";
+                case "JRN012" -> "Attach at least one valid source document before submitting this journal.";
                 case "ATTACHMENT_TYPE" -> "Provide a valid PDF, Word, Excel, UTF-8 CSV, JPG or PNG source document.";
                 case "ATTACHMENT_SIZE" -> "Source documents must be no larger than 10 MiB.";
-                case "STORAGE_UNAVAILABLE" -> "Source document storage is unavailable. Verify storage configuration and try again.";
+                case "STORAGE_UNAVAILABLE" -> "Unable to access the source document. Please try again.";
                 case "EMAIL_RECIPIENT" -> "Select an active user with a valid email address.";
                 case "EMAIL_UNAVAILABLE" -> "Unable to confirm email delivery. Check before retrying.";
                 case "NOT_FOUND" -> "Journal or journal line not found.";

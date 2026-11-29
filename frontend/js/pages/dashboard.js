@@ -2,8 +2,17 @@ import { api } from "../api.js";
 import { requireSession } from "../auth.js";
 import { initializeLayout } from "../layout.js";
 import { journalApi } from "../journal-api.js";
+import { mountFinancialDashboard } from "../dashboard-financial.js";
 const user = requireSession();
 initializeLayout("dashboard");
+if (user) {
+	if (user.role !== "MANAGER") document.querySelector(".sidebar [data-page=trial]")?.remove();
+	if (user.role === "ADMIN") {
+		document.querySelector(".sidebar [data-page=journal]")?.remove();
+		document.querySelector(".sprint2-service-nav a[href=\"journal-entry.html\"]")?.remove();
+	}
+	if (["ADMIN", "MANAGER", "ACCOUNTANT"].includes(user.role)) mountFinancialDashboard(document.querySelector("#financialDashboard"));
+}
 const greeting = document.querySelector("#greeting");
 const summary = document.querySelector("#dashboardSummary");
 const content = document.querySelector("#dashboardContent");
@@ -37,7 +46,7 @@ function journalRows(rows, emptyMessage) {
 		<tr>
 			<td>#${journal.id}</td>
 			<td>${journal.entryDate || "—"}</td>
-			<td>${journal.description || "—"}</td>
+			<td>${escapeHtml(journal.description || "—")}</td>
 			<td><span class="journal-status ${journal.status}">${journal.status}</span></td>
 			<td>${money(journal.totalDebits)}</td>
 			<td><a class="btn btn-secondary btn-sm" href="journal-detail.html?id=${journal.id}">View</a></td>
@@ -140,7 +149,7 @@ async function loadAccountantDashboard() {
 		<tr>
 			<td>${accountLink(account, account.accountNumber)}</td>
 			<td>${accountLink(account, account.accountName)}</td>
-			<td>${account.categoryName || account.category || "—"}</td>
+			<td>${escapeHtml(account.categoryName || account.category || "—")}</td>
 			<td class="money">${money(account.balance)}</td>
 			<td><a class="btn btn-secondary btn-sm" href="ledger.html?id=${account.accountId}">Open Ledger</a></td>
 		</tr>
