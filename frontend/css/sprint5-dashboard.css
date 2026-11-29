@@ -20,3 +20,27 @@
 .s5-group,.s5-messages { margin-top:1.25rem; }
 .s5-messages { padding:1rem; border-radius:var(--radius); background:var(--info-bg); margin-bottom:1.25rem; }
 .s5-note,.s5-feedback { color:var(--navy); font-size:.9rem; margin:.75rem 0; }
+
+.s5-dashboard-heading { display:flex; align-items:flex-start; justify-content:space-between; gap:1rem; flex-wrap:wrap; }
+.s5-dashboard-heading p { margin:0; }
+#s5-dashboard-body[hidden] { display:none !important; }
+
+/* Compact landing view; use existing Big Buckz theme tokens. */
+.s5-overview { grid-template-columns:repeat(6,minmax(0,1fr)); }
+.s5-overview .s5-metric { padding:.7rem .85rem; gap:.2rem; }
+.s5-overview .s5-metric strong { font-size:1.15rem; }
+.s5-feature-heading { margin-top:1rem !important; }
+.s5-featured { grid-template-columns:repeat(3,minmax(0,1fr)); }
+.s5-featured .s5-ratio { padding:.65rem .85rem; gap:.3rem; }
+.s5-featured .s5-value { font-size:1.4rem; }
+.s5-featured .s5-status { padding:.1rem 0; }
+.s5-legend { margin:.65rem 0 .25rem; }
+.s5-messages { margin:.75rem 0; padding:.7rem .85rem; }
+.s5-messages p { margin:.2rem 0; }
+.s5-all-ratios { border:1px solid var(--border); border-radius:var(--radius); padding:.75rem 1rem; margin-top:.75rem; }
+.s5-all-ratios > summary { cursor:pointer; font-weight:600; color:var(--navy); }
+.s5-all-ratios > summary:focus-visible { outline:2px solid var(--blue); outline-offset:4px; }
+.s5-detail-grid { grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr)); }
+@media(max-width:1100px) { .s5-overview { grid-template-columns:repeat(3,minmax(0,1fr)); } }
+@media(max-width:680px) { .s5-featured,.s5-overview { grid-template-columns:repeat(2,minmax(0,1fr)); } }
+@media(max-width:380px) { .s5-featured,.s5-overview { grid-template-columns:1fr; } }

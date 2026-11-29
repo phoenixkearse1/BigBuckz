@@ -26,3 +26,12 @@ export function periodQuery(from, to) {
     if (!from || !to || from > to) throw new Error("Choose both reporting dates in chronological order.");
     return "?" + new URLSearchParams({from,to}).toString();
 }
+
+// Keep the first view compact, while surfacing any warning/red ratio even outside the six featured measures.
+export const FEATURED_RATIO_CODES = ["CURRENT_RATIO","ROA","ROE","NET_MARGIN","ASSET_TURNOVER","QUICK_RATIO"];
+export function dashboardRatioGroups(ratios) {
+    const featured = FEATURED_RATIO_CODES.map(code => ratios.find(r => r.ratio_code === code)).filter(Boolean);
+    const attention = ratios.filter(r => ["YELLOW","RED"].includes(r.status) && !FEATURED_RATIO_CODES.includes(r.ratio_code));
+    const available = ratios.filter(r => r.value != null);
+    return {featured,attention,available,unavailable:ratios.filter(r => r.value == null)};
+}
