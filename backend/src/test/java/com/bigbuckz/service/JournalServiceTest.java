@@ -50,6 +50,50 @@ class JournalServiceTest {
         order.verify(journals).createDraft(request, 7);
     }
 
+    @Test void closingDraftUsesExistingJournalAndPersistsClassification() {
+        var request = new JournalCreateRequest(LocalDate.of(2026,11,1), "Closing");
+        when(journals.createDraft(request,7)).thenReturn(1L);
+        when(journals.isClosing(1)).thenReturn(true);
+        assertTrue(service.createClosing("author", request).closing());
+        var order = inOrder(journals);
+        order.verify(journals).setAuditActor(7);
+        order.verify(journals).createDraft(request,7);
+        order.verify(journals).markClosing(1);
+    }
+
+    @Test void closingAdviceRequiresAuthorAndClosingDraft() {
+        when(journals.isClosing(1)).thenReturn(true);
+        when(journals.closingSuggestions(LocalDate.of(2026,11,1))).thenReturn(
+            List.of(new ClosingSuggestion(3,"CREDIT",new BigDecimal("25.00"))));
+        var advice = service.closingAdvice("author",1);
+        assertEquals(new BigDecimal("25.00"),advice.accounts().getFirst().amount());
+        when(journals.findById(1)).thenReturn(journal("DRAFT",99));
+        assertEquals(403, assertThrows(JournalOperationException.class, () -> service.closingAdvice("author",1)).getStatus().value());
+    }
+
+    @Test void staleClosingCannotBeApprovedOrPosted() {
+        manager();
+        when(journals.isClosing(1)).thenReturn(true);
+        when(journals.closingLinesMatchBalances(1,LocalDate.of(2026,11,1))).thenReturn(false);
+        var error = assertThrows(JournalOperationException.class, () -> service.approve("manager",1));
+        assertEquals("CLOSING_BALANCE_CHANGED",error.getCode());
+        verify(journals).lockPosting();
+        verify(journals,never()).approve(anyLong(),anyLong());
+    }
+
+    @Test void validClosingUsesTheExistingApprovalAndPostingPath() {
+        manager();
+        when(journals.isClosing(1)).thenReturn(true);
+        when(journals.closingLinesMatchBalances(1,LocalDate.of(2026,11,1))).thenReturn(true);
+        when(journals.approve(1,8)).thenReturn(1);
+        service.approve("manager",1);
+        var order = inOrder(journals);
+        order.verify(journals).lockPosting();
+        order.verify(journals).lock(1);
+        order.verify(journals).closingLinesMatchBalances(1,LocalDate.of(2026,11,1));
+        order.verify(journals).approve(1,8);
+    }
+
     @ParameterizedTest @NullAndEmptySource @ValueSource(strings={"   ", " Test "})
     void optionalDescriptionsAreAcceptedOnCreateAndUpdate(String description) {
         var request = new JournalCreateRequest(LocalDate.of(2026,11,1), description);

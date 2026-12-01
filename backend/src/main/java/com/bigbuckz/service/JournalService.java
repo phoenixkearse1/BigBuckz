@@ -94,6 +94,27 @@ public class JournalService {
     }
 
     @Transactional
+    public JournalDetailResponse createClosing(String username, JournalCreateRequest request) {
+        User user = actor(username, true);
+        validateHeader(request);
+        if (request.entryDate() == null) throw failure(HttpStatus.BAD_REQUEST, "INVALID_REQUEST");
+        journals.setAuditActor(user.getId());
+        long id = journals.createDraft(request, user.getId());
+        journals.markClosing(id);
+        return detail(id);
+    }
+
+    @Transactional
+    public ClosingAdvice closingAdvice(String username, long id) {
+        editable(username, id, false);
+        if (!journals.isClosing(id)) throw failure(HttpStatus.CONFLICT, "CONFLICT");
+        JournalResponse journal = required(id);
+        BigDecimal difference = journal.totalDebits().subtract(journal.totalCredits());
+        String side = difference.signum() > 0 ? "CREDIT" : difference.signum() < 0 ? "DEBIT" : null;
+        return new ClosingAdvice(journals.closingSuggestions(journal.entryDate()), side, difference.abs());
+    }
+
+    @Transactional
     public JournalDetailResponse update(String username, long id, JournalCreateRequest request) {
         editable(username, id, true);
         validateHeader(request);
@@ -133,6 +154,7 @@ public class JournalService {
         editable(username, id, true);
         if (journals.hasDeletionDependencies(id))
             throw failure(HttpStatus.CONFLICT, "DRAFT_HAS_ATTACHMENTS_OR_NOTIFICATIONS");
+        if (journals.isClosing(id)) changed(journals.removeClosingDraftMarker(id));
         journals.deleteDraftLines(id);
         changed(journals.deleteDraft(id));
     }
@@ -157,11 +179,17 @@ public class JournalService {
     @Transactional
     public JournalDetailResponse approve(String username, long id) {
         User manager = reviewer(username);
+        journals.lockPosting();
         JournalResponse journal = pending(id);
         if (manager.getId().equals(journal.createdByUserId()))
             throw failure(HttpStatus.FORBIDDEN, "SELF_APPROVAL");
         if (!journals.hasSourceDocuments(id))
             throw failure(HttpStatus.CONFLICT, "JRN012");
+        if (journals.isClosing(id)) {
+            journals.lockClosingAccounts(id);
+            if (!journals.closingLinesMatchBalances(id, journal.entryDate()))
+                throw failure(HttpStatus.CONFLICT, "CLOSING_BALANCE_CHANGED");
+        }
         journals.setAuditActor(manager.getId());
         // The database trigger posts the lines atomically with this transition.
         changed(journals.approve(id, manager.getId()));
@@ -222,7 +250,7 @@ public class JournalService {
         if (entryKind == null) throw failure(HttpStatus.NOT_FOUND, "NOT_FOUND");
         if (!Set.of("STANDARD", "ADJUSTING").contains(entryKind))
             throw failure(HttpStatus.SERVICE_UNAVAILABLE, "UNAVAILABLE");
-        return new JournalDetailResponse(journal, lines.findByJournal(id), entryKind);
+        return new JournalDetailResponse(journal, lines.findByJournal(id), entryKind, journals.isClosing(id));
     }
 
     private JournalResponse required(long id) {

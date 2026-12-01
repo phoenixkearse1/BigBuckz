@@ -12,6 +12,7 @@ const params = new URLSearchParams(location.search);
 let journalId = params.get("id"), detail = null, accounts = [], editingLineId = null;
 const canCreate = ["MANAGER", "ACCOUNTANT"].includes(user?.role);
 let sourceDocumentCount = 0;
+let closingAdvice = null;
 const errorBox = document.querySelector("#journalError"), successBox = document.querySelector("#journalSuccess");
 const money = v => `$${Number(v ?? 0).toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
 function showError(e) { errorBox.textContent = e?.message || "Unable to complete the request."; errorBox.classList.remove("hidden"); successBox.classList.add("hidden"); }
@@ -41,10 +42,28 @@ function refreshAccountOptions() {
 }
 function accountName(id) { const a = accounts.find(x => Number(x.accountId) === Number(id)); return a ? accountDisplay(a) : `Account ID ${id}`; }
 function nextLineNumber() { return Math.max(0, ...(detail?.lines || []).map(l => Number(l.lineNumber) || 0)) + 1; }
+function showClosingAdvice() {
+	const hint = document.querySelector("#closingAdvice");
+	const account = resolveAccount(document.querySelector("#lineAccount").value);
+	if (!detail?.closing || !account || !closingAdvice) { hint.classList.add("hidden"); return; }
+	const suggestion = closingAdvice.accounts.find(item => Number(item.accountId) === Number(account.accountId));
+	if (suggestion) hint.textContent = `Posted balance as of the saved entry date: enter ${suggestion.side.toLowerCase()} ${money(suggestion.amount)} to close this account.`;
+	else if (account.category === "Equity" && account.statement === "RE" && account.normalSide === "CREDIT" && closingAdvice.balancingSide) hint.textContent = `The saved lines need ${closingAdvice.balancingSide.toLowerCase()} ${money(closingAdvice.balancingAmount)} to balance.`;
+	else hint.textContent = "No closing amount is suggested for this account.";
+	hint.classList.remove("hidden");
+}
+async function refreshClosingAdvice() {
+	closingAdvice = null;
+	if (detail?.closing && own() && editable()) closingAdvice = await journalApi.getClosingAdvice(journalId);
+	showClosingAdvice();
+}
+document.querySelector("#lineAccount").addEventListener("input", showClosingAdvice);
 async function loadAccounts() { accounts = await api.getAccounts({ active: "true" }); refreshAccountOptions(); }
 function render() {
 	const j = detail?.journal, lines = detail?.lines || [], debits = lines.filter(l => l.side === "DEBIT"), credits = lines.filter(l => l.side === "CREDIT"), ordered = [...debits, ...credits];
-	document.querySelector("#journalHeading").textContent = j ? `Journal Entry #${j.id}` : "Create Journal Entry";
+	document.querySelector("#journalHeading").textContent = j ? `${detail.closing ? "Closing" : "Journal"} Entry #${j.id}` : "Create Journal Entry";
+	document.querySelector("#entryPurpose").value = detail?.closing ? "closing" : "standard";
+	document.querySelector("#entryPurpose").disabled = Boolean(j);
 	document.querySelector("#draftStatus").textContent = j ? `Status: ${j.status}` : "Draft has not been created.";
 	if (j) {
 		document.querySelector("#entryDate").value = j.entryDate || "";
@@ -86,6 +105,7 @@ async function refresh() {
 	detail = await journalApi.getJournal(journalId);
 	await loadAttachments();
 	render();
+	await refreshClosingAdvice();
 }
 document.querySelector("#journalHeaderForm").addEventListener("submit", async (e) => {
 	e.preventDefault();
@@ -93,7 +113,7 @@ document.querySelector("#journalHeaderForm").addEventListener("submit", async (e
 		return showError(new Error("Administrators cannot create journal entries."));
 	try {
 		const payload = { entryDate: document.querySelector("#entryDate").value, description: document.querySelector("#journalDescription").value.trim() };
-		detail = journalId ? await journalApi.updateJournal(journalId, payload) : await journalApi.createJournal(payload);
+		detail = journalId ? await journalApi.updateJournal(journalId, payload) : document.querySelector("#entryPurpose").value === "closing" ? await journalApi.createClosing(payload) : await journalApi.createJournal(payload);
 		journalId = detail.journal.id;
 		history.replaceState(null, "", `journal-entry.html?id=${journalId}`);
 		showSuccess("Draft saved.");
@@ -123,6 +143,7 @@ document.querySelector("#lineForm").addEventListener("submit", async (e) => {
 		document.querySelector("#lineSide").value = "DEBIT";
 		document.querySelector("#saveLine").textContent = "Add Line";
 		render();
+		await refreshClosingAdvice();
 	}
 	catch (err) {
 		showError(err);
@@ -141,6 +162,7 @@ document.querySelector("#journalLines").addEventListener("click", async (e) => {
 		document.querySelector("#lineDescription").value = l.description || "";
 		document.querySelector("#saveLine").textContent = "Update Line";
 		render();
+		showClosingAdvice();
 		document.querySelector("#journalLines .journal-line-selected")?.scrollIntoView({ block: "nearest" });
 	}
 	if (deleteId) {
@@ -148,6 +170,7 @@ document.querySelector("#journalLines").addEventListener("click", async (e) => {
 			detail = await journalApi.deleteLine(journalId, deleteId);
 			if (Number(editingLineId) === Number(deleteId)) editingLineId = null;
 			render();
+			await refreshClosingAdvice();
 		}
 		catch (err) {
 			showError(err);
@@ -160,6 +183,7 @@ document.querySelector("#resetJournal").addEventListener("click", async () => {
 	try {
 		detail = await journalApi.resetJournal(journalId);
 		render();
+		await refreshClosingAdvice();
 	}
 	catch (e) {
 		showError(e);
@@ -170,6 +194,7 @@ document.querySelector("#submitJournal").addEventListener("click", async () => {
 		detail = await journalApi.submitJournal(journalId);
 		showSuccess("Journal submitted for manager approval.");
 		render();
+		await refreshClosingAdvice();
 	}
 	catch (e) {
 		showError(e);
@@ -187,6 +212,7 @@ document.querySelector("#clearLineInputs").addEventListener("click", () => {
   editingLineId = null;
   document.querySelector("#saveLine").textContent = "Add Line";
   render();
+  showClosingAdvice();
 });
 document.querySelector("#cancelJournal").addEventListener("click", () => location.href = "journals.html");
 document.querySelector("#uploadAttachments").addEventListener("click", async () => {

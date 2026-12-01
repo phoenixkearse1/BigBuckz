@@ -64,6 +64,11 @@
 						<form id="journalHeaderForm">
 							<fieldset class="journal-section">
 								<legend>Journal Header</legend>
+								<div class="field">
+									<label for="entryPurpose">Entry type</label>
+									<select class="select" id="entryPurpose"><option value="standard">Regular journal entry</option><option value="closing">Closing journal entry</option></select>
+									<p class="small muted">Choose the type before saving the draft.</p>
+								</div>
 								<div class="journal-grid two">
 									<div class="field">
 										<label for="entryDate">Entry Date <span class="required">*</span></label>
@@ -102,6 +107,7 @@
 								<div class="field">
 									<label for="lineAmount">Amount <span class="required">*</span></label>
 									<input class="input" id="lineAmount" inputmode="decimal" placeholder="0.00">
+									<div class="small muted hidden" id="closingAdvice" aria-live="polite"></div>
 								</div>
 								<div class="field journal-description-field">
 									<label for="lineDescription">Line Description</label>
