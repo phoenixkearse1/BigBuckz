@@ -1,6 +1,7 @@
 package com.bigbuckz.service;
 
 import com.bigbuckz.exception.JournalOperationException;
+import com.bigbuckz.dto.Sprint4FinancialReportDtos.TrialBalanceLine;
 import com.bigbuckz.model.Role;
 import com.bigbuckz.model.User;
 import com.bigbuckz.repository.Sprint4FinancialReportRepository;
@@ -10,6 +11,8 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.ValueSource;
 import java.time.LocalDate;
+import java.math.BigDecimal;
+import java.util.List;
 import java.util.Optional;
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.Mockito.*;
@@ -72,5 +75,42 @@ class Sprint4FinancialReportServiceTest {
     @Test void unknownIdentityCannotAccessFinancialData() {
         assertThrows(JournalOperationException.class,()->service.summary("missing",start,end));
         verifyNoInteractions(reports);
+    }
+
+    @Test void postClosingReportTotalsOnlyThePostClosingRows() {
+        when(reports.postClosingTrialBalance(end)).thenReturn(List.of(
+            new TrialBalanceLine(1,1000000000L,"Cash","Asset","BS",new BigDecimal("100.00"),BigDecimal.ZERO),
+            new TrialBalanceLine(2,2000000000L,"Payable","Liability","BS",BigDecimal.ZERO,new BigDecimal("90.00"))));
+        var report = service.postClosingTrialBalance("manager",end);
+        assertEquals(new BigDecimal("100.00"),report.totalDebits());
+        assertEquals(new BigDecimal("90.00"),report.totalCredits());
+        assertEquals(new BigDecimal("10.00"),report.difference());
+        assertFalse(report.balanced());
+        verify(reports,never()).trialBalance(any());
+        verify(reports,never()).summary(any(),any());
+    }
+
+    @Test void postClosingReportRequiresManagerAndDate() {
+        assertThrows(JournalOperationException.class, () -> service.postClosingTrialBalance("missing",end));
+        assertThrows(JournalOperationException.class, () -> service.postClosingTrialBalance("manager",null));
+        verifyNoInteractions(reports);
+    }
+
+    @Test void postClosingReportAndExportRejectOpenTemporaryBalances() {
+        when(reports.hasOpenTemporaryBalances(end)).thenReturn(true);
+        var error = assertThrows(JournalOperationException.class, () -> service.postClosingTrialBalance("manager",end));
+        assertEquals(409,error.getStatus().value());
+        assertEquals("POST_CLOSING_INCOMPLETE",error.getCode());
+        assertThrows(JournalOperationException.class, () -> service.postClosingTrialBalanceHtml("manager",end));
+        verify(reports,never()).postClosingTrialBalance(any());
+    }
+
+    @Test void postClosingReportIsAvailableWhenNoTemporaryBalanceRemains() {
+        when(reports.hasOpenTemporaryBalances(end)).thenReturn(false);
+        when(reports.postClosingTrialBalance(end)).thenReturn(List.of());
+        var report = service.postClosingTrialBalance("manager",end);
+        assertTrue(report.balanced());
+        assertEquals(0,report.totalDebits().signum());
+        verify(reports).postClosingTrialBalance(end);
     }
 }

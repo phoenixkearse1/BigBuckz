@@ -22,6 +22,24 @@ public class Sprint4FinancialReportRepository {
                 rs.getBigDecimal("debit_balance"),rs.getBigDecimal("credit_balance")), asOf);
     }
 
+    public List<TrialBalanceLine> postClosingTrialBalance(LocalDate asOf) {
+        return jdbc.query("SELECT * FROM public.bb_s4_post_closing_trial_balance(?)",
+            (rs,n) -> new TrialBalanceLine(rs.getLong("account_id"),rs.getLong("account_number"),
+                rs.getString("account_name"),rs.getString("category"),rs.getString("statement"),
+                rs.getBigDecimal("debit_balance"),rs.getBigDecimal("credit_balance")), asOf);
+    }
+
+    public boolean hasOpenTemporaryBalances(LocalDate asOf) {
+        return Boolean.TRUE.equals(jdbc.queryForObject("""
+            SELECT EXISTS (
+                SELECT 1 FROM public.bb_s4_account_balances(?)
+                WHERE (category IN ('Revenue','Expense') OR
+                       (category='Equity' AND statement='RE' AND normal_side='DEBIT'))
+                  AND debit_positive_balance <> 0
+            )
+            """,Boolean.class,asOf));
+    }
+
     public List<IncomeStatementLine> incomeStatement(LocalDate from,LocalDate to) {
         return jdbc.query("SELECT * FROM public.bb_s4_income_statement(?,?)",
             (rs,n) -> new IncomeStatementLine(rs.getLong("account_id"),rs.getLong("account_number"),
