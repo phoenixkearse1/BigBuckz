@@ -28,7 +28,7 @@ test('every financial statement offers a View PDF button',()=>{
   for(const p of ['trial-balance','income-statement','balance-sheet','retained-earnings']) {
     assert.match(read('frontend/pages/'+p+'.html'),/id="previewPdf"/);
   }
-  assert.match(read('frontend/js/financial-report-page.js'),/downloadReport\(report, dates, "pdf"\)/);
+  assert.match(read('frontend/js/financial-report-page.js'),/downloadReport\(selectedReport\(\), dates, "pdf"\)/);
 });
 test('journal documents can be previewed without risking HTML execution',()=>{
   const helper=read('frontend/js/attachment-preview.js');

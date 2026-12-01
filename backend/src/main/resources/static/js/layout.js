@@ -172,9 +172,10 @@ export function initializeLayout(activePage = "") {
 				</section>
 				<section class="help-topic-panel hidden" data-help-panel="reports">
 					<h3>Financial Reports</h3>
-					<p>Managers can generate the Trial Balance, Income Statement, Balance Sheet, and Retained Earnings Statement from approved posted activity.</p>
+					<p>Managers can generate the Trial Balance, Post-Closing Trial Balance, Income Statement, Balance Sheet, and Retained Earnings Statement from approved posted activity.</p>
 					<ul>
 						<li>Trial Balance compares debit and credit balances as of a selected date. Blank debit/credit cells represent zero values.</li>
+						<li>Post-Closing Trial Balance shows balances after closing. It is available when revenue, expense, and distribution accounts have zero balances as of the selected date. If nothing needs closing, no closing entry is required.</li>
 						<li>Income Statement shows Revenue, Expenses, and Net Income for a date range.</li>
 						<li>Balance Sheet shows Assets, Liabilities, and Equity as of a selected date.</li>
 						<li>Retained Earnings shows how beginning retained earnings changes through net income and dividends to reach ending retained earnings.</li>
