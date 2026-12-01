@@ -10,6 +10,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Isolation;
 import org.springframework.transaction.annotation.Transactional;
 import java.time.LocalDate;
+import java.math.BigDecimal;
 import java.util.List;
 
 /** Phoenix's secured, read-only integration for the SQL report projections.
@@ -46,6 +47,22 @@ public class Sprint4FinancialReportService {
 
     public List<TrialBalanceLine> trialBalance(String username,LocalDate asOf) {
         manager(username);asOf(asOf);return reports.trialBalance(asOf);
+    }
+
+    public PostClosingTrialBalance postClosingTrialBalance(String username, LocalDate asOf) {
+        manager(username); asOf(asOf);
+        if (reports.hasOpenTemporaryBalances(asOf))
+            throw new JournalOperationException(HttpStatus.CONFLICT,"POST_CLOSING_INCOMPLETE");
+        var rows = reports.postClosingTrialBalance(asOf);
+        BigDecimal debits = rows.stream().map(TrialBalanceLine::debitBalance).reduce(BigDecimal.ZERO, BigDecimal::add);
+        BigDecimal credits = rows.stream().map(TrialBalanceLine::creditBalance).reduce(BigDecimal.ZERO, BigDecimal::add);
+        BigDecimal difference = debits.subtract(credits);
+        return new PostClosingTrialBalance(rows, debits, credits, difference, difference.signum() == 0);
+    }
+
+    public String postClosingTrialBalanceHtml(String username, LocalDate asOf) {
+        var report = postClosingTrialBalance(username, asOf);
+        return formatter.postClosingTrialBalance(asOf, report.rows(), report.totalDebits(), report.totalCredits());
     }
 
     public List<IncomeStatementLine> incomeStatement(String username,LocalDate from,LocalDate to) {

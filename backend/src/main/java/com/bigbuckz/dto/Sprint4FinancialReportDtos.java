@@ -2,6 +2,7 @@ package com.bigbuckz.dto;
 
 import java.math.BigDecimal;
 import java.time.LocalDate;
+import java.util.List;
 
 /** S4 JDBC projection contract. No business calculations in controllers or frontend. */
 public final class Sprint4FinancialReportDtos {
@@ -10,6 +11,8 @@ public final class Sprint4FinancialReportDtos {
     public record TrialBalanceLine(long accountId, long accountNumber, String accountName,
                                    String category, String statement,
                                    BigDecimal debitBalance, BigDecimal creditBalance) {}
+    public record PostClosingTrialBalance(List<TrialBalanceLine> rows, BigDecimal totalDebits,
+                                          BigDecimal totalCredits, BigDecimal difference, boolean balanced) {}
     public record IncomeStatementLine(long accountId, long accountNumber, String accountName,
                                       String category, BigDecimal periodAmount) {}
     public record BalanceSheetLine(String section, Long accountId, Long accountNumber,
