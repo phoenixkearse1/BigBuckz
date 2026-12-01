@@ -2,6 +2,7 @@ package com.bigbuckz.repository;
 
 import com.bigbuckz.dto.JournalCreateRequest;
 import com.bigbuckz.dto.JournalResponse;
+import com.bigbuckz.dto.ClosingSuggestion;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Repository;
 import java.sql.ResultSet;
@@ -39,6 +40,79 @@ public class JournalRepository {
             VALUES(COALESCE(?,CURRENT_DATE),?,?) RETURNING id
             """,Long.class,request.entryDate(),normalizeDescription(request.description()),creatorId);
         return java.util.Objects.requireNonNull(id);
+    }
+
+    public void markClosing(long id) {
+        jdbc.update("INSERT INTO public.bb_s4_closing_journals(journal_id,classification_reason) VALUES (?,?)",
+            id,"Closing journal identified by its author");
+    }
+
+    public boolean isClosing(long id) {
+        Boolean available = jdbc.queryForObject("SELECT to_regclass('public.bb_s4_closing_journals') IS NOT NULL", Boolean.class);
+        if (!Boolean.TRUE.equals(available)) return false;
+        return Boolean.TRUE.equals(jdbc.queryForObject(
+            "SELECT EXISTS(SELECT 1 FROM public.bb_s4_closing_journals WHERE journal_id=?)",Boolean.class,id));
+    }
+
+    public int removeClosingDraftMarker(long id) {
+        return jdbc.update("""
+            DELETE FROM public.bb_s4_closing_journals c
+            WHERE c.journal_id=? AND EXISTS
+              (SELECT 1 FROM public.journal_entries j WHERE j.id=c.journal_id AND j.status='DRAFT')
+            """,id);
+    }
+
+    public List<ClosingSuggestion> closingSuggestions(LocalDate asOf) {
+        return jdbc.query("""
+            SELECT account_id, CASE WHEN debit_positive_balance > 0 THEN 'CREDIT' ELSE 'DEBIT' END AS side,
+                   abs(debit_positive_balance) AS amount
+            FROM public.bb_s4_account_balances(?)
+            WHERE (category IN ('Revenue','Expense') OR
+                   (category='Equity' AND statement='RE' AND normal_side='DEBIT'))
+              AND debit_positive_balance <> 0
+            ORDER BY account_number, account_id
+            """, (rs,n) -> new ClosingSuggestion(rs.getLong("account_id"),rs.getString("side"),
+                    rs.getBigDecimal("amount")),asOf);
+    }
+
+    /** Serialize app-driven approvals so a closing validation sees earlier postings. */
+    public void lockPosting() {
+        jdbc.query("SELECT pg_advisory_xact_lock(1111643722, 4356)",rs -> {});
+    }
+
+    public void lockClosingAccounts(long journalId) {
+        jdbc.query("""
+            SELECT a.id FROM public.accounts a
+            JOIN public.journal_entry_lines l ON l.account_id=a.id
+            WHERE l.journal_entry_id=? ORDER BY a.id FOR UPDATE OF a
+            """, rs -> {}, journalId);
+    }
+
+    public boolean closingLinesMatchBalances(long journalId, LocalDate asOf) {
+        Boolean valid = jdbc.queryForObject("""
+            WITH balances AS (
+              SELECT b.*, (b.category IN ('Revenue','Expense') OR
+                  (b.category='Equity' AND b.statement='RE' AND b.normal_side='DEBIT')) AS temporary,
+                  (b.category='Equity' AND b.statement='RE' AND b.normal_side='CREDIT') AS retained
+              FROM public.bb_s4_account_balances(?) b
+            ), movements AS (
+              SELECT account_id, count(*) AS line_count,
+                     sum(CASE WHEN side='DEBIT' THEN amount ELSE -amount END) AS movement
+              FROM public.journal_entry_lines WHERE journal_entry_id=? GROUP BY account_id
+            )
+            SELECT EXISTS (SELECT 1 FROM balances WHERE temporary AND debit_positive_balance <> 0)
+              AND NOT EXISTS (
+                SELECT 1 FROM balances b LEFT JOIN movements m ON m.account_id=b.account_id
+                WHERE b.temporary AND b.debit_positive_balance + coalesce(m.movement,0) <> 0
+              )
+              AND NOT EXISTS (
+                SELECT 1 FROM movements m LEFT JOIN balances b ON b.account_id=m.account_id
+                WHERE b.account_id IS NULL OR m.line_count <> 1
+                   OR NOT (b.temporary OR b.retained)
+                   OR (b.temporary AND b.debit_positive_balance = 0)
+              )
+                        """,Boolean.class,asOf,journalId);
+        return Boolean.TRUE.equals(valid);
     }
 
     /** Creates an adjusting journal in the SAME Sprint 3 journal tables.
