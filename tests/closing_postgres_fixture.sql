@@ -71,6 +71,8 @@ SELECT fixture_post(35,'2010-04-30','SP 41720007944-1 CLOSING',
  ARRAY[13425,-150,-500,-1500,-980,-5320,-130,-200,-120,-4525]::numeric[]);
 \ir ../database/sprint4_preclosing_reporting_fix.sql
 \ir ../database/sprint5_financial_ratios_dashboard.sql
+\ir ../database/sprint5_final_reconciliation.sql
+\ir sprint5_final_acceptance.sql
 SELECT fixture_post(36,'2010-05-30','Synthetic May activity',
  ARRAY[1000000000,4000000000,5120000000,5090000000,5150000000,5180000000,5070000000,5020000000,5110000000,5010000000]::bigint[],
  ARRAY[4525,-13425,150,500,1500,980,5320,130,200,120]::numeric[]);
