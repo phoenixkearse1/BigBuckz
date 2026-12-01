@@ -11,6 +11,15 @@
 .s5-ratio { display:flex; flex-direction:column; gap:.5rem; border-top:4px solid var(--border); }
 .s5-ratio details { font-size:.85rem; }
 .s5-ratio details summary { cursor:pointer; color:var(--navy); }
+.s5-trend { margin:.2rem 0 .35rem; padding:0; list-style:none; color:var(--navy); font-size:.75rem; font-variant-numeric:tabular-nums; }
+.s5-trend li { display:grid; grid-template-columns:2.65rem minmax(1rem,1fr) minmax(4.4rem,auto); align-items:center; gap:.4rem; margin:.2rem 0; }
+.s5-trend-current { font-weight:700; }
+.s5-trend-track { position:relative; height:.45rem; border-radius:3px; background:var(--border); }
+.s5-trend-bar,.s5-trend-axis { position:absolute; top:0; bottom:0; }
+.s5-trend-bar { border-radius:3px; background:var(--navy); opacity:.55; }
+.s5-trend-current .s5-trend-bar { opacity:1; }
+.s5-trend-axis { border-left:1px solid var(--navy); }
+.s5-trend-value { text-align:right; }
 .s5-status { align-self:flex-start; padding:.25rem .5rem; border-radius:5px; font-size:.8rem; font-weight:600; }
 .s5-green { color:var(--success); background:var(--success-bg); border-top-color:var(--success); }
 .s5-yellow { color:var(--warning); background:var(--warning-bg); border-top-color:var(--warning); }

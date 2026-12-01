@@ -27,6 +27,32 @@ export function periodQuery(from, to) {
     return "?" + new URLSearchParams({from,to}).toString();
 }
 
+export function previousRatioPeriods(from, to) {
+    const first = Date.parse(from + "T00:00:00Z");
+    const last = Date.parse(to + "T00:00:00Z");
+    const day = 86400000;
+    const duration = last - first + day;
+    if (!Number.isFinite(duration) || duration < day) return [];
+
+    const periods = [];
+    for (let offset = 3; offset >= 1; offset--) {
+        const start = first - offset * duration;
+        if (start < Date.parse("0001-01-01T00:00:00Z")) continue;
+        periods.push({
+            from: new Date(start).toISOString().slice(0, 10),
+            to: new Date(start + duration - day).toISOString().slice(0, 10)
+        });
+    }
+    return periods;
+}
+
+export function ratioTrendPoints(ratio, periods) {
+    return periods.map(period => {
+        const value = period.ratios?.find(row => row.ratio_code === ratio.ratio_code)?.value;
+        return formatRatio(value, ratio.unit) === "N/A" ? null : Number(value);
+    });
+}
+
 // Keep the first view compact, while surfacing any warning/red ratio even outside the six featured measures.
 export const FEATURED_RATIO_CODES = ["CURRENT_RATIO","ROA","ROE","NET_MARGIN","ASSET_TURNOVER","QUICK_RATIO"];
 export function dashboardRatioGroups(ratios) {
