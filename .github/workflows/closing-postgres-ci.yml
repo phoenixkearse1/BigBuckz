@@ -1,0 +1,58 @@
+name: Closing PostgreSQL integration
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - 'backend/**'
+      - 'database/**'
+      - 'tests/closing_postgres_fixture.sql'
+      - '.github/workflows/closing-postgres-ci.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  closing-postgres:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_PASSWORD: disposable-ci-only
+          POSTGRES_DB: bigbuckz_closing_local
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    env:
+      PGHOST: 127.0.0.1
+      PGPORT: 5432
+      PGUSER: postgres
+      PGPASSWORD: disposable-ci-only
+      PGDATABASE: bigbuckz_closing_local
+      BIGBUCKZ_CLOSING_TEST_PASSWORD: disposable-ci-only
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "21"
+          cache: maven
+      - name: Install PostgreSQL client
+        run: sudo apt-get update -qq && sudo apt-get install -y postgresql-client
+      - name: Apply actual migrations to disposable fixture
+        run: psql -v ON_ERROR_STOP=1 -f tests/closing_postgres_fixture.sql
+      - name: Run closing integration tests
+        working-directory: backend
+        run: |
+          chmod +x mvnw
+          ./mvnw test -Dtest=ClosingPostgresTest -Dclosing.postgres.url=jdbc:postgresql://127.0.0.1:5432/bigbuckz_closing_local
+      - name: Require every dedicated test to execute
+        run: |
+          python3 - <<'PY'
+          import xml.etree.ElementTree as ET
+          r=ET.parse('backend/target/surefire-reports/TEST-com.bigbuckz.service.ClosingPostgresTest.xml').getroot()
+          assert int(r.attrib['tests']) >= 6 and all(int(r.attrib[k]) == 0 for k in ('failures','errors','skipped')), r.attrib
+          PY
