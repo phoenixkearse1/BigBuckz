@@ -27,6 +27,12 @@ public class JournalAttachmentController {
         return service.upload(auth.getName(),journalId,file);
     }
 
+    @DeleteMapping("/{attachmentId}")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    public void delete(Authentication auth, @PathVariable long journalId, @PathVariable long attachmentId) {
+        service.delete(auth.getName(),journalId,attachmentId);
+    }
+
     @GetMapping("/{attachmentId}/download")
     public ResponseEntity<byte[]> download(Authentication auth, @PathVariable long journalId, @PathVariable long attachmentId) {
         var result = service.download(auth.getName(),journalId,attachmentId);

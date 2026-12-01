@@ -73,6 +73,7 @@ export const journalApi = {
 		const q = buildQuery(filters, ["from", "to", "accountName", "amount", "limit", "offset"]);
 		return journalRequest(`/api/accounts/${accountId}/ledger${q ? `?${q}` : ""}`);
 	},
+	deleteAttachment(journalId, attachmentId) { return journalRequest(`/api/journals/${journalId}/attachments/${attachmentId}`, { method: "DELETE" }); },
 	getAttachments(journalId) { return journalRequest(`/api/journals/${journalId}/attachments`); },
 	uploadAttachment(journalId, file) { const form = new FormData(); form.append("file", file); return journalRequest(`/api/journals/${journalId}/attachments`, { method: "POST", body: form }); },
 	downloadAttachment(journalId, attachmentId) { return journalRequest(`/api/journals/${journalId}/attachments/${attachmentId}/download`, { responseType: "blob" }); },

@@ -38,7 +38,7 @@ export function initializeLayout(activePage = "") {
 			<a href="accounts.html" data-page="accounts">${navLabel("accounts", "Chart of Accounts")}</a>
 			<a href="journals.html" data-page="journals">${navLabel("journal", "Journalizing")}</a>
 			<a href="report-ledger.html" data-page="ledger">${navLabel("ledger", "General Ledger")}</a>
-			<a href="reports.html" data-page="reports">${navLabel("reports", "Financial Reports")}</a>
+			<a href="reports.html" data-page="reports">${navLabel("reports", "Reports")}</a>
 			<a href="event-logs.html" data-page="events">${navLabel("events", "Event Logs")}</a>`;
 	}
 
@@ -53,6 +53,18 @@ export function initializeLayout(activePage = "") {
 		`;
 	});
 	if (user?.role === "ADMIN") primaryNav?.querySelector("[data-page=journals]")?.remove();
+	if (primaryNav) {
+		const notifications = document.createElement("a");
+		notifications.href="notifications.html"; notifications.dataset.page="notifications";
+		notifications.innerHTML=navLabel("email","Notifications");
+		primaryNav.append(notifications);
+		if (["ADMIN","ACCOUNTANT"].includes(user?.role)) {
+			const email=document.createElement("a");
+			email.href=user.role==="ADMIN"?"email-user.html":"accounts.html?email=1";
+			email.dataset.page="email"; email.innerHTML=navLabel("email",user.role==="ADMIN"?"Email Users":"Email about Account");
+			primaryNav.append(email);
+		}
+	}
 	const topbar = document.querySelector(".topbar");
 	if (topbar && !topbar.querySelector(".sprint2-top-calendar")) {
 		const calendarWrap = document.createElement("div");

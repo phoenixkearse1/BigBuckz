@@ -3,7 +3,7 @@
 	<head>
 		<meta charset="utf-8">
 		<meta name="viewport" content="width=device-width, initial-scale=1">
-		<title>Financial Reports | Big Buckz</title>
+		<title>Reports | Big Buckz</title>
 		<link rel="stylesheet" href="../css/variables.css">
 		<link rel="stylesheet" href="../css/base.css">
 		<link rel="stylesheet" href="../css/components.css">
@@ -39,12 +39,14 @@
 				<main class="content">
 					<div class="page-heading">
 						<div>
-							<h1>Financial Reports</h1>
-							<p class="muted">Financial statements generated from approved posted activity.</p>
+							<h1>Reports</h1>
+							<p class="muted">Choose a report available to your role.</p>
 						</div>
 					</div>
 
-					<section id="financialReports" class="mt-2">
+					<section id="sharedReports" class="mt-2"><h2>Accounting reports</h2><div class="report-card-grid mt-2"><div class="card"><h2>Chart of Accounts Report</h2><p>View account balances and filters.</p><a class="btn btn-primary" href="report-accounts.html">Open Chart of Accounts Report</a></div><div class="card"><h2>General Ledger</h2><p>Review posted ledger activity.</p><a class="btn btn-primary" href="report-ledger.html">Open General Ledger</a></div><div class="card"><h2>Event Logs</h2><p>Review recorded accounting changes.</p><a class="btn btn-primary" href="event-logs.html">Open Event Logs</a></div></div></section>
+<section id="adminReports" class="mt-2" hidden><h2>Administrative reports</h2><div class="report-card-grid mt-2"><div class="card"><h2>All Users</h2><p>View system users.</p><a class="btn btn-primary" href="report-users.html">Open All Users</a></div><div class="card"><h2>Expired Passwords</h2><p>Review expired user passwords.</p><a class="btn btn-primary" href="report-expired-passwords.html">Open Expired Passwords</a></div><div class="card"><h2>Expiring Passwords</h2><p>Review upcoming password expirations.</p><a class="btn btn-primary" href="report-passwords-expiring.html">Open Expiring Passwords</a></div><div class="card"><h2>Access Requests</h2><p>Review account requests.</p><a class="btn btn-primary" href="report-requests.html">Open Access Requests</a></div></div></section>
+<section id="financialReports" class="mt-2" hidden><h2>Financial statements</h2>
 						<div class="report-card-grid mt-2">
 							<div class="card">
 								<h2>Trial Balance</h2>

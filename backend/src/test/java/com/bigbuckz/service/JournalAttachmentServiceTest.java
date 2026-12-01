@@ -97,6 +97,29 @@ class JournalAttachmentServiceTest {
         assertEquals("Original metadata failure",ex.getMessage());
     }
 
+    @Test void draftOwnerCanRemoveAndStorageDeletesOnlyAfterCommit() {
+        String path="journals/1/12345678-1234-1234-1234-123456789abc.csv";
+        when(attachments.find(1,11)).thenReturn(new JournalAttachmentRepository.StoredAttachment(metadata(),"journal-source-documents",path));
+        when(attachments.delete(1,11)).thenReturn(1);
+        service.delete("author",1,11);
+        verify(storage,never()).delete(anyString());
+        TransactionSynchronizationManager.getSynchronizations().forEach(TransactionSynchronization::afterCommit);
+        verify(storage).delete(path);
+    }
+
+    @ParameterizedTest @ValueSource(strings={"PENDING","APPROVED","REJECTED"})
+    void submittedDocumentsCannotBeRemoved(String status) {
+        state(status,7);
+        assertEquals(409,assertThrows(JournalOperationException.class,()->service.delete("author",1,11)).getStatus().value());
+        verifyNoInteractions(attachments,storage);
+    }
+
+    @Test void otherOwnerCannotRemoveDocument() {
+        state("DRAFT",99);
+        assertEquals(403,assertThrows(JournalOperationException.class,()->service.delete("author",1,11)).getStatus().value());
+        verifyNoInteractions(attachments,storage);
+    }
+
     @Test void attachmentIdMustBelongToRequestedJournal() {
         assertEquals(404,assertThrows(JournalOperationException.class,() -> service.download("author",1,999)).getStatus().value());
         verify(attachments).find(1,999); verifyNoInteractions(storage);

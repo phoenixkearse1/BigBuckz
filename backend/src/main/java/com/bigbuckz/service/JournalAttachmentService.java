@@ -69,6 +69,29 @@ public class JournalAttachmentService {
         return attachments.insert(journalId,document.filename(),document.mime(),path,document.bytes().length,user.getId());
     }
 
+    @Transactional
+    public void delete(String username,long journalId,long attachmentId) {
+        User user=actor(username,true);
+        if (!journals.lock(journalId)) throw failure(HttpStatus.NOT_FOUND,"NOT_FOUND");
+        var journal=required(journalId);
+        if (!user.getId().equals(journal.createdByUserId())) throw failure(HttpStatus.FORBIDDEN,"FORBIDDEN");
+        if (!"DRAFT".equals(journal.status())) throw failure(HttpStatus.CONFLICT,"JRN004");
+        var record=attachments.find(journalId,attachmentId);
+        if (record==null) throw failure(HttpStatus.NOT_FOUND,"NOT_FOUND");
+        if (!"journal-source-documents".equals(record.bucket()) || record.path()==null ||
+            !record.path().startsWith("journals/"+journalId+"/")) throw failure(HttpStatus.SERVICE_UNAVAILABLE,"STORAGE_UNAVAILABLE");
+        if (!TransactionSynchronizationManager.isSynchronizationActive())
+            throw new IllegalStateException("Attachment removal requires a transaction.");
+        journals.setAuditActor(user.getId());
+        if (attachments.delete(journalId,attachmentId)!=1) throw failure(HttpStatus.NOT_FOUND,"NOT_FOUND");
+        TransactionSynchronizationManager.registerSynchronization(new TransactionSynchronization() {
+            @Override public void afterCommit() {
+                try { storage.delete(record.path()); }
+                catch (RuntimeException ex) { log.error("Draft attachment cleanup requires retry for {}",record.path()); }
+            }
+        });
+    }
+
     public record Download(JournalAttachmentResponse metadata, byte[] bytes) {}
 
     public Download download(String username, long journalId, long attachmentId) {

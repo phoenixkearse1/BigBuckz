@@ -91,6 +91,7 @@ async function load() {
 								? `<a class="btn btn-edit btn-sm" href="account-form.html?id=${encodeURIComponent(account.accountId)}">Edit</a>`
 								: `<span class="btn btn-edit btn-sm role-disabled" aria-disabled="true" title="Administrator permission required">Edit</span>`}
 							<a class="btn btn-secondary btn-sm" href="account-details.html?id=${encodeURIComponent(account.accountId)}">Details</a>
+							${["ADMIN","ACCOUNTANT"].includes(getSession()?.role) ? `<a class="btn btn-secondary btn-sm" href="account-details.html?id=${encodeURIComponent(account.accountId)}&email=1">Email</a>` : ""}
 						</div>
 					</td>
 				</tr>

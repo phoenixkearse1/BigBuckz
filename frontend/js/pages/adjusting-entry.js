@@ -82,7 +82,7 @@ async function loadAttachments() {
 	if (!journalId) { list.innerHTML = '<div class="muted">Save the draft before uploading supporting documents.</div>'; return; }
 	const items = await journalApi.getAttachments(journalId);
 	sourceDocumentCount = items.filter(item => Number(item.fileSizeBytes) > 0).length;
-	list.innerHTML = items.length ? items.map(file => `<div class="attachment-item"><div><strong>${escapeHtml(file.originalFilename)}</strong><div class="small muted">${Math.ceil(Number(file.fileSizeBytes || 0) / 1024)} KB</div></div><button class="btn btn-secondary btn-sm" data-download="${file.id}" data-name="${escapeHtml(file.originalFilename)}" type="button">Download</button> <button class="btn btn-secondary btn-sm" data-preview="${file.id}" type="button">View</button></div>`).join("") : '<div class="muted">No supporting documents attached.</div>';
+	list.innerHTML = items.length ? items.map(file => `<div class="attachment-item"><div><strong>${escapeHtml(file.originalFilename)}</strong><div class="small muted">${Math.ceil(Number(file.fileSizeBytes || 0) / 1024)} KB</div></div><button class="btn btn-secondary btn-sm" data-download="${file.id}" data-name="${escapeHtml(file.originalFilename)}" type="button">Download</button> <button class="btn btn-secondary btn-sm" data-preview="${file.id}" type="button">View</button>${own() && detail?.journal?.status === "DRAFT" ? `<button class="btn btn-danger btn-sm" data-remove-attachment="${file.id}" type="button">Remove</button>` : ""}</div>`).join("") : '<div class="muted">No supporting documents attached.</div>';
 }
 
 async function refresh() {
@@ -142,7 +142,16 @@ document.querySelector("#resetAdjustment").addEventListener("click", async () =>
 document.querySelector("#submitAdjustment").addEventListener("click", async () => { try { detail = await journalApi.submitJournal(journalId); showSuccess("Adjusting entry submitted for Manager approval."); render(); } catch (error) { showError(error); } });
 document.querySelector("#cancelAdjustment").addEventListener("click", () => location.href = "adjusting-entries.html");
 document.querySelector("#uploadAttachments").addEventListener("click", async () => { const input = document.querySelector("#attachmentFiles"); if (!journalId || !input.files.length) return; try { for (const file of input.files) await journalApi.uploadAttachment(journalId, file); input.value = ""; showSuccess("Supporting documents uploaded."); await loadAttachments(); render(); } catch (error) { showError(error); } });
-document.querySelector("#attachmentList").addEventListener("click", async event => { if (event.target.dataset.preview) { try { await previewAttachment(() => journalApi.downloadAttachment(journalId, event.target.dataset.preview)); } catch (error) { showError(String(error?.message || "").toLowerCase().includes("source document") ? new Error("Unable to access the source document. Please try again or contact your administrator.") : error); } return; } const attachmentId = event.target.dataset.download; if (!attachmentId) return; try { const result = await journalApi.downloadAttachment(journalId, attachmentId); const url = URL.createObjectURL(result.blob); const anchor = document.createElement("a"); anchor.href = url; anchor.download = event.target.dataset.name || "attachment"; anchor.click(); URL.revokeObjectURL(url); } catch (error) { showError(String(error?.message || "").toLowerCase().includes("source document") ? new Error("Unable to access the source document. Please try again or contact your administrator.") : error); } });
+document.querySelector("#attachmentList").addEventListener("click", async event => { if (event.target.dataset.removeAttachment) {
+ const button=event.target; button.disabled=true;
+ try {
+ if (await requestConfirmation({title:"Remove supporting document?",message:"Remove this file from the unsubmitted draft?",confirmLabel:"Remove",destructive:true})) {
+ await journalApi.deleteAttachment(journalId,button.dataset.removeAttachment);
+ await refresh(); showSuccess("Supporting document removed.");
+ }
+ } catch(error) {showError(error);} finally {button.disabled=false;}
+ return;
+ }  if (event.target.dataset.preview) { try { await previewAttachment(() => journalApi.downloadAttachment(journalId, event.target.dataset.preview)); } catch (error) { showError(String(error?.message || "").toLowerCase().includes("source document") ? new Error("Unable to access the source document. Please try again or contact your administrator.") : error); } return; } const attachmentId = event.target.dataset.download; if (!attachmentId) return; try { const result = await journalApi.downloadAttachment(journalId, attachmentId); const url = URL.createObjectURL(result.blob); const anchor = document.createElement("a"); anchor.href = url; anchor.download = event.target.dataset.name || "attachment"; anchor.click(); URL.revokeObjectURL(url); } catch (error) { showError(String(error?.message || "").toLowerCase().includes("source document") ? new Error("Unable to access the source document. Please try again or contact your administrator.") : error); } });
 
 (async () => {
 	const now = new Date(); document.querySelector("#entryDate").value = [now.getFullYear(), String(now.getMonth() + 1).padStart(2, "0"), String(now.getDate()).padStart(2, "0")].join("-");
