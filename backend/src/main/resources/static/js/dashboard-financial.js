@@ -22,7 +22,7 @@ function ratioCard(r) {
     }
     if (r.threshold_period_basis) details.append(el("p","Benchmark period: "+r.threshold_period_basis.replaceAll("_"," ").toLowerCase()));
     if (r.benchmark_source) details.append(el("p",r.benchmark_source));
-    if (r.provisional) details.append(el("p","Provisional benchmark; subject to research validation."));
+    if (r.provisional) details.append(el("p","Project-selected screening band; not an established industry benchmark."));
     card.append(details);
     return card;
 }
@@ -62,7 +62,7 @@ export function mountFinancialDashboard(root) {
             const info = statusInfo(code); legend.append(el("span",info.label,"s5-status s5-"+info.className));
         }
         results.append(legend);
-        if (data.ratios.some(r=>r.provisional)) results.append(el("p","Color ranges are provisional classroom benchmarks and may vary by industry and reporting period.","s5-note"));
+        if (data.ratios.some(r=>r.provisional)) results.append(el("p","Color ranges are classroom screening guidelines, informed by research where comparable benchmarks exist. They vary by industry and reporting period.","s5-note"));
         if (groups.attention.length) {
             const alerts = el("section",null,"s5-messages");
             alerts.append(el("h3","Additional ratios needing attention"));
@@ -80,7 +80,7 @@ export function mountFinancialDashboard(root) {
         const all = el("details",null,"s5-all-ratios");
         all.append(el("summary","View all financial ratios ("+groups.available.length+" calculated · "+groups.unavailable.length+" unavailable)"));
         for (const category of [...new Set([...CATEGORIES,...data.ratios.map(r=>r.category)])]) {
-            const rows = data.ratios.filter(r=>r.category===category);
+            const rows = groups.available.filter(r=>r.category===category);
             if (!rows.length) continue;
             const group = el("section",null,"s5-group"), grid = el("div",null,"s5-grid s5-detail-grid");
             group.append(el("h3",LABELS[category] || category));
@@ -88,6 +88,13 @@ export function mountFinancialDashboard(root) {
             group.append(grid); all.append(group);
         }
         if (!data.ratios.length) all.append(el("p","No financial ratios returned.","muted"));
+        if (groups.unavailable.length) {
+            const missing = el("details",null,"s5-all-ratios");
+            missing.append(el("summary","Unavailable ratios ("+groups.unavailable.length+")"));
+            const grid = el("div",null,"s5-grid s5-detail-grid");
+            for (const r of groups.unavailable) grid.append(ratioCard(r));
+            missing.append(grid); all.append(missing);
+        }
         results.append(all);
         feedback.textContent = "Reporting period: "+data.report_from+" to "+data.report_to;
     }

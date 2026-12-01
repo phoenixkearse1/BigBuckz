@@ -6,6 +6,7 @@ on:
       - 'backend/**'
       - 'database/**'
       - 'tests/closing_postgres_fixture.sql'
+      - 'tests/sprint5_final_acceptance.sql'
       - '.github/workflows/closing-postgres-ci.yml'
   workflow_dispatch:
 permissions:
