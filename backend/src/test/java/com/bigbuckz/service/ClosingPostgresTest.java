@@ -132,6 +132,20 @@ class ClosingPostgresTest {
         });
     }
 
+    @Test void closingCannotOmitOtherNonzeroTemporaryAccounts() {
+        tx.executeWithoutResult(status -> {
+            long id=draft();
+            line(id,1,"Service Revenue","DEBIT","13425.00");
+            line(id,2,"Retained Earnings","CREDIT","13425.00");
+            attachFixture(id);
+            service.submit("aaccountant0926",id);
+            assertEquals("CLOSING_BALANCE_CHANGED",assertThrows(JournalOperationException.class,
+                () -> service.approve("mmanager0926",id)).getCode());
+            assertEquals(0,jdbc.queryForObject("SELECT count(*) FROM public.ledger_entries WHERE journal_entry_id=?",Integer.class,id));
+            status.setRollbackOnly();
+        });
+    }
+
     @Test void closingCannotUseAnUnrelatedPermanentAccount() {
         tx.executeWithoutResult(status -> {
             long id=draft();

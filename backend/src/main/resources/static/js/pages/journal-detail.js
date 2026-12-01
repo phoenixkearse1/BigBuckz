@@ -31,7 +31,7 @@ function render() {
 	const adjusting = detail.entryKind === "ADJUSTING";
 	const own = Number(journal.createdByUserId) === Number(user?.userId);
 	const lines = [...detail.lines.filter(line => line.side === "DEBIT"), ...detail.lines.filter(line => line.side === "CREDIT")];
-	document.querySelector("#detailHeading").textContent = adjusting ? `Adjusting Entry #${journal.id}` : `Journal #${journal.id}`;
+	document.querySelector("#detailHeading").textContent = adjusting ? `Adjusting Entry #${journal.id}` : detail.closing ? `Closing Entry #${journal.id}` : `Journal #${journal.id}`;
 	document.querySelector("#detailStatus").innerHTML = `<span class="journal-status ${escapeHtml(journal.status)}">${escapeHtml(journal.status)}</span>`;
 	document.querySelector("#detailDate").textContent = journal.entryDate || "—";
 	document.querySelector("#detailCreator").textContent = journal.createdByUserId ?? "—";
@@ -71,7 +71,7 @@ async function refresh() { try { [detail, accounts] = await Promise.all([journal
 
 document.querySelector("#approveJournal").addEventListener("click", async () => {
 	const adjusting = detail?.entryKind === "ADJUSTING";
-	if (!(await requestConfirmation({ title: adjusting ? "Approve adjusting entry?" : "Approve journal?", message: adjusting ? "Approve this adjusting entry and post it to the ledgers and financial reports?" : "Approve this journal and post it to the ledgers?", confirmLabel: "Approve and Post" }))) return;
+	if (!(await requestConfirmation({ title: adjusting ? "Approve adjusting entry?" : detail?.closing ? "Approve closing entry?" : "Approve journal?", message: adjusting ? "Approve this adjusting entry and post it to the ledgers and financial reports?" : detail?.closing ? "Approve this closing entry and post it to the ledgers and financial reports?" : "Approve this journal and post it to the ledgers?", confirmLabel: "Approve and Post" }))) return;
 	try { detail = await journalApi.approveJournal(id); ok(adjusting ? "Adjusting entry approved. Refresh the affected ledger and financial reports." : "Journal approved and posted to the affected account ledgers."); render(); } catch (error) { err(error); }
 });
 const dialog = document.querySelector("#rejectDialog");
