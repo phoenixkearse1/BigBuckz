@@ -146,7 +146,7 @@ export function initializeLayout(activePage = "") {
 					<p>Journalizing is the main register for journal entries. Use Create Entry to begin a draft, or open a row to view its lines, status, source documents, and review history.</p>
 					<ul>
 						<li>A valid entry needs at least one debit and one credit, and total debits must equal total credits before submission.</li>
-						<li>Accounts already used in the same entry remain visible but are disabled so the same account is not selected twice.</li>
+						<li>Accounts already used in another line are removed from the account suggestions. Typing a duplicate account is also rejected.</li>
 						<li>Use the status buttons to show All, Pending, Approved, Rejected, or Draft entries. Date, account, amount, description, and ID filters can narrow the register further.</li>
 						<li>Only the creator can delete a Draft. Once submitted, the entry remains part of the accounting/audit history.</li>
 					</ul>
