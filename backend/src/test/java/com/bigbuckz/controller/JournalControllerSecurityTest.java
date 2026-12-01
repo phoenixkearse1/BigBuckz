@@ -71,6 +71,21 @@ class JournalControllerSecurityTest {
         verifyNoInteractions(service);
     }
 
+    @ParameterizedTest @ValueSource(strings={"MANAGER","ACCOUNTANT"})
+    void authorizedWritersCanCreateClosingDraft(String role) throws Exception {
+        mvc.perform(post("/api/journals/closing").session(session(role)).with(csrf())
+            .contentType("application/json").content("{\"entryDate\":\"2010-04-30\",\"description\":\"Closing\"}"))
+            .andExpect(status().isCreated());
+        verify(service).createClosing(eq("tester"),any());
+    }
+
+    @Test void adminCannotCreateClosingDraft() throws Exception {
+        mvc.perform(post("/api/journals/closing").session(session("ADMIN")).with(csrf())
+            .contentType("application/json").content("{}"))
+            .andExpect(status().isForbidden());
+        verifyNoInteractions(service);
+    }
+
     @Test void anonymousCannotRead() throws Exception {
         mvc.perform(get("/api/journals")).andExpect(status().isForbidden());
         verifyNoInteractions(service);

@@ -114,6 +114,7 @@ export function initializeLayout(activePage = "") {
 				<button type="button" class="help-category" data-help-topic="accounts">Chart of Accounts</button>
 				<button type="button" class="help-category" data-help-topic="journalizing">Journalizing</button>
 				<button type="button" class="help-category" data-help-topic="adjustments">Adjusting Entries</button>
+				<button type="button" class="help-category" data-help-topic="closing">Closing Entries</button>
 				<button type="button" class="help-category" data-help-topic="ledger">General Ledger</button>
 				<button type="button" class="help-category" data-help-topic="reports">Financial Reports</button>
 				<button type="button" class="help-category" data-help-topic="events">Event Logs</button>
@@ -158,6 +159,16 @@ export function initializeLayout(activePage = "") {
 						<li>Accountants prepare and submit adjusting entries using Chart of Accounts accounts.</li>
 						<li>Managers review Pending adjustments and may approve or reject them. A rejection requires a reason.</li>
 						<li>Approved adjusting entries post to the ledger and affect the financial statements.</li>
+					</ul>
+				</section>
+				<section class="help-topic-panel hidden" data-help-panel="closing">
+					<h3>Closing Entries</h3>
+					<p>Closing entries clear temporary account balances at the end of a period. Create and submit them as journal entries; approval posts them to the ledger.</p>
+					<ul>
+						<li>Choose Closing journal entry in the journal header before saving the draft, then enter the closing date.</li>
+						<li>After saving, select an account to see the suggested debit or credit based on its posted balance as of the saved date. Enter and review the lines yourself; suggestions do not fill them in.</li>
+						<li>Balance the entry, attach a source document, and submit it. A different Manager must review and approve it.</li>
+						<li>Approval checks the temporary account balances again. If they have changed, the Manager can reject the entry so its creator can correct and resubmit it.</li>
 					</ul>
 				</section>
 				<section class="help-topic-panel hidden" data-help-panel="ledger">

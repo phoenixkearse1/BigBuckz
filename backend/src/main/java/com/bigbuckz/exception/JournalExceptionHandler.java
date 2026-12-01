@@ -108,7 +108,11 @@ public class JournalExceptionHandler {
                 case "METHOD_NOT_ALLOWED" -> "This request method is not supported.";
                 case "FORBIDDEN" -> "You do not have permission to change this journal.";
                 case "SELF_APPROVAL" -> "A manager cannot approve a journal they created.";
+<<<<<<< HEAD
                 case "POST_CLOSING_INCOMPLETE" -> "Post-closing trial balance is unavailable because temporary accounts still have balances. Complete and approve the closing entries for the selected date.";
+=======
+                case "CLOSING_BALANCE_CHANGED" -> "Closing lines must clear the selected temporary accounts using current posted balances. Reject this entry for correction if its amounts or accounts need changes.";
+>>>>>>> origin/feature/closing-entries
                 case "JRN012" -> "Attach at least one valid source document before submitting this journal.";
                 case "ATTACHMENT_TYPE" -> "Provide a valid PDF, Word, Excel, UTF-8 CSV, JPG or PNG source document.";
                 case "ATTACHMENT_SIZE" -> "Source documents must be no larger than 10 MiB.";

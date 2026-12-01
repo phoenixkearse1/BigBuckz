@@ -65,6 +65,17 @@ public class JournalController {
         return service.create(auth.getName(), request);
     }
 
+    @PostMapping("/closing")
+    @ResponseStatus(HttpStatus.CREATED)
+    public JournalDetailResponse createClosing(Authentication auth, @RequestBody JournalCreateRequest request) {
+        return service.createClosing(auth.getName(), request);
+    }
+
+    @GetMapping("/{id}/closing-advice")
+    public ClosingAdvice closingAdvice(Authentication auth, @PathVariable long id) {
+        return service.closingAdvice(auth.getName(), id);
+    }
+
     @PutMapping("/{id}")
     public JournalDetailResponse update(Authentication auth, @PathVariable long id, @RequestBody JournalCreateRequest request) {
         return service.update(auth.getName(), id, request);
