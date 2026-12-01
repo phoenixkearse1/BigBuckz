@@ -114,6 +114,7 @@ export function initializeLayout(activePage = "") {
 				<button type="button" class="help-category" data-help-topic="accounts">Chart of Accounts</button>
 				<button type="button" class="help-category" data-help-topic="journalizing">Journalizing</button>
 				<button type="button" class="help-category" data-help-topic="adjustments">Adjusting Entries</button>
+				<button type="button" class="help-category" data-help-topic="closing">Closing Entries</button>
 				<button type="button" class="help-category" data-help-topic="ledger">General Ledger</button>
 				<button type="button" class="help-category" data-help-topic="reports">Financial Reports</button>
 				<button type="button" class="help-category" data-help-topic="events">Event Logs</button>
@@ -146,7 +147,7 @@ export function initializeLayout(activePage = "") {
 					<p>Journalizing is the main register for journal entries. Use Create Entry to begin a draft, or open a row to view its lines, status, source documents, and review history.</p>
 					<ul>
 						<li>A valid entry needs at least one debit and one credit, and total debits must equal total credits before submission.</li>
-						<li>Accounts already used in the same entry remain visible but are disabled so the same account is not selected twice.</li>
+						<li>Accounts already used in another line are removed from the account suggestions. Typing a duplicate account is also rejected.</li>
 						<li>Use the status buttons to show All, Pending, Approved, Rejected, or Draft entries. Date, account, amount, description, and ID filters can narrow the register further.</li>
 						<li>Only the creator can delete a Draft. Once submitted, the entry remains part of the accounting/audit history.</li>
 					</ul>
@@ -158,6 +159,16 @@ export function initializeLayout(activePage = "") {
 						<li>Accountants prepare and submit adjusting entries using Chart of Accounts accounts.</li>
 						<li>Managers review Pending adjustments and may approve or reject them. A rejection requires a reason.</li>
 						<li>Approved adjusting entries post to the ledger and affect the financial statements.</li>
+					</ul>
+				</section>
+				<section class="help-topic-panel hidden" data-help-panel="closing">
+					<h3>Closing Entries</h3>
+					<p>Closing entries clear temporary account balances at the end of a period. Create and submit them as journal entries; approval posts them to the ledger.</p>
+					<ul>
+						<li>Choose Closing journal entry in the journal header before saving the draft, then enter the closing date.</li>
+						<li>After saving, select an account to see the suggested debit or credit based on its posted balance as of the saved date. Enter and review the lines yourself; suggestions do not fill them in.</li>
+						<li>Balance the entry, attach a source document, and submit it. A different Manager must review and approve it.</li>
+						<li>Approval checks the temporary account balances again. If they have changed, the Manager can reject the entry so its creator can correct and resubmit it.</li>
 					</ul>
 				</section>
 				<section class="help-topic-panel hidden" data-help-panel="ledger">
@@ -172,9 +183,10 @@ export function initializeLayout(activePage = "") {
 				</section>
 				<section class="help-topic-panel hidden" data-help-panel="reports">
 					<h3>Financial Reports</h3>
-					<p>Managers can generate the Trial Balance, Income Statement, Balance Sheet, and Retained Earnings Statement from approved posted activity.</p>
+					<p>Managers can generate the Trial Balance, Post-Closing Trial Balance, Income Statement, Balance Sheet, and Retained Earnings Statement from approved posted activity.</p>
 					<ul>
 						<li>Trial Balance compares debit and credit balances as of a selected date. Blank debit/credit cells represent zero values.</li>
+						<li>Post-Closing Trial Balance shows balances after closing. It is available when revenue, expense, and distribution accounts have zero balances as of the selected date. If nothing needs closing, no closing entry is required.</li>
 						<li>Income Statement shows Revenue, Expenses, and Net Income for a date range.</li>
 						<li>Balance Sheet shows Assets, Liabilities, and Equity as of a selected date.</li>
 						<li>Retained Earnings shows how beginning retained earnings changes through net income and dividends to reach ending retained earnings.</li>
@@ -274,19 +286,19 @@ export function initializeLayout(activePage = "") {
 			if (signOut) signOut.insertAdjacentElement("beforebegin", helpLink);
 			else sidebarBottom.append(helpLink);
 		}
+		if (!sidebarBottom.querySelector("[data-license-link]")) {
+			const licenseLink = document.createElement("a");
+			licenseLink.href = "third-party-licenses.html";
+			licenseLink.setAttribute("data-license-link", "");
+			licenseLink.innerHTML = navLabel("help", "Third-Party Licenses");
+			if (signOut) signOut.insertAdjacentElement("beforebegin", licenseLink);
+			else sidebarBottom.append(licenseLink);
+		}
 		if (signOut) {
 			signOut.innerHTML = navLabel("signout", "Sign Out");
 			signOut.title = "Sign out of Big Buckz";
 		}
 	}
-	// Built-in browser tooltips for buttons/controls without one already.
-	document.querySelectorAll("button, a.btn").forEach(control => {
-		if (!control.title) {
-			const label = control.textContent.trim().replace(/\s+/g, " ");
-			if (label)
-				control.title = label;
-		}
-	});
 	if (uploadButton && profileDialog) {
 		uploadButton.addEventListener("click", () => {
 			profileDialog.showModal();

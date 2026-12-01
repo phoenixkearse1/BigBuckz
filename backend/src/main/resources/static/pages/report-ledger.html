@@ -67,9 +67,7 @@
 			}
 
 			.accounting-ledger-report-table tfoot th,
-			.accounting-ledger-report-table tfoot td:nth-child(6),
-			.accounting-ledger-report-table tfoot td:nth-child(7),
-			.accounting-ledger-report-table tfoot td:nth-child(8) {
+			.accounting-ledger-report-table .ledger-total-row td.report-number {
 				text-align: right;
 				font-variant-numeric: tabular-nums;
 			}
@@ -84,9 +82,11 @@
 				letter-spacing: .03em;
 			}
 
+			.ledger-total-row td.report-number { border-top: 1px solid currentColor; border-bottom: 4px double currentColor; }
+
 			.ledger-total-row td {
 				font-weight: 750;
-				border-top: 1px solid var(--border);
+				border-top: 0;
 			}
 
 			@media print {
@@ -334,5 +334,6 @@
 			type="module"
 			src="../js/pages/report-ledger.js"
 		></script>
+	<script defer src="../js/tooltips.js"></script>
 	</body>
 </html>

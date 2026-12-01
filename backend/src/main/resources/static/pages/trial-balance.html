@@ -64,7 +64,7 @@
 				<main class="content">
 					<div class="page-heading">
 						<div>
-							<h1>Trial Balance</h1>
+							<h1 id="trialBalanceHeading">Trial Balance</h1>
 
 							<p class="muted">
 								Ending debit and credit balances as of the selected date.
@@ -93,6 +93,14 @@
 
 					<section class="card card-pad">
 						<div class="financial-report-controls">
+							<div class="field">
+								<label for="trialBalanceType">Report type</label>
+								<select class="select" id="trialBalanceType">
+									<option value="trial-balance">Adjusted trial balance</option>
+									<option value="post-closing-trial-balance">Post-closing trial balance</option>
+								</select>
+								<p class="small muted">Post-closing requires temporary accounts to have zero balances as of the selected date.</p>
+							</div>
 							<div class="field">
 								<label for="asOfDate">
 									As Of Date
@@ -234,5 +242,6 @@
 			type="module"
 			src="../js/pages/trial-balance.js"
 		></script>
+	<script defer src="../js/tooltips.js"></script>
 	</body>
 </html>

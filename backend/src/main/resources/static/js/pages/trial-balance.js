@@ -4,8 +4,17 @@ import { clearError, money, showError, escapeHtml, accountLedgerLink } from "../
 
 const page = initializeFinancialReportPage();
 const asOf = document.querySelector("#asOfDate");
+const reportType = document.querySelector("#trialBalanceType");
 const displayMoney = value => Number(value ?? 0) === 0 ? "" : money(value);
 asOf.value = page.todayLocal();
+if (new URLSearchParams(location.search).get("type") === "post-closing") {
+	reportType.value = "post-closing-trial-balance";
+}
+function updateHeading() {
+	document.querySelector("#trialBalanceHeading").textContent = reportType.value === "post-closing-trial-balance"
+		? "Post-Closing Trial Balance" : "Trial Balance";
+}
+updateHeading();
 
 function dates() {
 	if (!asOf.value) throw new Error("Choose an as-of date.");
@@ -16,10 +25,19 @@ async function generate() {
 	page.ensureManager();
 	clearError(page.errorBox);
 	const selected = dates();
-	const [rows, summary] = await Promise.all([
-		financialReportApi.getTrialBalance(selected.asOf),
-		financialReportApi.getSummary(selected.asOf, selected.asOf)
-	]);
+	page.setContentVisible(false, "No report generated for the selected date.");
+	let rows, summary;
+	if (reportType.value === "post-closing-trial-balance") {
+		const report = await financialReportApi.getPostClosingTrialBalance(selected.asOf);
+		rows = report.rows;
+		summary = { trialDebits: report.totalDebits, trialCredits: report.totalCredits,
+			trialDifference: report.difference, trialBalanced: report.balanced };
+	} else {
+		[rows, summary] = await Promise.all([
+			financialReportApi.getTrialBalance(selected.asOf),
+			financialReportApi.getSummary(selected.asOf, selected.asOf)
+		]);
+	}
 	page.setContentVisible(rows.length > 0, "No trial-balance rows were returned for this date.");
 	if (!rows.length) return;
 	document.querySelector("#reportRows").innerHTML = rows.filter(row =>
@@ -41,4 +59,8 @@ async function generate() {
 }
 
 document.querySelector("#generateReport").addEventListener("click", () => generate().catch(error => showError(page.errorBox, error)));
-page.bindActions("trial-balance", dates);
+reportType.addEventListener("change", () => {
+	updateHeading();
+	page.setContentVisible(false, "Choose a date and generate the selected report.");
+});
+page.bindActions(() => reportType.value, dates);

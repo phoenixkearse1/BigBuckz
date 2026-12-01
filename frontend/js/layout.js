@@ -299,14 +299,6 @@ export function initializeLayout(activePage = "") {
 			signOut.title = "Sign out of Big Buckz";
 		}
 	}
-	// Built-in browser tooltips for buttons/controls without one already.
-	document.querySelectorAll("button, a.btn").forEach(control => {
-		if (!control.title) {
-			const label = control.textContent.trim().replace(/\s+/g, " ");
-			if (label)
-				control.title = label;
-		}
-	});
 	if (uploadButton && profileDialog) {
 		uploadButton.addEventListener("click", () => {
 			profileDialog.showModal();

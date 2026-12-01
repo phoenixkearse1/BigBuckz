@@ -12,6 +12,7 @@ const params = new URLSearchParams(location.search);
 let journalId = params.get("id"), detail = null, accounts = [], editingLineId = null;
 const canCreate = ["MANAGER", "ACCOUNTANT"].includes(user?.role);
 let sourceDocumentCount = 0;
+let closingAdvice = null;
 const errorBox = document.querySelector("#journalError"), successBox = document.querySelector("#journalSuccess");
 const money = v => `$${Number(v ?? 0).toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
 function showError(e) { errorBox.textContent = e?.message || "Unable to complete the request."; errorBox.classList.remove("hidden"); successBox.classList.add("hidden"); }
@@ -19,32 +20,105 @@ function showSuccess(m) { successBox.textContent = m; successBox.classList.remov
 function own() { return detail?.journal && Number(detail.journal.createdByUserId) === Number(user?.userId); }
 function editable() { return ["DRAFT", "REJECTED"].includes(detail?.journal?.status); }
 function accountDisplay(a) { return `${a.accountNumber} — ${a.accountName}`; }
-function resolveAccount(v) { const n = v.trim().toLowerCase().replace(/ \(used in line #[0-9]+\)$/i, ""); return accounts.find(a => accountDisplay(a).toLowerCase() === n || String(a.accountId) === n || String(a.accountNumber) === n); }
+function resolveAccount(v) { const n = v.trim().toLowerCase().replace(/ \(used in line #[0-9]+\)$/i, ""); return accounts.find(a => accountDisplay(a).toLowerCase() === n || a.accountName.toLowerCase() === n || String(a.accountNumber) === n); }
 function usedAccountLines() {
 	return new Map((detail?.lines || [])
 		.filter(line => Number(line.id) !== Number(editingLineId))
 		.map(line => [Number(line.accountId), Number(line.lineNumber)]));
 }
-function refreshAccountOptions() {
-	const used = usedAccountLines();
-	document.querySelector("#accountOptions").innerHTML = accounts.map(account => {
-		const lineNumber = used.get(Number(account.accountId));
-		const suffix = lineNumber ? ` (used in line #${lineNumber})` : "";
-		return `<option value="${escapeHtml(accountDisplay(account) + suffix)}"></option>`;
-	}).join("");
-	const usedNotice = document.querySelector("#usedAccountNotice");
-	if (usedNotice) {
-		const entries = [...used.entries()].map(([accountId, lineNumber]) => `${accountName(accountId)} is used in line #${lineNumber}`);
-		usedNotice.textContent = entries.length ? entries.join(" • ") : "";
-		usedNotice.classList.toggle("hidden", !entries.length);
-	}
+const accountInput = document.querySelector("#lineAccount");
+const accountOptions = document.querySelector("#accountOptions");
+let activeOption = -1;
+function closeAccountOptions() {
+    accountOptions.hidden = true;
+    accountInput.setAttribute("aria-expanded", "false");
+    accountInput.removeAttribute("aria-activedescendant");
+    activeOption = -1;
 }
+function refreshAccountOptions(showAll = false) {
+    const used = usedAccountLines();
+    const query = showAll ? "" : accountInput.value.trim().toLowerCase();
+    accountOptions.replaceChildren();
+    activeOption = -1;
+    accountInput.removeAttribute("aria-activedescendant");
+    for (const account of accounts.filter(a => accountDisplay(a).toLowerCase().includes(query))) {
+        const option = document.createElement("div");
+        option.id = `account-option-${account.accountId}`;
+        option.setAttribute("role", "option");
+        option.setAttribute("aria-selected", "false");
+        option.setAttribute("aria-disabled", String(used.has(Number(account.accountId))));
+        option.className = "account-option";
+        option.textContent = accountDisplay(account);
+        option.dataset.value = accountDisplay(account);
+        accountOptions.append(option);
+    }
+    if (!accountOptions.children.length) {
+        const empty = document.createElement("div");
+        empty.className = "account-option";
+        empty.textContent = "No matching accounts";
+        accountOptions.append(empty);
+    }
+}
+function openAccountOptions(showAll = false) {
+    if (accountInput.matches(":disabled")) return;
+    refreshAccountOptions(showAll);
+    accountOptions.hidden = false;
+    accountInput.setAttribute("aria-expanded", "true");
+}
+function chooseAccount(option) {
+    if (!option?.dataset.value || option.getAttribute("aria-disabled") === "true") return;
+    accountInput.value = option.dataset.value;
+    closeAccountOptions();
+    accountInput.dispatchEvent(new Event("change", { bubbles: true }));
+}
+accountInput.addEventListener("click", () => openAccountOptions(Boolean(resolveAccount(accountInput.value))));
+accountInput.addEventListener("input", () => openAccountOptions());
+accountInput.addEventListener("blur", closeAccountOptions);
+accountOptions.addEventListener("pointerdown", event => event.preventDefault());
+accountOptions.addEventListener("click", event => chooseAccount(event.target.closest("[role=option]")));
+accountInput.addEventListener("keydown", event => {
+    if (event.key === "Escape") { closeAccountOptions(); return; }
+    if (["ArrowDown", "ArrowUp"].includes(event.key)) {
+        event.preventDefault();
+        if (accountOptions.hidden) openAccountOptions(Boolean(resolveAccount(accountInput.value)));
+        const options = [...accountOptions.querySelectorAll('[role=option][aria-disabled=false]')];
+        if (!options.length) return;
+        activeOption = activeOption < 0 ? (event.key === "ArrowDown" ? 0 : options.length - 1) : (activeOption + (event.key === "ArrowDown" ? 1 : -1) + options.length) % options.length;
+        options.forEach((option, index) => option.setAttribute("aria-selected", String(index === activeOption)));
+        accountInput.setAttribute("aria-activedescendant", options[activeOption].id);
+        options[activeOption].scrollIntoView({ block: "nearest" });
+    } else if (event.key === "Enter" && !accountOptions.hidden) {
+        event.preventDefault();
+        chooseAccount(accountOptions.querySelector('[aria-selected=true]'));
+    }
+});
+accountInput.form.addEventListener("reset", closeAccountOptions);
+
 function accountName(id) { const a = accounts.find(x => Number(x.accountId) === Number(id)); return a ? accountDisplay(a) : `Account ID ${id}`; }
 function nextLineNumber() { return Math.max(0, ...(detail?.lines || []).map(l => Number(l.lineNumber) || 0)) + 1; }
+function showClosingAdvice() {
+	const hint = document.querySelector("#closingAdvice");
+	const account = resolveAccount(document.querySelector("#lineAccount").value);
+	if (!detail?.closing || !account || !closingAdvice) { hint.classList.add("hidden"); return; }
+	const suggestion = closingAdvice.accounts.find(item => Number(item.accountId) === Number(account.accountId));
+	if (suggestion) hint.textContent = `Posted balance as of the saved entry date: enter ${suggestion.side.toLowerCase()} ${money(suggestion.amount)} to close this account.`;
+	else if (account.category === "Equity" && account.statement === "RE" && account.normalSide === "CREDIT" && closingAdvice.balancingSide) hint.textContent = `The saved lines need ${closingAdvice.balancingSide.toLowerCase()} ${money(closingAdvice.balancingAmount)} to balance.`;
+	else hint.textContent = "No closing amount is suggested for this account.";
+	hint.classList.remove("hidden");
+}
+async function refreshClosingAdvice() {
+	closingAdvice = null;
+	if (detail?.closing && own() && editable()) closingAdvice = await journalApi.getClosingAdvice(journalId);
+	showClosingAdvice();
+}
+document.querySelector("#lineAccount").addEventListener("change", showClosingAdvice);
+accountInput.addEventListener("input", showClosingAdvice);
 async function loadAccounts() { accounts = await api.getAccounts({ active: "true" }); refreshAccountOptions(); }
 function render() {
 	const j = detail?.journal, lines = detail?.lines || [], debits = lines.filter(l => l.side === "DEBIT"), credits = lines.filter(l => l.side === "CREDIT"), ordered = [...debits, ...credits];
-	document.querySelector("#journalHeading").textContent = j ? `Journal Entry #${j.id}` : "Create Journal Entry";
+	document.querySelector("#journalHeading").textContent = j ? `${detail.closing ? "Closing" : "Journal"} Entry #${j.id}` : "Create Journal Entry";
+	document.querySelector("#entryPurpose").value = detail?.closing ? "closing" : "standard";
+	document.querySelector("#entryPurpose").disabled = Boolean(j);
 	document.querySelector("#draftStatus").textContent = j ? `Status: ${j.status}` : "Draft has not been created.";
 	if (j) {
 		document.querySelector("#entryDate").value = j.entryDate || "";
@@ -86,6 +160,7 @@ async function refresh() {
 	detail = await journalApi.getJournal(journalId);
 	await loadAttachments();
 	render();
+	await refreshClosingAdvice();
 }
 document.querySelector("#journalHeaderForm").addEventListener("submit", async (e) => {
 	e.preventDefault();
@@ -93,7 +168,7 @@ document.querySelector("#journalHeaderForm").addEventListener("submit", async (e
 		return showError(new Error("Administrators cannot create journal entries."));
 	try {
 		const payload = { entryDate: document.querySelector("#entryDate").value, description: document.querySelector("#journalDescription").value.trim() };
-		detail = journalId ? await journalApi.updateJournal(journalId, payload) : await journalApi.createJournal(payload);
+		detail = journalId ? await journalApi.updateJournal(journalId, payload) : document.querySelector("#entryPurpose").value === "closing" ? await journalApi.createClosing(payload) : await journalApi.createJournal(payload);
 		journalId = detail.journal.id;
 		history.replaceState(null, "", `journal-entry.html?id=${journalId}`);
 		showSuccess("Draft saved.");
@@ -123,6 +198,7 @@ document.querySelector("#lineForm").addEventListener("submit", async (e) => {
 		document.querySelector("#lineSide").value = "DEBIT";
 		document.querySelector("#saveLine").textContent = "Add Line";
 		render();
+		await refreshClosingAdvice();
 	}
 	catch (err) {
 		showError(err);
@@ -135,12 +211,14 @@ document.querySelector("#journalLines").addEventListener("click", async (e) => {
 		if (!l)
 			return;
 		editingLineId = l.id;
+		refreshAccountOptions();
 		document.querySelector("#lineSide").value = l.side;
 		document.querySelector("#lineAccount").value = accountName(l.accountId);
 		document.querySelector("#lineAmount").value = Number(l.amount).toFixed(2);
 		document.querySelector("#lineDescription").value = l.description || "";
 		document.querySelector("#saveLine").textContent = "Update Line";
 		render();
+		showClosingAdvice();
 		document.querySelector("#journalLines .journal-line-selected")?.scrollIntoView({ block: "nearest" });
 	}
 	if (deleteId) {
@@ -148,6 +226,7 @@ document.querySelector("#journalLines").addEventListener("click", async (e) => {
 			detail = await journalApi.deleteLine(journalId, deleteId);
 			if (Number(editingLineId) === Number(deleteId)) editingLineId = null;
 			render();
+			await refreshClosingAdvice();
 		}
 		catch (err) {
 			showError(err);
@@ -160,6 +239,7 @@ document.querySelector("#resetJournal").addEventListener("click", async () => {
 	try {
 		detail = await journalApi.resetJournal(journalId);
 		render();
+		await refreshClosingAdvice();
 	}
 	catch (e) {
 		showError(e);
@@ -170,6 +250,7 @@ document.querySelector("#submitJournal").addEventListener("click", async () => {
 		detail = await journalApi.submitJournal(journalId);
 		showSuccess("Journal submitted for manager approval.");
 		render();
+		await refreshClosingAdvice();
 	}
 	catch (e) {
 		showError(e);
@@ -187,6 +268,7 @@ document.querySelector("#clearLineInputs").addEventListener("click", () => {
   editingLineId = null;
   document.querySelector("#saveLine").textContent = "Add Line";
   render();
+  showClosingAdvice();
 });
 document.querySelector("#cancelJournal").addEventListener("click", () => location.href = "journals.html");
 document.querySelector("#uploadAttachments").addEventListener("click", async () => {

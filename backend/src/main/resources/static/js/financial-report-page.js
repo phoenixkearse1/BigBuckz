@@ -37,6 +37,7 @@ export function initializeFinancialReportPage(activePage = "reports") {
 	}
 
 	function bindActions(report, getDates) {
+		const selectedReport = () => typeof report === "function" ? report() : report;
 		// Open the preview tab synchronously to avoid popup blockers; reuse the
 		// server-generated PDF to keep previews and downloads identical.
 		const previewButton = document.querySelector("#previewPdf");
@@ -49,7 +50,7 @@ export function initializeFinancialReportPage(activePage = "reports") {
 				if (!tab) throw new Error("Your browser blocked the preview. Allow pop-ups for BigBuckz.");
 				tab.document.title = "Loading financial report...";
 				await busy(event.currentTarget, async () => {
-					const result = await financialReportApi.downloadReport(report, dates, "pdf");
+					const result = await financialReportApi.downloadReport(selectedReport(), dates, "pdf");
 					const blobUrl = URL.createObjectURL(new Blob([result.blob], { type: "application/pdf" }));
 					tab.location.replace(blobUrl);
 					// The new tab holds its own resource until closed. Delay revocation for
@@ -67,8 +68,9 @@ export function initializeFinancialReportPage(activePage = "reports") {
 					ensureManager();
 					const dates = getDates();
 					await busy(event.currentTarget, async () => {
-						const result = await financialReportApi.downloadReport(report, dates, format);
-						saveBlob(result.blob, filename(report, dates, format));
+						const reportName = selectedReport();
+						const result = await financialReportApi.downloadReport(reportName, dates, format);
+						saveBlob(result.blob, filename(reportName, dates, format));
 					});
 				}
 				catch (error) { showError(errorBox, error); }
@@ -82,7 +84,7 @@ export function initializeFinancialReportPage(activePage = "reports") {
 				const entered = window.prompt("Recipient email. Leave blank to send to your Manager account email.", "");
 				if (entered === null) return;
 				const recipient = entered.trim() || null;
-				await busy(event.currentTarget, () => financialReportApi.emailReport(report, dates, recipient));
+				await busy(event.currentTarget, () => financialReportApi.emailReport(selectedReport(), dates, recipient));
 				success(recipient ? `Report sent to ${recipient}.` : "Report sent to your Manager account email.");
 			}
 			catch (error) { showError(errorBox, error); }

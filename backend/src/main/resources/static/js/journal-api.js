@@ -57,6 +57,8 @@ export const journalApi = {
 	getAccountSummaries(ids) { const q = new URLSearchParams(); ids.forEach(id => q.append("ids", String(id))); return journalRequest(`/api/journals/account-summaries?${q}`); },
 	getJournal(id) { return journalRequest(`/api/journals/${id}`); },
 	createJournal(data) { return journalRequest("/api/journals", { method: "POST", body: JSON.stringify(data) }); },
+	createClosing(data) { return journalRequest("/api/journals/closing", { method: "POST", body: JSON.stringify(data) }); },
+	getClosingAdvice(id) { return journalRequest(`/api/journals/${id}/closing-advice`); },
 	createAdjustment(data) { return journalRequest("/api/journals/adjustments", { method: "POST", body: JSON.stringify(data) }); },
 	updateJournal(id, data) { return journalRequest(`/api/journals/${id}`, { method: "PUT", body: JSON.stringify(data) }); },
 	addLine(journalId, data) { return journalRequest(`/api/journals/${journalId}/lines`, { method: "POST", body: JSON.stringify(data) }); },

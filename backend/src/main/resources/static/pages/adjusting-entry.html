@@ -193,16 +193,10 @@
 										Account
 									</label>
 
-									<input
-										class="input"
-										id="lineAccount"
-										list="accountOptions"
-										placeholder="Search account"
-									>
-
-									<datalist id="accountOptions"></datalist>
-
-									<div id="usedAccountNotice" class="small muted hidden"></div>
+									<div class="account-picker-wrap">
+<input class="input account-picker" id="lineAccount" type="text" placeholder="Search account name or number" autocomplete="off" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="accountOptions" required>
+<div id="accountOptions" class="account-options" role="listbox" hidden></div>
+</div>
 								</div>
 
 								<div class="field">
@@ -344,6 +338,7 @@
 			type="module"
 			src="../js/pages/adjusting-entry.js"
 		></script>
+	<script defer src="../js/tooltips.js"></script>
 	</body>
 </html>
 
