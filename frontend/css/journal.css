@@ -346,18 +346,3 @@
 	background: var(--blue-hover);
 	border-color: var(--blue-hover);
 }
-
-/* Searchable account picker with disabled, consistently aligned options. */
-.account-picker-wrap { position: relative; min-width: 0; }
-.account-picker { width: 100%; min-width: 0; }
-.account-options { position: absolute; top: 100%; left: 0; right: 0; z-index: 30; max-height: 240px; overflow-y: auto; background: var(--surface, #fff); border: 1px solid var(--border, #d8dde3); border-radius: 6px; box-shadow: 0 4px 12px #0002; }
-.account-options[hidden] { display: none; }
-.account-option { padding: .55rem .75rem; cursor: pointer; overflow-wrap: anywhere; }
-.account-option[aria-disabled=true] { color: #858b91; background: #f3f4f5; cursor: not-allowed; }
-.account-option[aria-disabled=false]:hover, .account-option[aria-selected=true] { background: #e3edf5; }
-.journal-line-form { grid-template-columns: 120px minmax(180px, 2fr) 150px minmax(120px, 1fr); align-items: start; }
-.closing-advice { grid-column: 4; align-self: end; overflow-wrap: anywhere; }
-@media (max-width: 900px) {
-  .journal-line-form { grid-template-columns: 1fr; }
-  .closing-advice { grid-column: 1; }
-}

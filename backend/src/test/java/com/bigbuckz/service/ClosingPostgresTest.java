@@ -27,7 +27,7 @@ class ClosingPostgresTest {
     private TransactionTemplate tx;
     private JournalService service;
     private long authorId;
-    private final LocalDate date=LocalDate.of(2010,4,30);
+    private final LocalDate date=LocalDate.of(2010,5,31);
 
     @BeforeEach void setup() {
         String url=System.getProperty("closing.postgres.url");
@@ -66,8 +66,28 @@ class ClosingPostgresTest {
         return service.createClosing("aaccountant0926",new JournalCreateRequest(date,"Closing fixture")).journal().id();
     }
 
+    private String ratios() {
+        return jdbc.queryForObject("""
+            SELECT jsonb_agg(to_jsonb(r) ORDER BY r.ratio_code)::text
+            FROM public.bb_s5_calculate_ratios(DATE '2010-05-01', DATE '2010-05-31') r
+            """, String.class);
+    }
+
+    @Test void closingRequiresSourceDocumentBeforeSubmission() {
+        tx.executeWithoutResult(status -> {
+            long id=draft();
+            line(id,1,"Service Revenue","DEBIT","13425.00");
+            line(id,2,"Retained Earnings","CREDIT","13425.00");
+            assertEquals("JRN012",assertThrows(JournalOperationException.class,
+                () -> service.submit("aaccountant0926",id)).getCode());
+            assertEquals(0,jdbc.queryForObject("SELECT count(*) FROM public.ledger_entries WHERE journal_entry_id=?",Integer.class,id));
+            status.setRollbackOnly();
+        });
+    }
+
     @Test void suggestionsAndApprovalPostTheSolvedClosingExactlyOnce() {
         tx.executeWithoutResult(status -> {
+            String before=ratios();
             long id=draft();
             var advice=service.closingAdvice("aaccountant0926",id);
             var revenue=advice.accounts().stream().filter(x -> x.accountId()==account("Service Revenue")).findFirst().orElseThrow();
@@ -89,10 +109,11 @@ class ClosingPostgresTest {
             attachFixture(id);
             service.submit("aaccountant0926",id);
             assertEquals("APPROVED",service.approve("mmanager0926",id).journal().status());
+            assertEquals(before,ratios());
             assertEquals(10,jdbc.queryForObject("SELECT count(*) FROM public.ledger_entries WHERE journal_entry_id=?",Integer.class,id));
-            assertEquals(0,new BigDecimal("27295.00").compareTo(jdbc.queryForObject(
+            assertEquals(0,new BigDecimal("31820.00").compareTo(jdbc.queryForObject(
                 "SELECT sum(debit_balance) FROM public.bb_s4_post_closing_trial_balance(?)",BigDecimal.class,date)));
-            assertEquals(0,new BigDecimal("36195.00").compareTo(jdbc.queryForObject(
+            assertEquals(0,new BigDecimal("40720.00").compareTo(jdbc.queryForObject(
                 "SELECT sum(debit_balance) FROM public.bb_s4_trial_balance(?)",BigDecimal.class,date)));
             assertThrows(JournalOperationException.class, () -> service.approve("mmanager0926",id));
             long duplicate=draft();
@@ -128,6 +149,20 @@ class ClosingPostgresTest {
             service.deleteDraft("aaccountant0926",id);
             assertEquals(0,jdbc.queryForObject("SELECT count(*) FROM public.bb_s4_closing_journals WHERE journal_id=?",Integer.class,id));
             assertEquals(0,jdbc.queryForObject("SELECT count(*) FROM public.journal_entries WHERE id=?",Integer.class,id));
+            status.setRollbackOnly();
+        });
+    }
+
+    @Test void closingCannotOmitOtherNonzeroTemporaryAccounts() {
+        tx.executeWithoutResult(status -> {
+            long id=draft();
+            line(id,1,"Service Revenue","DEBIT","13425.00");
+            line(id,2,"Retained Earnings","CREDIT","13425.00");
+            attachFixture(id);
+            service.submit("aaccountant0926",id);
+            assertEquals("CLOSING_BALANCE_CHANGED",assertThrows(JournalOperationException.class,
+                () -> service.approve("mmanager0926",id)).getCode());
+            assertEquals(0,jdbc.queryForObject("SELECT count(*) FROM public.ledger_entries WHERE journal_entry_id=?",Integer.class,id));
             status.setRollbackOnly();
         });
     }

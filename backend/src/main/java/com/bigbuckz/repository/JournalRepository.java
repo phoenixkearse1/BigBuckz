@@ -90,21 +90,28 @@ public class JournalRepository {
 
     public boolean closingLinesMatchBalances(long journalId, LocalDate asOf) {
         Boolean valid = jdbc.queryForObject("""
-            SELECT count(*) FILTER (WHERE temporary) > 0
-              AND count(*) FILTER (WHERE NOT temporary AND NOT retained) = 0
-              AND count(*) FILTER (WHERE temporary AND balance + movement <> 0) = 0
-              AND count(*) = count(DISTINCT account_id)
-            FROM (
-              SELECT b.account_id, (b.category IN ('Revenue','Expense') OR
-                      (b.category='Equity' AND b.statement='RE' AND b.normal_side='DEBIT')) AS temporary,
-                     (b.category='Equity' AND b.statement='RE' AND b.normal_side='CREDIT') AS retained,
-                     b.debit_positive_balance AS balance,
-                     CASE WHEN l.side='DEBIT' THEN l.amount ELSE -l.amount END AS movement
-              FROM public.journal_entry_lines l
-              JOIN public.bb_s4_account_balances(?) b ON b.account_id=l.account_id
-              WHERE l.journal_entry_id=?
-            ) checked
-            """,Boolean.class,asOf,journalId);
+            WITH balances AS (
+              SELECT b.*, (b.category IN ('Revenue','Expense') OR
+                  (b.category='Equity' AND b.statement='RE' AND b.normal_side='DEBIT')) AS temporary,
+                  (b.category='Equity' AND b.statement='RE' AND b.normal_side='CREDIT') AS retained
+              FROM public.bb_s4_account_balances(?) b
+            ), movements AS (
+              SELECT account_id, count(*) AS line_count,
+                     sum(CASE WHEN side='DEBIT' THEN amount ELSE -amount END) AS movement
+              FROM public.journal_entry_lines WHERE journal_entry_id=? GROUP BY account_id
+            )
+            SELECT EXISTS (SELECT 1 FROM balances WHERE temporary AND debit_positive_balance <> 0)
+              AND NOT EXISTS (
+                SELECT 1 FROM balances b LEFT JOIN movements m ON m.account_id=b.account_id
+                WHERE b.temporary AND b.debit_positive_balance + coalesce(m.movement,0) <> 0
+              )
+              AND NOT EXISTS (
+                SELECT 1 FROM movements m LEFT JOIN balances b ON b.account_id=m.account_id
+                WHERE b.account_id IS NULL OR m.line_count <> 1
+                   OR NOT (b.temporary OR b.retained)
+                   OR (b.temporary AND b.debit_positive_balance = 0)
+              )
+                        """,Boolean.class,asOf,journalId);
         return Boolean.TRUE.equals(valid);
     }
 

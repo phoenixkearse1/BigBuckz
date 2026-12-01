@@ -99,16 +99,16 @@
 								</div>
 								<div class="field">
 									<label for="lineAccount">Account <span class="required">*</span></label>
-									<div class="account-picker-wrap">
-<input class="input account-picker" id="lineAccount" type="text" placeholder="Search account name or number" autocomplete="off" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="accountOptions" required>
-<div id="accountOptions" class="account-options" role="listbox" hidden></div>
-</div>
+									<input class="input" id="lineAccount" list="accountOptions" placeholder="Search account">
+									<datalist id="accountOptions">
+									</datalist>
+									<div class="small muted hidden" id="usedAccountNotice"></div>
 								</div>
 								<div class="field">
 									<label for="lineAmount">Amount <span class="required">*</span></label>
 									<input class="input" id="lineAmount" inputmode="decimal" placeholder="0.00">
-									</div>
-                                <div class="small muted hidden closing-advice" id="closingAdvice" aria-live="polite"></div>
+									<div class="small muted hidden" id="closingAdvice" aria-live="polite"></div>
+								</div>
 								<div class="field journal-description-field">
 									<label for="lineDescription">Line Description</label>
 									<input class="input" id="lineDescription" maxlength="2000" placeholder="Optional">
@@ -191,7 +191,6 @@
 		</div>
 		<script type="module" src="../js/pages/journal-entry.js">
 		</script>
-	<script defer src="../js/tooltips.js"></script>
 	</body>
 </html>
 

@@ -1,0 +1,3 @@
+# PR 100 integration review
+
+Reconciled against main after PR 101. Preserved current backend, email configuration, closing validation, all SQL migrations and acceptance tests. Retained Jay's delegated tooltip improvements and financial report monetary-cell rule styling. Authenticated pages load the tooltip module via shared layout; public authentication pages load it directly. Kept the already tested native journal account picker (including hidden used accounts) instead of replacing it with the new custom combobox immediately before final acceptance testing. Custom picker and its layout changes are deferred for separate browser testing. No database changes.

@@ -20,80 +20,24 @@ function showSuccess(m) { successBox.textContent = m; successBox.classList.remov
 function own() { return detail?.journal && Number(detail.journal.createdByUserId) === Number(user?.userId); }
 function editable() { return ["DRAFT", "REJECTED"].includes(detail?.journal?.status); }
 function accountDisplay(a) { return `${a.accountNumber} — ${a.accountName}`; }
-function resolveAccount(v) { const n = v.trim().toLowerCase().replace(/ \(used in line #[0-9]+\)$/i, ""); return accounts.find(a => accountDisplay(a).toLowerCase() === n || a.accountName.toLowerCase() === n || String(a.accountNumber) === n); }
+function resolveAccount(v) { const n = v.trim().toLowerCase().replace(/ \(used in line #[0-9]+\)$/i, ""); return accounts.find(a => accountDisplay(a).toLowerCase() === n || String(a.accountId) === n || String(a.accountNumber) === n); }
 function usedAccountLines() {
 	return new Map((detail?.lines || [])
 		.filter(line => Number(line.id) !== Number(editingLineId))
 		.map(line => [Number(line.accountId), Number(line.lineNumber)]));
 }
-const accountInput = document.querySelector("#lineAccount");
-const accountOptions = document.querySelector("#accountOptions");
-let activeOption = -1;
-function closeAccountOptions() {
-    accountOptions.hidden = true;
-    accountInput.setAttribute("aria-expanded", "false");
-    accountInput.removeAttribute("aria-activedescendant");
-    activeOption = -1;
+function refreshAccountOptions() {
+	const used = usedAccountLines();
+	document.querySelector("#accountOptions").innerHTML = accounts
+		.filter(account => !used.has(Number(account.accountId)))
+		.map(account => `<option value="${escapeHtml(accountDisplay(account))}"></option>`).join("");
+	const usedNotice = document.querySelector("#usedAccountNotice");
+	if (usedNotice) {
+		const entries = [...used.entries()].map(([accountId, lineNumber]) => `${accountName(accountId)} is used in line #${lineNumber}`);
+		usedNotice.textContent = entries.length ? entries.join(" • ") : "";
+		usedNotice.classList.toggle("hidden", !entries.length);
+	}
 }
-function refreshAccountOptions(showAll = false) {
-    const used = usedAccountLines();
-    const query = showAll ? "" : accountInput.value.trim().toLowerCase();
-    accountOptions.replaceChildren();
-    activeOption = -1;
-    accountInput.removeAttribute("aria-activedescendant");
-    for (const account of accounts.filter(a => accountDisplay(a).toLowerCase().includes(query))) {
-        const option = document.createElement("div");
-        option.id = `account-option-${account.accountId}`;
-        option.setAttribute("role", "option");
-        option.setAttribute("aria-selected", "false");
-        option.setAttribute("aria-disabled", String(used.has(Number(account.accountId))));
-        option.className = "account-option";
-        option.textContent = accountDisplay(account);
-        option.dataset.value = accountDisplay(account);
-        accountOptions.append(option);
-    }
-    if (!accountOptions.children.length) {
-        const empty = document.createElement("div");
-        empty.className = "account-option";
-        empty.textContent = "No matching accounts";
-        accountOptions.append(empty);
-    }
-}
-function openAccountOptions(showAll = false) {
-    if (accountInput.matches(":disabled")) return;
-    refreshAccountOptions(showAll);
-    accountOptions.hidden = false;
-    accountInput.setAttribute("aria-expanded", "true");
-}
-function chooseAccount(option) {
-    if (!option?.dataset.value || option.getAttribute("aria-disabled") === "true") return;
-    accountInput.value = option.dataset.value;
-    closeAccountOptions();
-    accountInput.dispatchEvent(new Event("change", { bubbles: true }));
-}
-accountInput.addEventListener("click", () => openAccountOptions(Boolean(resolveAccount(accountInput.value))));
-accountInput.addEventListener("input", () => openAccountOptions());
-accountInput.addEventListener("blur", closeAccountOptions);
-accountOptions.addEventListener("pointerdown", event => event.preventDefault());
-accountOptions.addEventListener("click", event => chooseAccount(event.target.closest("[role=option]")));
-accountInput.addEventListener("keydown", event => {
-    if (event.key === "Escape") { closeAccountOptions(); return; }
-    if (["ArrowDown", "ArrowUp"].includes(event.key)) {
-        event.preventDefault();
-        if (accountOptions.hidden) openAccountOptions(Boolean(resolveAccount(accountInput.value)));
-        const options = [...accountOptions.querySelectorAll('[role=option][aria-disabled=false]')];
-        if (!options.length) return;
-        activeOption = activeOption < 0 ? (event.key === "ArrowDown" ? 0 : options.length - 1) : (activeOption + (event.key === "ArrowDown" ? 1 : -1) + options.length) % options.length;
-        options.forEach((option, index) => option.setAttribute("aria-selected", String(index === activeOption)));
-        accountInput.setAttribute("aria-activedescendant", options[activeOption].id);
-        options[activeOption].scrollIntoView({ block: "nearest" });
-    } else if (event.key === "Enter" && !accountOptions.hidden) {
-        event.preventDefault();
-        chooseAccount(accountOptions.querySelector('[aria-selected=true]'));
-    }
-});
-accountInput.form.addEventListener("reset", closeAccountOptions);
-
 function accountName(id) { const a = accounts.find(x => Number(x.accountId) === Number(id)); return a ? accountDisplay(a) : `Account ID ${id}`; }
 function nextLineNumber() { return Math.max(0, ...(detail?.lines || []).map(l => Number(l.lineNumber) || 0)) + 1; }
 function showClosingAdvice() {
@@ -111,8 +55,7 @@ async function refreshClosingAdvice() {
 	if (detail?.closing && own() && editable()) closingAdvice = await journalApi.getClosingAdvice(journalId);
 	showClosingAdvice();
 }
-document.querySelector("#lineAccount").addEventListener("change", showClosingAdvice);
-accountInput.addEventListener("input", showClosingAdvice);
+document.querySelector("#lineAccount").addEventListener("input", showClosingAdvice);
 async function loadAccounts() { accounts = await api.getAccounts({ active: "true" }); refreshAccountOptions(); }
 function render() {
 	const j = detail?.journal, lines = detail?.lines || [], debits = lines.filter(l => l.side === "DEBIT"), credits = lines.filter(l => l.side === "CREDIT"), ordered = [...debits, ...credits];
@@ -211,7 +154,6 @@ document.querySelector("#journalLines").addEventListener("click", async (e) => {
 		if (!l)
 			return;
 		editingLineId = l.id;
-		refreshAccountOptions();
 		document.querySelector("#lineSide").value = l.side;
 		document.querySelector("#lineAccount").value = accountName(l.accountId);
 		document.querySelector("#lineAmount").value = Number(l.amount).toFixed(2);

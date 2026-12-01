@@ -126,7 +126,7 @@
     clearTimeout(timer);
     if (active && originalTitle !== null && !active.hasAttribute('title')) active.setAttribute('title', originalTitle);
     if (tip) {
-      if (tip.matches(':popover-open')) tip.hidePopover();
+      if (typeof tip.hidePopover === 'function' && tip.matches(':popover-open')) tip.hidePopover();
       tip.remove(); tip = null;
     }
     active = null; originalTitle = null;
@@ -141,7 +141,7 @@
     tip.textContent = message;
     tip.style.cssText = 'position:fixed;inset:auto;margin:0;box-sizing:border-box;max-width:min(320px,calc(100vw - 16px));width:max-content;padding:7px 10px;border:0;border-radius:6px;background:#172033;color:#fff;font:500 12px/1.45 system-ui,sans-serif;white-space:normal;overflow-wrap:anywhere;box-shadow:0 3px 12px #0003;pointer-events:none;z-index:2147483647;';
     document.body.append(tip);
-    if (typeof tip.showPopover === 'function') { tip.setAttribute('popover', 'manual'); tip.showPopover(); }
+    if (typeof tip.showPopover === 'function') { tip.setAttribute('popover', 'manual'); try { tip.showPopover(); } catch { tip.removeAttribute('popover'); } }
     else if (el.closest('dialog[open]')) el.closest('dialog[open]').append(tip);
     const r = el.getBoundingClientRect(), t = tip.getBoundingClientRect();
     tip.style.left = `${Math.max(8, Math.min(r.left + (r.width - t.width) / 2, innerWidth - t.width - 8))}px`;
