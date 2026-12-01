@@ -1,7 +1,7 @@
 import { API_BASE_URL } from "./api.js";
 
 const SAFE_METHODS = new Set(["GET", "HEAD", "OPTIONS", "TRACE"]);
-const REPORTS = new Set(["trial-balance", "income-statement", "balance-sheet", "retained-earnings"]);
+const REPORTS = new Set(["trial-balance", "post-closing-trial-balance", "income-statement", "balance-sheet", "retained-earnings"]);
 
 async function readError(response) {
 	let body = null;
@@ -52,6 +52,7 @@ function reportPath(report, action, dates, format = null) {
 
 export const financialReportApi = {
 	getTrialBalance(asOf) { return request(`/api/reports/financial/trial-balance?${query({ asOf })}`); },
+	getPostClosingTrialBalance(asOf) { return request(`/api/reports/financial/post-closing-trial-balance?${query({ asOf })}`); },
 	getIncomeStatement(from, to) { return request(`/api/reports/financial/income-statement?${query({ from, to })}`); },
 	getBalanceSheet(asOf) { return request(`/api/reports/financial/balance-sheet?${query({ asOf })}`); },
 	getRetainedEarnings(from, to) { return request(`/api/reports/financial/retained-earnings?${query({ from, to })}`); },

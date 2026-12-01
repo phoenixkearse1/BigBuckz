@@ -14,7 +14,17 @@ import java.util.Objects;
 public final class FinancialReportFormatter {
     public String trialBalance(LocalDate asOf, List<TrialBalanceLine> lines,
                                BigDecimal totalDebits, BigDecimal totalCredits) {
-        StringBuilder html = start("Trial Balance", asOf(asOf));
+        return trialBalance("Trial Balance", asOf, lines, totalDebits, totalCredits);
+    }
+
+    public String postClosingTrialBalance(LocalDate asOf, List<TrialBalanceLine> lines,
+                                          BigDecimal totalDebits, BigDecimal totalCredits) {
+        return trialBalance("Post-Closing Trial Balance", asOf, lines, totalDebits, totalCredits);
+    }
+
+    private String trialBalance(String title, LocalDate asOf, List<TrialBalanceLine> lines,
+                                BigDecimal totalDebits, BigDecimal totalCredits) {
+        StringBuilder html = start(title, asOf(asOf));
         table(html, "trial-balance-table", "Account number", "Account name", "Debit", "Credit");
         for (var line : lines) {
             boolean retainedEarningsAccount = "Equity".equals(line.category()) && "RE".equals(line.statement());
@@ -22,7 +32,7 @@ public final class FinancialReportFormatter {
             row(html, Long.toString(line.accountNumber()), line.accountName(),
                 blankZero(line.debitBalance()), blankZero(line.creditBalance()));
         }
-        row(html, "", "Total", money(totalDebits), money(totalCredits));
+        rowClass(html, "final-total", "", "Total", money(totalDebits), money(totalCredits));
         return finish(html, lines.isEmpty());
     }
 
@@ -51,16 +61,24 @@ public final class FinancialReportFormatter {
     public String balanceSheet(LocalDate asOf, List<BalanceSheetLine> lines,
                                BigDecimal assets, BigDecimal liabilities, BigDecimal equity) {
         StringBuilder html = start("Balance Sheet", asOf(asOf));
-        table(html, "balance-sheet-table", "Account number", "Account name", "Section", "Amount");
-        for (var line : lines) {
-            if (isZero(line.amount())) continue;
-            row(html, line.accountNumber() == null ? "" : line.accountNumber().toString(),
-                line.accountName(), line.section(), money(line.amount()));
-        }
-        row(html, "", "", "Total assets", money(assets));
-        row(html, "", "", "Total liabilities", money(liabilities));
-        row(html, "", "", "Total equity", money(equity));
+        table(html, "balance-sheet-table", "Account number", "Account name", "Section", "Amount", "Total");
+        balanceSection(html, lines, "ASSET", "Assets", "Total assets", assets);
+        sectionRow(html, 5, "Liabilities and Stockholders' Equity");
+        balanceSection(html, lines, "LIABILITY", "Liabilities", "Total liabilities", liabilities);
+        balanceSection(html, lines, "EQUITY", "Stockholders' Equity", "Total equity", equity);
+        rowClass(html, "final-total", "", "Total liabilities and equity", "", "", money(liabilities.add(equity)));
         return finish(html, lines.isEmpty());
+    }
+
+    private static void balanceSection(StringBuilder html, List<BalanceSheetLine> lines, String section,
+                                       String heading, String totalLabel, BigDecimal total) {
+        sectionRow(html, 5, heading);
+        for (var line : lines) {
+            if (isZero(line.amount()) || !section.equalsIgnoreCase(line.section())) continue;
+            row(html, line.accountNumber() == null ? "" : line.accountNumber().toString(),
+                line.accountName(), line.section(), money(line.amount()), "");
+        }
+        rowClass(html, "ASSET".equals(section) ? "section-total" : "subtotal", "", totalLabel, "", "", money(total));
     }
 
     public String retainedEarnings(LocalDate from, LocalDate to, RetainedEarnings report) {
@@ -120,12 +138,16 @@ public final class FinancialReportFormatter {
             th, td { border-bottom: 1px solid #bbb; padding: .6rem; text-align: left; }
             th { background: #eee; } td { vertical-align: top; overflow-wrap: anywhere; }
             .section-row td { border-bottom: 0; padding-top: 1rem; font-weight: bold; }
-            .subtotal td { border-top: 1px solid #111; font-weight: bold; }
-            tbody tr:last-child td, .final-total td { border-top: 1px solid #111; border-bottom: 4px double #111; font-weight: bold; }
+            .subtotal td, .section-total td { font-weight: bold; }
+            .subtotal td:last-child { border-top: 1px solid #111; border-bottom: 1px solid #111; }
+            .section-total td:last-child { border-top: 1px solid #111; border-bottom: 4px double #111; }
+            .final-total td { font-weight: bold; }
+            .final-total td:last-child, .trial-balance-table .final-total td:nth-child(3) { border-top: 1px solid #111; border-bottom: 4px double #111; }
             .trial-balance-table th:nth-child(3), .trial-balance-table td:nth-child(3),
             .trial-balance-table th:nth-child(4), .trial-balance-table td:nth-child(4),
             .income-statement-table th:nth-child(4), .income-statement-table td:nth-child(4),
             .balance-sheet-table th:nth-child(4), .balance-sheet-table td:nth-child(4),
+            .balance-sheet-table th:nth-child(5), .balance-sheet-table td:nth-child(5),
             .retained-earnings-table th:nth-child(2), .retained-earnings-table td:nth-child(2) {
               text-align: right; font-variant-numeric: tabular-nums;
             }

@@ -6,6 +6,7 @@ import com.bigbuckz.model.User;
 import com.bigbuckz.repository.UserRepository;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.springframework.http.HttpStatus;
 import java.time.LocalDate;
 import java.util.Optional;
 import static org.junit.jupiter.api.Assertions.*;
@@ -31,6 +32,15 @@ class FinancialReportEmailServiceTest {
         service.send("manager","trial-balance",date,null,null);
         verify(mail).sendHtmlEmail(eq(manager),eq("FINANCIAL_REPORT"),eq("manager@example.com"),
             contains("Trial Balance"),eq("<h1>Trial Balance</h1>"));
+    }
+
+    @Test void incompleteClosingNeverSendsAnEmail() {
+        when(reports.postClosingTrialBalanceHtml("manager",date))
+            .thenThrow(new JournalOperationException(HttpStatus.CONFLICT,"POST_CLOSING_INCOMPLETE"));
+        var error=assertThrows(JournalOperationException.class, () ->
+            service.send("manager","post-closing-trial-balance",date,null,null));
+        assertEquals("POST_CLOSING_INCOMPLETE",error.getCode());
+        verifyNoInteractions(mail);
     }
 
     @Test void explicitRecipientMustBeValid() {

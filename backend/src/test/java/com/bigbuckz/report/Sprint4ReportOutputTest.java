@@ -51,6 +51,14 @@ class Sprint4ReportOutputTest {
         }
     }
 
+    @Test void postClosingPdfNamesTheReportAndRulesBothTotals() throws Exception {
+        String html=formatter.postClosingTrialBalance(DATE, List.of(
+            new TrialBalanceLine(1,1000000000L,"Cash","Asset","BS",new BigDecimal("100.00"),BigDecimal.ZERO)),
+            new BigDecimal("100.00"),new BigDecimal("100.00"));
+        assertTrue(html.contains("Post-Closing Trial Balance"));
+        assertEquals(6, countPdfLineSegments(new FinancialReportPdf().render(html)));
+    }
+
     @Test void pdfDoubleRulesAreRestrictedToFinalAmounts() throws Exception {
         String trial=formatter.trialBalance(DATE,
             List.of(new TrialBalanceLine(1L,1240000000L,"Cash",
@@ -61,9 +69,31 @@ class Sprint4ReportOutputTest {
                 "Revenue",new BigDecimal("100.00"))),
             new BigDecimal("100.00"),BigDecimal.ZERO,new BigDecimal("100.00"));
         // Each final monetary total gets one rule above and a double rule below.
-        // Trial balance has two monetary totals, whereas income statement has one.
+        // Trial balance has two final totals; income also has two subtotals with single rules above and below.
         assertEquals(6, countPdfLineSegments(new FinancialReportPdf().render(trial)));
-        assertEquals(3, countPdfLineSegments(new FinancialReportPdf().render(income)));
+        assertEquals(7, countPdfLineSegments(new FinancialReportPdf().render(income)));
+    }
+
+    @Test void balanceSheetGroupsSectionsAndUsesLiabilitiesPlusEquityForFinalTotal() throws Exception {
+        String html = formatter.balanceSheet(DATE, List.of(
+            new BalanceSheetLine("EQUITY", 3L, 3000000000L, "Capital", new BigDecimal("70.00")),
+            new BalanceSheetLine("ASSET", 1L, 1000000000L, "Cash", new BigDecimal("100.00")),
+            new BalanceSheetLine("LIABILITY", 2L, 2000000000L, "Payable", new BigDecimal("20.00"))),
+            new BigDecimal("100.00"), new BigDecimal("20.00"), new BigDecimal("70.00"));
+        assertTrue(html.indexOf(">Assets<") < html.indexOf(">Cash<"));
+        assertTrue(html.indexOf(">Cash<") < html.indexOf(">Liabilities<"));
+        assertTrue(html.indexOf(">Payable<") < html.indexOf(">Stockholders&#39; Equity<"));
+        assertTrue(html.contains("Total liabilities and equity"));
+        assertTrue(html.contains("90.00")); // An unbalanced input must not be replaced by assets.
+        assertTrue(html.contains("<td>Cash</td><td>ASSET</td><td>100.00</td><td></td>"));
+        assertTrue(html.contains("<td>Total assets</td><td></td><td></td><td>100.00</td>"));
+        try (var pdf = Loader.loadPDF(new FinancialReportPdf().render(html))) {
+            String text = new org.apache.pdfbox.text.PDFTextStripper().getText(pdf);
+            assertTrue(text.indexOf("Assets") < text.indexOf("Liabilities"));
+            assertTrue(text.contains("Total liabilities and equity"));
+            assertTrue(text.contains("90.00"));
+        }
+        assertEquals(10, countPdfLineSegments(new FinancialReportPdf().render(html)));
     }
 
     private static long countPdfLineSegments(byte[] bytes) throws Exception {
