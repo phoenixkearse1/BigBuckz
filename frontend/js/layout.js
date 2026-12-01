@@ -147,7 +147,7 @@ export function initializeLayout(activePage = "") {
 					<p>Journalizing is the main register for journal entries. Use Create Entry to begin a draft, or open a row to view its lines, status, source documents, and review history.</p>
 					<ul>
 						<li>A valid entry needs at least one debit and one credit, and total debits must equal total credits before submission.</li>
-						<li>Accounts already used in the same entry remain visible but are disabled so the same account is not selected twice.</li>
+						<li>Accounts already used in another line are removed from the account suggestions. Typing a duplicate account is also rejected.</li>
 						<li>Use the status buttons to show All, Pending, Approved, Rejected, or Draft entries. Date, account, amount, description, and ID filters can narrow the register further.</li>
 						<li>Only the creator can delete a Draft. Once submitted, the entry remains part of the accounting/audit history.</li>
 					</ul>
@@ -183,9 +183,10 @@ export function initializeLayout(activePage = "") {
 				</section>
 				<section class="help-topic-panel hidden" data-help-panel="reports">
 					<h3>Financial Reports</h3>
-					<p>Managers can generate the Trial Balance, Income Statement, Balance Sheet, and Retained Earnings Statement from approved posted activity.</p>
+					<p>Managers can generate the Trial Balance, Post-Closing Trial Balance, Income Statement, Balance Sheet, and Retained Earnings Statement from approved posted activity.</p>
 					<ul>
 						<li>Trial Balance compares debit and credit balances as of a selected date. Blank debit/credit cells represent zero values.</li>
+						<li>Post-Closing Trial Balance shows balances after closing. It is available when revenue, expense, and distribution accounts have zero balances as of the selected date. If nothing needs closing, no closing entry is required.</li>
 						<li>Income Statement shows Revenue, Expenses, and Net Income for a date range.</li>
 						<li>Balance Sheet shows Assets, Liabilities, and Equity as of a selected date.</li>
 						<li>Retained Earnings shows how beginning retained earnings changes through net income and dividends to reach ending retained earnings.</li>
@@ -284,6 +285,14 @@ export function initializeLayout(activePage = "") {
 			helpLink.addEventListener("click", () => document.querySelector(".help-dialog")?.showModal());
 			if (signOut) signOut.insertAdjacentElement("beforebegin", helpLink);
 			else sidebarBottom.append(helpLink);
+		}
+		if (!sidebarBottom.querySelector("[data-license-link]")) {
+			const licenseLink = document.createElement("a");
+			licenseLink.href = "third-party-licenses.html";
+			licenseLink.setAttribute("data-license-link", "");
+			licenseLink.innerHTML = navLabel("help", "Third-Party Licenses");
+			if (signOut) signOut.insertAdjacentElement("beforebegin", licenseLink);
+			else sidebarBottom.append(licenseLink);
 		}
 		if (signOut) {
 			signOut.innerHTML = navLabel("signout", "Sign Out");

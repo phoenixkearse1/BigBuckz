@@ -26,6 +26,18 @@ public class Sprint4FinancialReportController {
         return service.trialBalance(auth.getName(),asOf);
     }
 
+    @GetMapping("/post-closing-trial-balance")
+    public PostClosingTrialBalance postClosingTrialBalance(Authentication auth, @RequestParam LocalDate asOf) {
+        return service.postClosingTrialBalance(auth.getName(), asOf);
+    }
+
+    @GetMapping("/post-closing-trial-balance/download")
+    public ResponseEntity<byte[]> postClosingTrialBalanceDownload(Authentication auth, @RequestParam LocalDate asOf,
+            @RequestParam(defaultValue = "html") String format) {
+        validateFormat(format);
+        return download("post-closing-trial-balance-" + asOf, service.postClosingTrialBalanceHtml(auth.getName(), asOf), format);
+    }
+
     @GetMapping("/income-statement")
     public List<IncomeStatementLine> incomeStatement(Authentication auth,
             @RequestParam LocalDate from,@RequestParam LocalDate to) {

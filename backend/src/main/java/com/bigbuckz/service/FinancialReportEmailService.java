@@ -54,6 +54,10 @@ public class FinancialReportEmailService {
                 title = "Trial Balance";
                 html = reports.trialBalanceHtml(username, asOf);
             }
+            case "post-closing-trial-balance" -> {
+                title = "Post-Closing Trial Balance";
+                html = reports.postClosingTrialBalanceHtml(username, asOf);
+            }
             case "income-statement" -> {
                 title = "Income Statement";
                 html = reports.incomeStatementHtml(username, from, to);
@@ -68,7 +72,7 @@ public class FinancialReportEmailService {
             }
             default -> throw new JournalOperationException(HttpStatus.BAD_REQUEST, "INVALID_REQUEST");
         }
-        String dates = report.equals("trial-balance") || report.equals("balance-sheet")
+        String dates = report.equals("trial-balance") || report.equals("post-closing-trial-balance") || report.equals("balance-sheet")
             ? "as of " + asOf : from + " through " + to;
         try {
             email.sendHtmlEmail(manager, "FINANCIAL_REPORT", recipient, "BigBuckz " + title + " — " + dates, html);

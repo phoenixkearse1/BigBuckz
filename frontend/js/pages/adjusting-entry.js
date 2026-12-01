@@ -35,11 +35,9 @@ function usedAccountLines() {
 }
 function refreshAccountOptions() {
 	const used = usedAccountLines();
-	document.querySelector("#accountOptions").innerHTML = accounts.map(account => {
-		const lineNumber = used.get(Number(account.accountId));
-		const suffix = lineNumber ? ` (used in line #${lineNumber})` : "";
-		return `<option value="${escapeHtml(accountDisplay(account) + suffix)}"></option>`;
-	}).join("");
+	document.querySelector("#accountOptions").innerHTML = accounts
+		.filter(account => !used.has(Number(account.accountId)))
+		.map(account => `<option value="${escapeHtml(accountDisplay(account))}"></option>`).join("");
 	const notice = document.querySelector("#usedAccountNotice");
 	if (notice) {
 		const entries = [...used.entries()].map(([accountId, lineNumber]) => `${accountName(accountId)} is used in line #${lineNumber}`);

@@ -79,7 +79,7 @@ async function load() {
 					<td>${escapeHtml(account.category ?? "—")}</td>
 					<td>${escapeHtml(account.subcategory ?? "—")}</td>
 					<td>${escapeHtml(account.normalSide ?? "—")}</td>
-					<td>$${money(account.balance)}</td>
+					<td class="text-right">$${money(account.balance)}</td>
 					<td>
 						<span class="badge ${account.active ? "badge-active" : "badge-inactive"}">
 							${account.active ? "ACTIVE" : "INACTIVE"}

@@ -321,12 +321,8 @@
 	font-weight: 750;
 }
 
-.accounting-ledger-table .ledger-total-row td:nth-child(4),
-.accounting-ledger-table .ledger-total-row td:nth-child(5),
-.accounting-ledger-table .ledger-total-row td:nth-child(6),
-.accounting-ledger-report-table .ledger-total-row td:nth-child(6),
-.accounting-ledger-report-table .ledger-total-row td:nth-child(7),
-.accounting-ledger-report-table .ledger-total-row td:nth-child(8) {
+.accounting-ledger-table .ledger-total-row td:not(:first-child),
+.accounting-ledger-report-table .ledger-total-row td.report-number {
 	text-align: right;
 	font-variant-numeric: tabular-nums;
 	white-space: nowrap;
