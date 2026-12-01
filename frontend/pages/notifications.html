@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="en">
+	<head>
+		<meta charset="utf-8">
+		<meta name="viewport" content="width=device-width, initial-scale=1">
+		<title>Notifications | Big Buckz</title>
+		<link rel="stylesheet" href="../css/variables.css">
+		<link rel="stylesheet" href="../css/base.css">
+		<link rel="stylesheet" href="../css/components.css">
+		<link rel="stylesheet" href="../css/layout.css">
+		<link rel="stylesheet" href="../css/pages.css">
+		<link rel="stylesheet" href="../css/journal.css">
+		<link rel="stylesheet" href="../css/financial-reports.css">
+	</head>
+	<body>
+		<div class="app-shell">
+			<aside class="sidebar">
+				<div class="brand">
+					<span class="brand-mark">↗</span>
+					<span>Big Buckz</span>
+				</div>
+				<nav class="nav"></nav>
+				<div class="sidebar-bottom nav">
+					<a href="javascript:void(0)" data-logout>↪ Sign Out</a>
+				</div>
+			</aside>
+			<div class="main-shell">
+				<header class="topbar">
+					<button class="mobile-menu-btn" data-mobile-menu type="button">☰</button>
+					<div></div>
+					<div class="user-menu">
+						<div class="avatar" data-user-avatar>BB</div>
+						<div class="user-meta">
+							<strong data-user-name>Big Buckz</strong>
+							<span data-user-role>User</span>
+						</div>
+					</div>
+				</header>
+				<main class="content"><div class="page-heading"><div><h1>Notifications</h1><p class="muted">Current workflow messages for your role.</p></div><button class="btn btn-secondary" id="refreshNotifications" type="button">Refresh</button></div><div id="notificationStatus" role="status" aria-live="polite"></div><div id="notificationList"></div></main>
+			</div>
+		</div>
+		<script type="module" src="../js/pages/notifications.js"></script>
+	</body>
+</html>

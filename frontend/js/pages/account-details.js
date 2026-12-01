@@ -248,3 +248,5 @@ emailForm.addEventListener("submit", async event => {
     button.disabled = false;
   }
 });
+
+if (new URLSearchParams(location.search).get("email") === "1" && ["ADMIN","ACCOUNTANT"].includes(user?.role) && id) emailTrigger.click();
