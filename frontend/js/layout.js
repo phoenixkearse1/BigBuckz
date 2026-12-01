@@ -1,3 +1,4 @@
+import "./tooltips.js";
 import { api } from "./api.js";
 import { initializeErrorExperience } from "./error-experience.js";
 import { clearSession, getSession, setSession, roleLabel } from "./auth.js";

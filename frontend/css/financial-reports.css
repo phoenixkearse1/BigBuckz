@@ -125,8 +125,8 @@
 /* Professor feedback: ruled statement totals, clear currency alignment. */
 .financial-report-table tfoot .financial-final-total td,
 .financial-report-table tfoot tr:last-child td {
-    border-top: 1px solid currentColor;
-    border-bottom: 4px double currentColor;
+    border-top: 0;
+    border-bottom: 0;
     font-weight: 750;
 }
 .financial-final-amount {
@@ -141,7 +141,7 @@
 }
 @media print {
     .financial-final-amount,
-    .financial-report-table tfoot tr:last-child td {
+    .financial-report-table tfoot tr:last-child td.money {
         border-bottom: 4px double #111 !important;
     }
 }
@@ -373,3 +373,5 @@
 		border-top: 2px solid var(--blue);
 	}
 }
+
+.financial-report-table tfoot tr:last-child td.money { border-top: 1px solid currentColor; border-bottom: 4px double currentColor; }
