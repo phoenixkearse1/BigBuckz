@@ -44,6 +44,7 @@ INSERT INTO accounts(account_number,account_name,category_id,subcategory_id,norm
 (5110000000,'Utilities Expense',5,6,'DEBIT','IS',7,0),
 (5010000000,'Advertising Expense',5,6,'DEBIT','IS',8,0);
 \ir ../database/sprint3_journalizing_ledger.sql
+\ir ../database/delete_draft_journal_migration.sql
 \ir ../database/sprint4_adjustments_financial_reports.sql
 \ir ../database/sprint4_require_source_documents.sql
 -- Use real status transitions and posting triggers, not direct ledger inserts.
