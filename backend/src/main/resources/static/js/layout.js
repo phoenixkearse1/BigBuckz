@@ -274,6 +274,14 @@ export function initializeLayout(activePage = "") {
 			if (signOut) signOut.insertAdjacentElement("beforebegin", helpLink);
 			else sidebarBottom.append(helpLink);
 		}
+		if (!sidebarBottom.querySelector("[data-license-link]")) {
+			const licenseLink = document.createElement("a");
+			licenseLink.href = "third-party-licenses.html";
+			licenseLink.setAttribute("data-license-link", "");
+			licenseLink.innerHTML = navLabel("help", "Third-Party Licenses");
+			if (signOut) signOut.insertAdjacentElement("beforebegin", licenseLink);
+			else sidebarBottom.append(licenseLink);
+		}
 		if (signOut) {
 			signOut.innerHTML = navLabel("signout", "Sign Out");
 			signOut.title = "Sign out of Big Buckz";
