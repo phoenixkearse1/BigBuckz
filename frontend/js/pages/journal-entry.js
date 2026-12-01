@@ -92,7 +92,7 @@ async function loadAttachments() {
 	}
 	const items = await journalApi.getAttachments(journalId);
 	sourceDocumentCount = items.filter(item => Number(item.fileSizeBytes) > 0).length;
-	list.innerHTML = items.length ? items.map(f => `<div class="attachment-item"><div><strong>${escapeHtml(f.originalFilename)}</strong><div class="small muted">${Math.ceil(Number(f.fileSizeBytes || 0) / 1024)} KB</div></div><button class="btn btn-secondary btn-sm" data-download="${f.id}" data-name="${escapeHtml(f.originalFilename)}" type="button">Download</button> <button class="btn btn-secondary btn-sm" data-preview="${f.id}" type="button">View</button></div>`).join("") : '<div class="muted">No supporting documents attached.</div>';
+	list.innerHTML = items.length ? items.map(f => `<div class="attachment-item"><div><strong>${escapeHtml(f.originalFilename)}</strong><div class="small muted">${Math.ceil(Number(f.fileSizeBytes || 0) / 1024)} KB</div></div><button class="btn btn-secondary btn-sm" data-download="${f.id}" data-name="${escapeHtml(f.originalFilename)}" type="button">Download</button> <button class="btn btn-secondary btn-sm" data-preview="${f.id}" type="button">View</button>${own() && detail?.journal?.status === "DRAFT" ? `<button class="btn btn-danger btn-sm" data-remove-attachment="${f.id}" type="button">Remove</button>` : ""}</div>`).join("") : '<div class="muted">No supporting documents attached.</div>';
 }
 async function refresh() {
 	if (!journalId) {
@@ -231,7 +231,16 @@ document.querySelector("#uploadAttachments").addEventListener("click", async () 
 		else showError(e);
 	}
 });
-document.querySelector("#attachmentList").addEventListener("click", async (e) => { if (e.target.dataset.preview) { try { await previewAttachment(() => journalApi.downloadAttachment(journalId, e.target.dataset.preview)); } catch (error) { showError(String(error?.message || "").includes("source document") ? new Error("Unable to access the source document. Please try again or contact your administrator.") : error); } return; }
+document.querySelector("#attachmentList").addEventListener("click", async (e) => { if (e.target.dataset.removeAttachment) {
+ const button=e.target; button.disabled=true;
+ try {
+ if (await requestConfirmation({title:"Remove supporting document?",message:"Remove this file from the unsubmitted draft?",confirmLabel:"Remove",destructive:true})) {
+ await journalApi.deleteAttachment(journalId,button.dataset.removeAttachment);
+ await refresh(); showSuccess("Supporting document removed.");
+ }
+ } catch(error) {showError(error);} finally {button.disabled=false;}
+ return;
+ }  if (e.target.dataset.preview) { try { await previewAttachment(() => journalApi.downloadAttachment(journalId, e.target.dataset.preview)); } catch (error) { showError(String(error?.message || "").includes("source document") ? new Error("Unable to access the source document. Please try again or contact your administrator.") : error); } return; }
 	const id = e.target.dataset.download;
 	if (!id)
 		return;

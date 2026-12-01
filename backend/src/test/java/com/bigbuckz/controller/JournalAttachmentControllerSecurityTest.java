@@ -58,6 +58,19 @@ class JournalAttachmentControllerSecurityTest {
         verify(service).upload(eq("tester"),eq(1L),any());
     }
 
+    @ParameterizedTest @ValueSource(strings={"MANAGER","ACCOUNTANT"})
+    void removeRequiresSessionAndCsrf(String role) throws Exception {
+        mvc.perform(delete("/api/journals/1/attachments/11").session(session(role)).with(csrf())).andExpect(status().isNoContent());
+        verify(service).delete("tester",1,11);
+    }
+    @Test void adminCannotRemoveAttachment() throws Exception {
+        mvc.perform(delete("/api/journals/1/attachments/11").session(session("ADMIN")).with(csrf())).andExpect(status().isForbidden());
+        verifyNoInteractions(service);
+    }
+    @Test void removalWithoutCsrfIsDenied() throws Exception {
+        mvc.perform(delete("/api/journals/1/attachments/11").session(session("ACCOUNTANT"))).andExpect(status().isForbidden());
+        verifyNoInteractions(service);
+    }
     @Test void adminCannotUpload() throws Exception {
         mvc.perform(multipart("/api/journals/1/attachments").file(file).session(session("ADMIN")).with(csrf()))
             .andExpect(status().isForbidden()); verifyNoInteractions(service);

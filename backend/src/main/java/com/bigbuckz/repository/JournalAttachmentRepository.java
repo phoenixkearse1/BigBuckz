@@ -33,6 +33,10 @@ public class JournalAttachmentRepository {
         return rows.isEmpty() ? null : rows.getFirst();
     }
 
+    public int delete(long journalId,long attachmentId) {
+        return jdbc.update("DELETE FROM public.journal_source_documents WHERE journal_entry_id=? AND id=?",journalId,attachmentId);
+    }
+
     public JournalAttachmentResponse insert(long journalId, String filename, String mime, String path, long size, long actor) {
         return jdbc.queryForObject("""
             INSERT INTO public.journal_source_documents(journal_entry_id,original_filename,mime_type,
