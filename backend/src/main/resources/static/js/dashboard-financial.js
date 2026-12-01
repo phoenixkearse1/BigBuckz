@@ -1,5 +1,5 @@
 import { getFinancialDashboard } from "./dashboard-api.js";
-import { formatRatio, formatMoney, statusInfo, dashboardRatioGroups } from "./dashboard-utils.js";
+import { formatRatio, formatMoney, statusInfo, dashboardRatioGroups, previousRatioPeriods, ratioTrendPoints } from "./dashboard-utils.js";
 
 const CATEGORIES = ["PROFITABILITY","LIQUIDITY","LEVERAGE","ACTIVITY","OTHER"];
 const LABELS = {PROFITABILITY:"Profitability", LIQUIDITY:"Liquidity", LEVERAGE:"Leverage", ACTIVITY:"Activity", OTHER:"Other ratios"};
@@ -9,10 +9,46 @@ function el(tag, text, cls) {
     if (cls) node.className = cls;
     return node;
 }
-function ratioCard(r) {
+function ratioTrend(ratio, periods) {
+    const points = ratioTrendPoints(ratio, periods);
+    const values = points.filter(value => value !== null);
+    const min = Math.min(0, ...values);
+    const span = Math.max(0, ...values) - min || 1;
+    const chart = el("ul", null, "s5-trend");
+    chart.setAttribute("role", "list");
+    chart.setAttribute("aria-label", ratio.ratio_name + " by reporting period");
+
+    points.forEach((value, index) => {
+        if (value === null) return;
+        const {from, to} = periods[index];
+        const row = el("li", null, index === points.length - 1 ? "s5-trend-current" : null);
+        const date = el("time", to.slice(5).replace("-", "/"));
+        date.dateTime = to;
+        date.title = from + " to " + to;
+        date.setAttribute("aria-label", from + " to " + to);
+
+        const track = el("span", null, "s5-trend-track");
+        track.setAttribute("aria-hidden", "true");
+        const bar = el("span", null, "s5-trend-bar");
+        bar.style.left = (Math.min(0, value) - min) / span * 100 + "%";
+        bar.style.width = Math.abs(value) / span * 100 + "%";
+        track.append(bar);
+        if (min < 0) {
+            const axis = el("span", null, "s5-trend-axis");
+            axis.style.left = -min / span * 100 + "%";
+            track.append(axis);
+        }
+
+        row.append(date, track, el("span", formatRatio(value, ratio.unit), "s5-trend-value"));
+        chart.append(row);
+    });
+    return chart;
+}
+function ratioCard(r, periods) {
     const status = statusInfo(r.status);
     const card = el("article", null, "s5-ratio s5-" + status.className);
     card.append(el("h4",r.ratio_name),el("strong",formatRatio(r.value,r.unit),"s5-value"),el("span",status.label,"s5-status"));
+    if (formatRatio(r.value, r.unit) !== "N/A") card.append(ratioTrend(r, periods));
     const details = el("details");
     details.append(el("summary","Formula and interpretation"),el("p",r.formula),el("p",r.description));
     if (r.unavailable_reason) details.append(el("p",r.unavailable_reason));
@@ -40,7 +76,7 @@ export function mountFinancialDashboard(root) {
     const form = root.querySelector("form"), from = form.elements.from, to = form.elements.to;
     const feedback = root.querySelector(".s5-feedback"), results = root.querySelector("[data-results]");
     let active;
-    function render(data) {
+    function render(data, periods) {
         if (!data || !data.metrics || !Array.isArray(data.ratios) || !Array.isArray(data.messages)) throw new Error("Unexpected financial dashboard response.");
         from.value = data.report_from || ""; to.value = data.report_to || "";
         const m = data.metrics;
@@ -55,7 +91,11 @@ export function mountFinancialDashboard(root) {
         if (m.is_balanced === false) results.append(el("p","Accounting balances do not reconcile. Review the financial reports.","s5-note"));
         results.append(el("h3","Key financial ratios","s5-feature-heading"));
         const featured = el("div",null,"s5-grid s5-featured");
-        for (const r of groups.featured) featured.append(ratioCard(r));
+        for (const r of groups.featured) featured.append(ratioCard(r, periods));
+        results.append(el("p","Bars compare available periods of the same length. Labels show period end dates.","s5-note"));
+        if (periods.some(period => !period.ratios)) {
+            results.append(el("p","Some earlier periods could not be loaded.","s5-note"));
+        }
         results.append(featured);
         const legend = el("div",null,"s5-legend");
         for (const code of ["GREEN","YELLOW","RED","NOT_AVAILABLE"]) {
@@ -84,7 +124,7 @@ export function mountFinancialDashboard(root) {
             if (!rows.length) continue;
             const group = el("section",null,"s5-group"), grid = el("div",null,"s5-grid s5-detail-grid");
             group.append(el("h3",LABELS[category] || category));
-            for (const r of rows) grid.append(ratioCard(r));
+            for (const r of rows) grid.append(ratioCard(r, periods));
             group.append(grid); all.append(group);
         }
         if (!data.ratios.length) all.append(el("p","No financial ratios returned.","muted"));
@@ -92,7 +132,7 @@ export function mountFinancialDashboard(root) {
             const missing = el("details",null,"s5-all-ratios");
             missing.append(el("summary","Unavailable ratios ("+groups.unavailable.length+")"));
             const grid = el("div",null,"s5-grid s5-detail-grid");
-            for (const r of groups.unavailable) grid.append(ratioCard(r));
+            for (const r of groups.unavailable) grid.append(ratioCard(r, periods));
             missing.append(grid); all.append(missing);
         }
         results.append(all);
@@ -105,7 +145,18 @@ export function mountFinancialDashboard(root) {
         root.setAttribute("aria-busy","true");
         try {
             const data = await getFinancialDashboard(start,end,controller.signal);
-            if (active===controller) render(data);
+            if (active !== controller) return;
+            const earlierPeriods = Array.isArray(data?.ratios) && data.ratios.some(ratio => ratio.value != null)
+                ? previousRatioPeriods(data.report_from, data.report_to) : [];
+            const history = await Promise.allSettled(earlierPeriods.map(({from,to}) =>
+                getFinancialDashboard(from,to,controller.signal)));
+            if (active !== controller) return;
+            const periods = earlierPeriods.map((period, index) => {
+                const ratios = history[index].value?.ratios;
+                return {...period, ratios: Array.isArray(ratios) ? ratios : null};
+            });
+            periods.push({from:data?.report_from, to:data?.report_to, ratios:data?.ratios});
+            render(data, periods);
         } catch (error) {
             if (active===controller && error.name!=="AbortError") {
                 results.replaceChildren();
