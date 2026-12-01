@@ -170,3 +170,6 @@
 		grid-template-columns: 1fr;
 	}
 }
+.table .text-right {
+	text-align: right;
+}
