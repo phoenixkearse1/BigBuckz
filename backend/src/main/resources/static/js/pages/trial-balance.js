@@ -10,9 +10,11 @@ asOf.value = page.todayLocal();
 if (new URLSearchParams(location.search).get("type") === "post-closing") {
 	reportType.value = "post-closing-trial-balance";
 }
+function trialBalanceTitle(type) {
+	return type === "post-closing-trial-balance" ? "Post-Closing Trial Balance" : "Trial Balance";
+}
 function updateHeading() {
-	document.querySelector("#trialBalanceHeading").textContent = reportType.value === "post-closing-trial-balance"
-		? "Post-Closing Trial Balance" : "Trial Balance";
+	document.querySelector("#trialBalanceHeading").textContent = trialBalanceTitle(reportType.value);
 }
 updateHeading();
 
@@ -25,9 +27,10 @@ async function generate() {
 	page.ensureManager();
 	clearError(page.errorBox);
 	const selected = dates();
+	const selectedType = reportType.value;
 	page.setContentVisible(false, "No report generated for the selected date.");
 	let rows, summary;
-	if (reportType.value === "post-closing-trial-balance") {
+	if (selectedType === "post-closing-trial-balance") {
 		const report = await financialReportApi.getPostClosingTrialBalance(selected.asOf);
 		rows = report.rows;
 		summary = { trialDebits: report.totalDebits, trialCredits: report.totalCredits,
@@ -38,6 +41,8 @@ async function generate() {
 			financialReportApi.getSummary(selected.asOf, selected.asOf)
 		]);
 	}
+	if (selectedType !== reportType.value) return;
+	page.setReportHeading(selected, trialBalanceTitle(selectedType));
 	page.setContentVisible(rows.length > 0, "No trial-balance rows were returned for this date.");
 	if (!rows.length) return;
 	document.querySelector("#reportRows").innerHTML = rows.filter(row =>

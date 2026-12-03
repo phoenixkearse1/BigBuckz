@@ -15,6 +15,7 @@ async function generate() {
 	clearError(page.errorBox);
 	const selected = dates();
 	const result = await financialReportApi.getRetainedEarnings(selected.from, selected.to);
+	page.setReportHeading(selected);
 	page.setContentVisible(true);
 	document.querySelector("#beginningRetained").textContent = money(result.beginningRetainedEarnings);
 	document.querySelector("#netIncome").textContent = money(result.netIncome);

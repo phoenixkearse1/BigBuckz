@@ -172,7 +172,13 @@ BEGIN
  ), i AS (
    SELECT COALESCE(sum(period_amount) FILTER(WHERE category='Revenue' AND metric_group='SALES'),0) sales_value,
      COALESCE(sum(period_amount) FILTER(WHERE account_number=4050000000 AND category='Revenue'),0) merchandise_sales,
-     sum(period_amount) FILTER(WHERE category='Expense' AND metric_group='COGS') cogs_value,
+     sum(period_amount) FILTER(WHERE category='Expense' AND metric_group='COGS' AND EXISTS (
+       SELECT 1 FROM public.ledger_entries l
+       JOIN public.journal_entries j ON j.id=l.journal_entry_id
+       WHERE l.account_id=inc.account_id AND j.status='APPROVED'
+         AND l.transaction_date BETWEEN p_from AND p_to
+         AND NOT EXISTS (SELECT 1 FROM public.bb_s4_closing_journals c WHERE c.journal_id=j.id)
+     )) cogs_value,
      COALESCE(sum(period_amount) FILTER(WHERE category='Expense' AND metric_group='OPERATING_EXPENSE'),0) op_exp,
      sum(period_amount) FILTER(WHERE category='Expense' AND metric_group='INTEREST_EXPENSE') interest_value,
      COALESCE(sum(period_amount) FILTER(WHERE category='Expense' AND metric_group='TAX_EXPENSE'),0) tax_value,

@@ -16,6 +16,7 @@ async function generate() {
 	clearError(page.errorBox);
 	const selected = dates();
 	const [rows, summary] = await Promise.all([financialReportApi.getIncomeStatement(selected.from, selected.to), financialReportApi.getSummary(selected.from, selected.to)]);
+	page.setReportHeading(selected);
 	page.setContentVisible(rows.length > 0, "No income-statement activity was returned for this period.");
 	if (!rows.length) return;
 	const visibleRows = nonZeroReportRows(rows, ["periodAmount"]);
