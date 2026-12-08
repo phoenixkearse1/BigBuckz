@@ -73,4 +73,6 @@ const exported = () => displayed.map(r => ({
 $("csv").addEventListener("click", () => exportRows(exported(), "bigbuckz-general-ledger", "csv"));
 $("json").addEventListener("click", () => exportRows(exported(), "bigbuckz-general-ledger", "json"));
 $("print").addEventListener("click", () => window.print());
+document.getElementById("fromFilter").value = "2010-04-01";
+document.getElementById("toFilter").value = "2010-04-30";
 init();

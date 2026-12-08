@@ -250,4 +250,6 @@ document.querySelector("#downloadJournalJson").addEventListener("click", () => {
 
 document.querySelector("#printJournalReport").addEventListener("click", () => window.print());
 
+document.getElementById("journalFrom").value = "2010-04-01";
+document.getElementById("journalTo").value = "2010-04-30";
 load();
