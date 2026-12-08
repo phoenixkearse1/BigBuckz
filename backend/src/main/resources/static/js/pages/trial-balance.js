@@ -6,7 +6,7 @@ const page = initializeFinancialReportPage();
 const asOf = document.querySelector("#asOfDate");
 const reportType = document.querySelector("#trialBalanceType");
 const displayMoney = value => Number(value ?? 0) === 0 ? "" : money(value);
-asOf.value = page.todayLocal();
+asOf.value = "2010-04-30";
 if (new URLSearchParams(location.search).get("type") === "post-closing") {
 	reportType.value = "post-closing-trial-balance";
 }

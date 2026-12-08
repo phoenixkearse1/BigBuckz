@@ -4,7 +4,7 @@ import { clearError, money, showError, escapeHtml, accountLedgerLink, nonZeroRep
 
 const page = initializeFinancialReportPage();
 const asOf = document.querySelector("#asOfDate");
-asOf.value = page.todayLocal();
+asOf.value = "2010-04-30";
 function dates() { if (!asOf.value) throw new Error("Choose an as-of date."); return { asOf: asOf.value }; }
 
 async function generate() {
