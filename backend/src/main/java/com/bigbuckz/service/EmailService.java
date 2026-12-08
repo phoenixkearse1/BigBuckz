@@ -79,18 +79,17 @@ public class EmailService {
 
         try {
             if (resendApiKey != null && !resendApiKey.isBlank()) {
-                sendWithResend(recipient, subject, body, idempotencyKey, html);
-            } else {
-                if (html) {
-                    var message = mailSender.createMimeMessage();
-                    var helper = new MimeMessageHelper(message, StandardCharsets.UTF_8.name());
-                    helper.setTo(recipient);
-                    helper.setSubject(subject);
-                    helper.setText(body, true);
-                    mailSender.send(message);
-                } else {
-                    sendWithSmtp(recipient, subject, body);
+                try {
+                    sendWithResend(recipient, subject, body, idempotencyKey, html);
+                } catch (ResendRejectedException ex) {
+                    // A 4xx response means Resend definitively rejected the request (for example,
+                    // onboarding@resend.dev test-sender restrictions). Because the request was not
+                    // accepted, it is safe to fall back to the already-configured SMTP transport.
+                    LOG.warn("Resend rejected email with HTTP {}; retrying with SMTP.", ex.statusCode());
+                    sendWithSmtp(recipient, subject, body, html);
                 }
+            } else {
+                sendWithSmtp(recipient, subject, body, html);
             }
 
             log.setDeliveryStatus("SENT");
@@ -119,15 +118,23 @@ public class EmailService {
     private void sendWithSmtp(
         String recipient,
         String subject,
-        String body
-    ) {
-        SimpleMailMessage message =
-            new SimpleMailMessage();
+        String body,
+        boolean html
+    ) throws Exception {
+        if (html) {
+            var message = mailSender.createMimeMessage();
+            var helper = new MimeMessageHelper(message, StandardCharsets.UTF_8.name());
+            helper.setTo(recipient);
+            helper.setSubject(subject);
+            helper.setText(body, true);
+            mailSender.send(message);
+            return;
+        }
 
+        SimpleMailMessage message = new SimpleMailMessage();
         message.setTo(recipient);
         message.setSubject(subject);
         message.setText(body);
-
         mailSender.send(message);
     }
 
@@ -173,14 +180,27 @@ public class EmailService {
                 HttpResponse.BodyHandlers.ofString()
             );
 
-        if (
-            response.statusCode() < 200 ||
-            response.statusCode() >= 300
-        ) {
+        if (response.statusCode() >= 400 && response.statusCode() < 500) {
+            throw new ResendRejectedException(response.statusCode());
+        }
+        if (response.statusCode() < 200 || response.statusCode() >= 300) {
             throw new IllegalStateException(
                 "Resend email API returned HTTP " +
                 response.statusCode()
             );
+        }
+    }
+
+    private static final class ResendRejectedException extends IllegalStateException {
+        private final int statusCode;
+
+        private ResendRejectedException(int statusCode) {
+            super("Resend email API returned HTTP " + statusCode);
+            this.statusCode = statusCode;
+        }
+
+        private int statusCode() {
+            return statusCode;
         }
     }
 
