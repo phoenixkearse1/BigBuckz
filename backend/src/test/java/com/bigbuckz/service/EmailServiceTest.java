@@ -42,4 +42,36 @@ class EmailServiceTest {
             && r.timeout().isPresent()),any(HttpResponse.BodyHandler.class));
         verify(logs).save(argThat(log -> log.getDeliveryStatus().equals("SENT"))); verifyNoInteractions(mail);
     }
+    @SuppressWarnings({"rawtypes","unchecked"})
+    @Test void resendClientRejectionFallsBackToSmtpAndLogsSuccess() throws Exception {
+        ReflectionTestUtils.setField(service,"resendApiKey","test-only-key");
+        ReflectionTestUtils.setField(service,"resendFromEmail","BigBuckz <onboarding@resend.dev>");
+        HttpResponse response = mock(HttpResponse.class); when(response.statusCode()).thenReturn(403);
+        when(http.send(any(HttpRequest.class),any(HttpResponse.BodyHandler.class))).thenReturn(response);
+
+        service.sendEmail(recipient,"TEST","real-recipient@example.org","Subject","Body");
+
+        verify(http).send(any(HttpRequest.class),any(HttpResponse.BodyHandler.class));
+        verify(mail).send(argThat((SimpleMailMessage m) ->
+            "real-recipient@example.org".equals(m.getTo()[0]) &&
+            "Subject".equals(m.getSubject()) &&
+            "Body".equals(m.getText())));
+        verify(logs).save(argThat(log -> "SENT".equals(log.getDeliveryStatus())));
+    }
+
+    @SuppressWarnings({"rawtypes","unchecked"})
+    @Test void resendServerFailureDoesNotFallbackToAvoidDuplicateDelivery() throws Exception {
+        ReflectionTestUtils.setField(service,"resendApiKey","test-only-key");
+        ReflectionTestUtils.setField(service,"resendFromEmail","sender@example.org");
+        HttpResponse response = mock(HttpResponse.class); when(response.statusCode()).thenReturn(503);
+        when(http.send(any(HttpRequest.class),any(HttpResponse.BodyHandler.class))).thenReturn(response);
+
+        var ex = assertThrows(IllegalStateException.class,
+            () -> service.sendEmail(recipient,"TEST","real-recipient@example.org","Subject","Body"));
+
+        assertEquals("Email delivery failed.",ex.getMessage());
+        verifyNoInteractions(mail);
+        verify(logs).save(argThat(log -> "FAILED".equals(log.getDeliveryStatus())));
+    }
+
 }
