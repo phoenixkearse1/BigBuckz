@@ -63,4 +63,6 @@ loadMore.addEventListener("click", () => {
 	offset = Number(loadMore.dataset.nextOffset || 0);
 	load(false);
 });
+document.getElementById("ledgerFrom").value = "2010-04-01";
+document.getElementById("ledgerTo").value = "2010-04-30";
 load(true);

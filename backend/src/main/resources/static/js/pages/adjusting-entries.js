@@ -27,4 +27,6 @@ document.querySelectorAll("[data-status]").forEach(button => button.addEventList
 document.querySelector("#applyAdjustmentFilters").addEventListener("click", load);
 document.querySelector("#clearAdjustmentFilters").addEventListener("click", () => { status = ""; ["#adjustmentFrom", "#adjustmentTo", "#adjustmentAccount", "#adjustmentAmount"].forEach(selector => document.querySelector(selector).value = ""); document.querySelectorAll("[data-status]").forEach(button => button.classList.toggle("active", button.dataset.status === "")); load(); });
 if (user?.role === "ADMIN") document.querySelector("#createAdjustmentLink").classList.add("hidden");
+document.getElementById("adjustmentFrom").value = "2010-04-01";
+document.getElementById("adjustmentTo").value = "2010-04-30";
 load();

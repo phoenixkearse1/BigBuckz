@@ -64,7 +64,7 @@ function ratioCard(r, periods) {
 }
 export function mountFinancialDashboard(root) {
     if (!root) return;
-    root.innerHTML = '<div class="s5-dashboard-heading"><div><h2>Financial dashboard</h2><p class="muted">Financial ratios based on approved ledger activity.</p></div><button type="button" class="btn btn-secondary" data-collapse aria-expanded="true" aria-controls="s5-dashboard-body" title="Minimize financial dashboard">Minimize ▴</button></div><div id="s5-dashboard-body"><form class="s5-filters"><label>From <input name="from" type="date" required></label><label>To <input name="to" type="date" required></label><button class="btn btn-primary" type="submit" title="Apply reporting dates">Apply</button><button class="btn btn-secondary" type="button" data-reset title="Restore latest posted accounting period">Reset</button></form><p class="s5-feedback" role="status" aria-live="polite"></p><div data-results></div></div>';
+    root.innerHTML = '<div class="s5-dashboard-heading"><div><h2>Financial dashboard</h2><p class="muted">Financial ratios based on approved ledger activity.</p></div><button type="button" class="btn btn-secondary" data-collapse aria-expanded="true" aria-controls="s5-dashboard-body" title="Minimize financial dashboard">Minimize ▴</button></div><div id="s5-dashboard-body"><form class="s5-filters"><label>From <input name="from" type="date" required></label><label>To <input name="to" type="date" required></label><button class="btn btn-primary" type="submit" title="Apply reporting dates">Apply</button><button class="btn btn-secondary" type="button" data-reset title="Restore solved problem accounting period">Reset</button></form><p class="s5-feedback" role="status" aria-live="polite"></p><div data-results></div></div>';
     const toggle = root.querySelector("[data-collapse]");
     const body = root.querySelector("#s5-dashboard-body");
     toggle.addEventListener("click", () => {
@@ -165,6 +165,7 @@ export function mountFinancialDashboard(root) {
         } finally { if (active===controller) root.setAttribute("aria-busy","false"); }
     }
     form.addEventListener("submit",e=>{e.preventDefault();load(from.value,to.value);});
-    form.querySelector("[data-reset]").addEventListener("click",()=>load());
-    load();
+    form.querySelector("[data-reset]").addEventListener("click",()=>load("2010-04-01","2010-04-30"));
+    from.value = "2010-04-01"; to.value = "2010-04-30";
+    load(from.value,to.value);
 }

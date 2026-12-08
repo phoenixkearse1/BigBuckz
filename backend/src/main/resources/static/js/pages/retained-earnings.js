@@ -5,9 +5,8 @@ import { clearError, money, showError } from "../financial-report-utils.js";
 const page = initializeFinancialReportPage();
 const from = document.querySelector("#fromDate");
 const to = document.querySelector("#toDate");
-const today = page.todayLocal();
-from.value = `${today.slice(0, 4)}-01-01`;
-to.value = today;
+from.value = "2010-04-01";
+to.value = "2010-04-30";
 function dates() { page.validateRange(from.value, to.value); return { from: from.value, to: to.value }; }
 
 async function generate() {
