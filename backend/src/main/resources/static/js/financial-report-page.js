@@ -11,6 +11,21 @@ export function initializeFinancialReportPage(activePage = "reports") {
 	const successBox = document.querySelector("#reportSuccess");
 	const emptyBox = document.querySelector("#reportEmpty");
 	const contentBox = document.querySelector("#reportContent");
+	const heading = document.createElement("header");
+	heading.className = "financial-report-title";
+	const brand = document.createElement("div");
+	brand.textContent = "BigBuckz";
+	const title = document.createElement("h2");
+	const period = document.createElement("p");
+	heading.append(brand, title, period);
+	contentBox.prepend(heading);
+
+	function setReportHeading(dates, reportTitle = document.querySelector(".page-heading h1").textContent) {
+		title.textContent = reportTitle;
+		period.textContent = dates.asOf
+			? `As of ${dates.asOf}`
+			: `For the period ${dates.from} through ${dates.to}`;
+	}
 
 	function ensureManager() {
 		if (user?.role !== "MANAGER") throw new Error("Financial reports are available to Managers only.");
@@ -98,5 +113,5 @@ export function initializeFinancialReportPage(activePage = "reports") {
 		document.querySelectorAll("button").forEach(button => button.disabled = true);
 	}
 
-	return { user, errorBox, successBox, emptyBox, contentBox, ensureManager, success, setContentVisible, bindActions, todayLocal, validateRange };
+	return { user, errorBox, successBox, emptyBox, contentBox, ensureManager, success, setContentVisible, setReportHeading, bindActions, todayLocal, validateRange };
 }

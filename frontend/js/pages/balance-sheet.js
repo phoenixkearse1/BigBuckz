@@ -12,6 +12,7 @@ async function generate() {
 	clearError(page.errorBox);
 	const selected = dates();
 	const [rows, summary] = await Promise.all([financialReportApi.getBalanceSheet(selected.asOf), financialReportApi.getSummary(selected.asOf, selected.asOf)]);
+	page.setReportHeading(selected);
 	page.setContentVisible(rows.length > 0, "No balance-sheet rows were returned for this date.");
 	if (!rows.length) return;
 	document.querySelector("#reportRows").innerHTML = nonZeroReportRows(rows, ["amount"]).map(row => `<tr><td>${accountLedgerLink(row.accountId, row.accountNumber)}</td><td>${accountLedgerLink(row.accountId, row.accountName)}</td><td>${escapeHtml(row.section ?? "—")}</td><td class="money">${money(row.amount)}</td></tr>`).join("");
